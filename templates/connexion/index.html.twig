@@ -4,9 +4,12 @@
 
 {% block body %}
 <form method="post">
+    {% if erreur %}
+        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
     <h1 class="h3 mb-3 font-weight-normal">Connexion</h1>
     <label for="saisirEmail">Email</label>
-    <input type="email" name="email" id="saisirEmail" class="form-control" autocomplete="email" required autofocus>
+    <input type="email" value="{{ dernierNomUtilisateur }}" name="email" id="saisirEmail" class="form-control" autocomplete="email" required autofocus>
     <label for="saisirMdp">Mot de Passe</label>
     <input type="mot-de-passe" name="mot-de-passe" id="saisirMdp" class="form-control" autocomplete="mdp-actuel" required>
     <div class="checkbox mb-3">
