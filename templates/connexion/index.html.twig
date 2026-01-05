@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Veuillez vous Connecter!{% endblock %}
+
+{% block body %}
+<form method="post">
+    <h1 class="h3 mb-3 font-weight-normal">Connexion</h1>
+    <label for="saisirEmail">Email</label>
+    <input type="email" name="email" id="saisirEmail" class="form-control" autocomplete="email" required autofocus>
+    <label for="saisirMdp">Mot de Passe</label>
+    <input type="mot-de-passe" name="mot-de-passe" id="saisirMdp" class="form-control" autocomplete="mdp-actuel" required>
+    <div class="checkbox mb-3">
+        <label>
+            <input type="checkbox" name="_remember_me"> Se souvenir de moi
+        </label>
+    </div>
+
+    <button class="btn btn-lg btn-primary" type="submit">
+        Sign in
+    </button>
+</form>
+{% endblock %}
