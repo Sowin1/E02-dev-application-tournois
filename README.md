@@ -34,7 +34,7 @@ Executer la commande </strong>
 
 ## Lancer le projet en mode développeur
 
-strong>Ouvrez un terminal dans le dosier du projet `/dev-application-tournois`
+<strong> Ouvrez un terminal dans le dosier du projet `/dev-application-tournois`
 <br/>
 Executer la commande </strong> 
 ```
@@ -46,7 +46,7 @@ Executer la commande </strong>
 
  # Contributeur
 
-| Nom | gitlab |
+| Prénom/Nom | Gitlab |
 |-----|--------|
 |   Maxime Davy  | [@mdavy](https://gitlab-ce.iut.u-bordeaux.fr/mdavy)       |
 |  Karla De Robillard de Beaurepaire   |    [@kderobillard](https://gitlab-ce.iut.u-bordeaux.fr/kderobillard)    |
@@ -54,3 +54,9 @@ Executer la commande </strong>
 |  Mathis Gesson   |   [@mgesson](https://gitlab-ce.iut.u-bordeaux.fr/mgesson)     |
 |   Louan Hochet  |   [@lohochet](https://gitlab-ce.iut.u-bordeaux.fr/lohochet)     |
 |  Timéo Meunier   |   [@timeunier](https://gitlab-ce.iut.u-bordeaux.fr/timeunier)     |
+
+--- 
+
+# Notes
+
+Tout le projet suit la convention de codage Symfony [PSR-12](https://www.php-fig.org/psr/psr-12/)
