@@ -20,7 +20,7 @@
 
         {% if erreur %}
             <div class="mb-4 rounded bg-red-100 text-red-700 px-4 py-2 text-sm">
-                {{ erreur.messageKey|trans(erreur.messageData, 'security') }}
+                Email ou Mot de Passe Incorrect
             </div>
         {% endif %}
             
@@ -35,7 +35,7 @@
 
             <input 
             type="password" 
-            name="mdp" 
+            name="password" 
             placeholder="MOT DE PASSE"
             class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
             required 
