@@ -20,8 +20,14 @@ security:
             lazy: true
             provider: app_user_provider
             custom_authenticator: App\Security\AppAuthentificationAuthenticator
+            entry_point: form_login
+            form_login:
+                login_path: app_connexion
+                check_path: app_connexion
+                username_parameter: email
+                password_parameter: password
             logout:
-                path: app_logout
+                path: app_deconnexion
                 # where to redirect after logout
                 # target: app_any_route
 
