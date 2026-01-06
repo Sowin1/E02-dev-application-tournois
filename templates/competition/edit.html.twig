@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<div class="h-screen w-screen">
+
+  <div class="flex h-full">
+
+    <div class="w-full bg-[#9ECFC2] flex items-center justify-center">
+      <div class="w-full  text-center">
+
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">
+            Modifier Competition
+        </h1>
+
+
+<style>
+    .example-wrapper {background: #4fc463ff; margin: 1em auto; font: 18px/1.5 sans-serif; }
+    .example-wrapper code { background: #000000ff; padding: 2px 6px; }
+</style>
+
+<div class="overflow-x-auto">
+  <table class="min-w-full border border-gray-300 rounded-lg shadow-md border-collapse">
+    <thead class="bg-gray-100">
+      <tr>
+        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Nom</th>
+        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Description</th>
+        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Lieu</th>
+        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Date début</th>
+      </tr>
+    </thead>
+    
+    <tbody>
+    
+      
+        <tr class="hover:bg-gray-100 even:bg-gray-50 bg-white">
+            <td>
+
+            <form method="post" action="{{ path('app_competition_sauvegarderModif') }}" class="space-y-5">
+            <input 
+            type="text"
+            name="nom"
+            value="{{ competition.CPTNom }}"
+            class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+            required
+            />
+            </td>
+            <td>
+            <input 
+            type="text"
+            name="description"
+            value="{{ competition.CPTDescription }}"
+            class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+            required 
+            />
+            </td>
+            <td>
+            <input 
+            type="text"
+            name="lieu"
+            value="{{ competition.CPTLieu }}"
+            class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+            required
+            />
+            </td>
+            <td>
+            <input 
+            type="text"
+            name="dateDebut" 
+            value="{{ competition.CPTDateDebutString }}"
+            class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+            required 
+            />
+            </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+          <button
+                type="submit"
+                class="mt-4 w-full rounded border-2 border-white py-3 text-black 
+                       font-semibold hover:bg-[#689C8E] hover:text-white">
+                Valider
+            </button>
+          </td>
+        </tr>
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
