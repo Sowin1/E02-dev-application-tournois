@@ -27,7 +27,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(name: 'ROL_Id')]
     private int $roles = 1;
-    
+
 
     public function getId(): ?int
     {
