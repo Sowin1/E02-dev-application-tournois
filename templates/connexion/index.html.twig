@@ -1,25 +1,62 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Veuillez vous Connecter!{% endblock %}
+{% block title %}Veuillez vous connecter{% endblock %}
 
 {% block body %}
-<form method="post">
-    {% if erreur %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
-    <h1 class="h3 mb-3 font-weight-normal">Connexion</h1>
-    <label for="saisirEmail">Email</label>
-    <input type="email" value="{{ dernierNomUtilisateur }}" name="email" id="saisirEmail" class="form-control" autocomplete="email" required autofocus>
-    <label for="saisirMdp">Mot de Passe</label>
-    <input type="mot-de-passe" name="mot-de-passe" id="saisirMdp" class="form-control" autocomplete="mdp-actuel" required>
-    <div class="checkbox mb-3">
-        <label>
-            <input type="checkbox" name="_remember_me"> Se souvenir de moi
-        </label>
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">
+            Connexion
+        </h1>
+        {% if erreur %}
+            <div class="mb-4 rounded-lg bg-red-100 text-red-700 px-4 py-3 text-sm">
+                {{ erreur.messageKey|trans(erreur.messageData, 'security') }}
+            </div>
+        {% endif %}
+        <form method="post" class="space-y-5">
+            <div>
+                <label for="saisirEmail" class="block text-sm font-medium text-gray-700">
+                    Adresse email
+                </label>
+                <input
+                    type="email"
+                    id="saisirEmail"
+                    name="email"
+                    value="{{ dernierNomUtilisateur }}"
+                    autocomplete="email"
+                    required
+                    autofocus
+                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm
+                           focus:border-indigo-500 focus:ring focus:ring-indigo-200">
+            </div>
+            <div>
+                <label for="saisirMdp" class="block text-sm font-medium text-gray-700">
+                    Mot de passe
+                </label>
+                <input
+                    type="password"
+                    id="saisirMdp"
+                    name="mdp"
+                    autocomplete="mdp-actuel"
+                    required
+                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm
+                           focus:border-indigo-500 focus:ring focus:ring-indigo-200">
+            </div>
+            <div class="flex items-center justify-between">
+                <label class="flex items-center text-sm text-gray-600">
+                    <input type="checkbox" name="souvenir"
+                           class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                    <span class="ml-2">Se souvenir de moi</span>
+                </label>
+            </div>
+            <button
+                type="submit"
+                class="w-full rounded-lg bg-indigo-600 py-2 px-4 text-white font-semibold
+                       hover:bg-indigo-700 transition duration-200">
+                Se connecter
+            </button>
+        </form>
     </div>
-
-    <button class="btn btn-lg btn-primary" type="submit">
-        Sign in
-    </button>
-</form>
+</div>
 {% endblock %}
