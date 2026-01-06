@@ -1,50 +1,67 @@
-
 {% extends 'base.html.twig' %}
 
-{% block title %}Veuillez vous connecter{% endblock %}
+{% block title %}Connexion{% endblock %}
 
 {% block body %}
 <div class="h-screen w-screen">
-    <div class="flex h-full">
-        <img src="{{ asset('images/ImageConnexion.png') }}"
-            alt="Robots football"
-            class="w-1/2 object-cover">
-    </div>
+
+  <div class="flex h-full">
+
+    <img 
+      src="{{ asset('images/ImageConnexion.png') }}"
+      alt="image robot pour connexion"
+      class="w-1/2 object-cover"
+    />
+
     <div class="w-full md:w-1/2 bg-[#9ECFC2] flex items-center justify-center">
-        <div class="w-full max-w-sm text-center">
-            <h1 class="text-7xl font-bold text-white mb-10">
-                Connexion
-            </h1>
-            {% if erreur %}
-                <div class="mb-4 rounded bg-red-100 text-red-700 px-4 py-2 text-sm">
-                    {{ erreur.messageKey|trans(erreur.messageData, 'security') }}
-                </div>
-            {% endif %}
-            <form method="post" class="space-y-6">
-                <input type="email"
-                name="email"
-                placeholder="E-MAIL"
-                class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
-                required />
-                <input type="password" 
-                name="mdp" 
-                placeholder="MOT DE PASSE"
-                class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
-                required />
-                <label class="flex items-center text-black text-sm justify-center gap-2">
-                    <input type="checkbox" name="souvenir"
-                           class="h-4 w-4 rounded">
-                    Se souvenir de moi
+      <div class="w-full max-w-sm text-center">
+        
+        <h1 class="text-7xl font-bold text-white mb-10">Connexion</h1> 
+
+        {% if erreur %}
+            <div class="mb-4 rounded bg-red-100 text-red-700 px-4 py-2 text-sm">
+                {{ erreur.messageKey|trans(erreur.messageData, 'security') }}
+            </div>
+        {% endif %}
+            
+        <form method="post" class="space-y-5">
+            <input 
+            type="email"
+            name="email"
+            placeholder="E-MAIL"
+            class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+            required
+            />
+
+            <input 
+            type="password" 
+            name="mdp" 
+            placeholder="MOT DE PASSE"
+            class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+            required 
+            />
+
+            <div class="flex justify-center gap-10 text-sm text-black">
+                <label class="flex items-center gap-2">
+                    <input 
+                    type="checkbox" 
+                    name="souvenir"        
+                    class="h-4 w-4 rounded"
+                    >
+                    <span>Se souvenir de moi</span>
                 </label>
-                <button
-                    type="submit"
-                    class="mt-4 w-full border-2 border-white text-black py-3
-                           rounded-md font-semibold hover:bg-[#689C8E] hover:text-white
-                           transition duration-200">
-                    Se connecter
-                </button>
-            </form>
-        </div>
+            </div>
+
+            <button
+                type="submit"
+                class="mt-4 w-full rounded border-2 border-white py-3 text-black 
+                font-semibold hover:bg-[#689C8E] hover:text-white"
+            >
+                Se connecter
+            </button>
+        </form>
+      </div>
     </div>
+  </div>
 </div>
 {% endblock %}
