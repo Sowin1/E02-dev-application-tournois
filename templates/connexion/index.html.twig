@@ -19,8 +19,8 @@
         <h1 class="text-7xl font-bold text-white mb-10">Connexion</h1> 
 
         {% if erreur %}
-            <div class="mb-4 rounded bg-red-100 text-red-700 px-4 py-2 text-sm">
-                {{ erreur.messageKey|trans(erreur.messageData, 'security') }}
+            <div class="text-red-600">
+                Email ou mot de passe incorrect
             </div>
         {% endif %}
             
@@ -35,7 +35,7 @@
 
             <input 
             type="password" 
-            name="mdp" 
+            name="motDePasse" 
             placeholder="MOT DE PASSE"
             class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
             required 
