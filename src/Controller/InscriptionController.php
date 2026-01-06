@@ -31,7 +31,7 @@ final class InscriptionController extends AbstractController
             $entiteManager->persist($utilisateur);
             dump('flush executed!');
             $entiteManager->flush();
-            return $securite->login($utilisateur, AppCustomAuthenticator::class, 'app_default');
+            return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [
             'FormulaireInscription' => $formulaire,
