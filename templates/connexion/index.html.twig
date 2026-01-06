@@ -1,25 +1,50 @@
+
 {% extends 'base.html.twig' %}
 
-{% block title %}Veuillez vous Connecter!{% endblock %}
+{% block title %}Veuillez vous connecter{% endblock %}
 
 {% block body %}
-<form method="post">
-    {% if erreur %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
-    <h1 class="h3 mb-3 font-weight-normal">Connexion</h1>
-    <label for="saisirEmail">Email</label>
-    <input type="email" value="{{ dernierNomUtilisateur }}" name="email" id="saisirEmail" class="form-control" autocomplete="email" required autofocus>
-    <label for="saisirMdp">Mot de Passe</label>
-    <input type="mot-de-passe" name="mot-de-passe" id="saisirMdp" class="form-control" autocomplete="mdp-actuel" required>
-    <div class="checkbox mb-3">
-        <label>
-            <input type="checkbox" name="_remember_me"> Se souvenir de moi
-        </label>
+<div class="h-screen w-screen">
+    <div class="flex h-full">
+        <img src="{{ asset('images/ImageConnexion.png') }}"
+            alt="Robots football"
+            class="w-1/2 object-cover">
     </div>
-
-    <button class="btn btn-lg btn-primary" type="submit">
-        Sign in
-    </button>
-</form>
+    <div class="w-full md:w-1/2 bg-[#9ECFC2] flex items-center justify-center">
+        <div class="w-full max-w-sm text-center">
+            <h1 class="text-7xl font-bold text-white mb-10">
+                Connexion
+            </h1>
+            {% if erreur %}
+                <div class="mb-4 rounded bg-red-100 text-red-700 px-4 py-2 text-sm">
+                    {{ erreur.messageKey|trans(erreur.messageData, 'security') }}
+                </div>
+            {% endif %}
+            <form method="post" class="space-y-6">
+                <input type="email"
+                name="email"
+                placeholder="E-MAIL"
+                class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+                required />
+                <input type="password" 
+                name="mdp" 
+                placeholder="MOT DE PASSE"
+                class="w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70"
+                required />
+                <label class="flex items-center text-black text-sm justify-center gap-2">
+                    <input type="checkbox" name="souvenir"
+                           class="h-4 w-4 rounded">
+                    Se souvenir de moi
+                </label>
+                <button
+                    type="submit"
+                    class="mt-4 w-full border-2 border-white text-black py-3
+                           rounded-md font-semibold hover:bg-[#689C8E] hover:text-white
+                           transition duration-200">
+                    Se connecter
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}
