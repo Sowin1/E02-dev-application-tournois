@@ -21,7 +21,6 @@ final class InscriptionController extends AbstractController
         $user = new User();
         $form = $this->createForm(InscriptionFormType::class, $user);
         $form->handleRequest($request);
-
         if ($form->isSubmitted() && $form->isValid()) {
             $plainPassword = $form->get('plainPassword')->getData();
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
@@ -29,7 +28,6 @@ final class InscriptionController extends AbstractController
             $entityManager->flush();
             return $security->login($user, AppCustomAuthenticator::class, 'main');
         }
-
         return $this->render('inscription/index.html.twig', [
             'registrationForm' => $form,
         ]);
