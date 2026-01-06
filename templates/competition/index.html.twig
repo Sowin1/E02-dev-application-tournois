@@ -13,24 +13,23 @@
 
     <ul>
         <table border="1">
-  <thead>
-    <tr>
-      <th>Colonne 1</th>
-      <th>Colonne 2</th>
-      <th>Colonne 3</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td>Ligne 1</td><td>Ligne 1</td><td>Ligne 1</td></tr>
-    <tr><td>Ligne 2</td><td>Ligne 2</td><td>Ligne 2</td></tr>
-    <tr><td>Ligne 3</td><td>Ligne 3</td><td>Ligne 3</td></tr>
-    <tr><td>Ligne 4</td><td>Ligne 4</td><td>Ligne 4</td></tr>
-    <tr><td>Ligne 5</td><td>Ligne 5</td><td>Ligne 5</td></tr>
-    <tr><td>Ligne 6</td><td>Ligne 6</td><td>Ligne 6</td></tr>
-    <tr><td>Ligne 7</td><td>Ligne 7</td><td>Ligne 7</td></tr>
-    <tr><td>Ligne 8</td><td>Ligne 8</td><td>Ligne 8</td></tr>
-    <tr><td>Ligne 9</td><td>Ligne 9</td><td>Ligne 9</td></tr>
-  </tbody>
+          <tbody>
+            {% for competition in competitions %}
+              <tr>
+                <td>{{ competition.nom }}</td>
+                <td>{{ competition.description }}</td>
+                <td>{{ competition.lieu }}</td>
+                <td>{{ competition.date }}</td>
+                <td>
+                    <a href="{{ path('app_competition_edit', {'id': competition.id}) }}">edit</a>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                  <td colspan="4">no records found</td>
+              </tr>
+            {% endfor %}
+          </tbody>
 </table>
     </ul>
 </div>

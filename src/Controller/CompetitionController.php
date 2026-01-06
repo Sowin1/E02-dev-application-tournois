@@ -12,7 +12,7 @@ final class CompetitionController extends AbstractController
     public function index(): Response
     {
         return $this->render('competition/index.html.twig', [
-            'controller_name' => 'CompetitionController',
+            'competitions' => '',
         ]);
     }
 }
