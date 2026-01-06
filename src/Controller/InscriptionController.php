@@ -18,23 +18,23 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class InscriptionController extends AbstractController
 {
-   #[Route('/inscription', name: 'app_inscription')]
-   public function inscrire(Request $requete, UserPasswordHasherInterface $HasherMdpUtilisateur, Security $securite, EntityManagerInterface $entiteManager): Response
-   {
-       $utilisateur = new User();
-       $formulaire = $this->createForm(InscriptionFormType::class, $utilisateur);
-       $formulaire->handleRequest($requete);
-       if ($formulaire->isSubmitted() && $formulaire->isValid()) {
-           $motDePasse = $formulaire->get('motDePasse')->getData();
-           $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
-           dump($utilisateur);
-           $entiteManager->persist($utilisateur);
-           dump('flush executed!');
-           $entiteManager->flush();
-           return $securite->login($utilisateur, AppCustomAuthenticator::class, 'app_default');
-       }
-       return $this->render('inscription/index.html.twig', [
-           'FormulaireInscription' => $formulaire,
-       ]);
-   }
+    #[Route('/inscription', name: 'app_inscription')]
+    public function inscrire(Request $requete, UserPasswordHasherInterface $HasherMdpUtilisateur, Security $securite, EntityManagerInterface $entiteManager): Response
+    {
+        $utilisateur = new User();
+        $formulaire = $this->createForm(InscriptionFormType::class, $utilisateur);
+        $formulaire->handleRequest($requete);
+        if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+            $motDePasse = $formulaire->get('motDePasse')->getData();
+            $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
+            dump($utilisateur);
+            $entiteManager->persist($utilisateur);
+            dump('flush executed!');
+            $entiteManager->flush();
+            return $securite->login($utilisateur, AppCustomAuthenticator::class, 'app_default');
+        }
+        return $this->render('inscription/index.html.twig', [
+            'FormulaireInscription' => $formulaire,
+        ]);
+    }
 }

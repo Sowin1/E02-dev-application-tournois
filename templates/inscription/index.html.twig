@@ -6,39 +6,33 @@
 
 {% block body %}
 <div class="h-screen w-screen">
- <div class="flex h-full">
-   <img
-     src="{{ asset('images/ImageInscription.png') }}"
-     alt="image robot pour inscription"
-     class="w-1/2 object-cover"
-   />
-   <div class="w-full md:w-1/2 bg-[#9ECFC2] flex items-center justify-center">
-     <div class="w-full max-w-sm text-center">
-       <h1 class="mb-10 text-7xl font-semibold text-white">Inscription</h1>
+  <div class="flex h-full">
+    <img
+      src="{{ asset('images/ImageInscription.png') }}"
+      alt="image robot pour inscription"
+      class="w-1/2 object-cover"
+    />
+    <div class="w-full md:w-1/2 bg-[#9ECFC2] flex items-center justify-center">
+      <div class="w-full max-w-sm text-center">
+        <h1 class="mb-10 text-7xl font-semibold text-white">Inscription</h1>
 
+        {{ form_start(FormulaireInscription) }}
+        {{ form_row(FormulaireInscription.nom, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
+        {{ form_row(FormulaireInscription.prenom, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
+        {{ form_row(FormulaireInscription.email, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
+        {{ form_row(FormulaireInscription.motDePasse, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
 
-       {{ form_start(FormulaireInscription) }}
+        <button
+            type="submit"
+            class="mt-4 w-full rounded border-2 border-white py-3 text-black font-semibold hover:bg-[#689C8E] hover:text-white"
+        >
+            S’inscrire
+        </button>
 
+        {{ form_end(FormulaireInscription) }}
 
-       {{ form_row(FormulaireInscription.nom, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
-       {{ form_row(FormulaireInscription.prenom, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
-       {{ form_row(FormulaireInscription.email, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
-       {{ form_row(FormulaireInscription.motDePasse, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
-
-
-       <button
-           type="submit"
-           class="mt-4 w-full rounded border-2 border-white py-3 text-black font-semibold hover:bg-[#689C8E] hover:text-white"
-       >
-           S’inscrire
-       </button>
-
-
-       {{ form_end(FormulaireInscription) }}
-
-
-     </div>
-   </div>
- </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

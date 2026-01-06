@@ -15,65 +15,59 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
-   #[ORM\Column(name: 'UTL_Nom', length: 255)]
-   private ?string $nom = null;
+    #[ORM\Column(name: 'UTL_Nom', length: 255)]
+    private ?string $nom = null;
+
+    #[ORM\Column(name: 'UTL_Prenom', length: 255)]
+    private ?string $prenom = null;
+
+    #[ORM\Id]
+    #[ORM\Column(name: 'UTL_Mail', length: 180)]
+    private ?string $email = null;
+
+    #[ORM\Column(name: 'UTL_MotDePasse')]
+    private ?string $mot_de_passe = null;
+
+    #[ORM\Column(name: 'ROL_Id')]
+    private int $roles = 1;
 
 
-   #[ORM\Column(name: 'UTL_Prenom', length: 255)]
-   private ?string $prenom = null;
+    public function getId(): ?int
+    {
+        return $this->email;
+    }
 
+    public function getPrenom(): ?string
+    {
+        return $this->prenom;
+    }
 
-   #[ORM\Id]
-   #[ORM\Column(name: 'UTL_Mail', length: 180)]
-   private ?string $email = null;
+    public function setPrenom(string $prenom): self
+    {
+        $this->prenom = $prenom;
+        return $this;
+    }
 
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
 
-   #[ORM\Column(name: 'UTL_MotDePasse')]
-   private ?string $mot_de_passe = null;
-
-
-   #[ORM\Column(name: 'ROL_Id')]
-   private int $roles = 1;
-  
-
-
-   public function getId(): ?int
-   {
-       return $this->email;
-   }
-
-
-   public function getNom(): ?string
-   {
-       return $this->nom;
-   }
-
+    public function getRoles(): array
+    {
+        $roles = $this->roles;
+        return match ($roles) {
+            2 => ['ROLE_ADMIN'],
+            3 => ['ROLE_SUPER_ADMIN'],
+            default => ['ROLE_USER'],
+        };
+    }
 
    public function setNom(string $nom): self
    {
        $this->nom = $nom;
        return $this;
    }
-
-
-   public function getPrenom(): ?string
-   {
-       return $this->prenom;
-   }
-
-
-   public function setPrenom(string $prenom): self
-   {
-       $this->prenom = $prenom;
-       return $this;
-   }
-
-
-   public function getEmail(): ?string
-   {
-       return $this->email;
-   }
-
 
    public function setEmail(string $email): static
    {
@@ -88,18 +82,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
    {
        return (string) $this->email;
    }
-
-
-   public function getRoles(): array
-   {
-       $roles = $this->roles;
-       return match ($roles) {
-           2 => ['ROLE_ADMIN'],
-           3 => ['ROLE_SUPER_ADMIN'],
-           default => ['ROLE_USER'],
-       };
-   }
-
 
    public function setRoles(array $roles): static
    {
