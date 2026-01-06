@@ -13,6 +13,8 @@ class TCOMPETITIONCPT
     #[ORM\Id]
     #[ORM\Column(name: 'CPT_Nom', length: 255)]
     private ?string $CPT_Nom = null;
+    #[ORM\Column(name: 'UTL_Mail', length: 255, nullable: true)]
+    private ?string $UTL_Mail = null;
 
     #[ORM\Column(name: 'CPT_Lieu', length: 255, nullable: true)]
     private ?string $CPT_Lieu = null;
@@ -30,10 +32,21 @@ class TCOMPETITIONCPT
 
     public function getCPTNom(): ?string
     {
+        return $this->UTL_Mail;
+    }
+
+    public function setCPTNom(string $UTL_Mail): static
+    {
+        $this->UTL_Mail = $UTL_Mail;
+
+        return $this;
+    }
+    public function getUTLMail(): ?string
+    {
         return $this->CPT_Nom;
     }
 
-    public function setCPTNom(string $CPT_Nom): static
+    public function setUTLMail(string $CPT_Nom): static
     {
         $this->CPT_Nom = $CPT_Nom;
 
@@ -102,5 +115,9 @@ class TCOMPETITIONCPT
     public function getCPTDateDebutString(): string
     {
         return $this->CPT_DateDebut?->format('Y-m-d') ?? '';
+    }
+    public function getCPTDateFinString(): string
+    {
+        return $this->CPT_dateFin?->format('Y-m-d') ?? '';
     }
 }

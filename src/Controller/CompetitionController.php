@@ -70,4 +70,32 @@ final class CompetitionController extends AbstractController
         $em->flush();
         return $this->redirectToRoute('app_competition');
     }
+
+    #[Route('/nouvelleCompetition', name: 'app_competition_nouvelle')]
+    public function viewNouvelle(): Response{
+        return $this->render('competition/nouvelle.html.twig', [
+        ]);
+    }
+    #[Route('/nouvelleCompetition', name: 'app_competition_enregistrerCompetition')]
+    public function create(
+        Request $request,
+        EntityManagerInterface $em
+    ): Response {
+        var_dump("poulet");
+        $nom = $request->request->get('nom');
+        $description = $request->request->get('description');
+        $lieu = $request->request->get('lieu');
+        $dateDebut = $request->request->get('dateDebut');
+        if (!$nom || !$description || !$lieu || !$dateDebut) {
+            throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
+        }
+        $competition = new TCOMPETITIONCPT();
+        $competition->setCPTNom($nom);
+        $competition->setCPTDescription($description);
+        $competition->setCPTLieu($lieu);
+        $competition->setCPTDateDebut(new \DateTime($dateDebut));
+        $em->persist($competition);
+        $em->flush();
+        return $this->redirectToRoute('app_competition');
+    }   
 }

@@ -13,7 +13,7 @@
 
 
 <style>
-    .example-wrapper {background: #4fc463ff; margin: 1em auto; font: 18px/1.5 sans-serif; }
+    .example-wrapper {margin: 1em auto; font: 18px/1.5 sans-serif; }
     .example-wrapper code { background: #000000ff; padding: 2px 6px; }
 </style>
 
@@ -25,6 +25,7 @@
         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Description</th>
         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Lieu</th>
         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Date début</th>
+        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Date fin</th>
       </tr>
     </thead>
     <tbody>
@@ -34,6 +35,7 @@
           <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTDescription }}</td>
           <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTLieu }}</td>
           <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTDateDebutString }}</td>
+          <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTDateFinString }}</td>
           <td class="px-6 py-4 whitespace-nowrap">
             <a href="{{ path('app_competition_edit', {'nom': competition.CPTNom}) }}"
                class="mt-4 w-full rounded border-2 border-white py-3 text-black 
@@ -49,6 +51,12 @@
       {% endfor %}
     </tbody>
   </table>
+    
 </div>
+<a href="{{ path('app_competition_nouvelle') }}"
+      class="mt-4 w-full rounded border-2 border-white py-3 text-black 
+      font-semibold hover:bg-[#689C8E] hover:text-white">
+      Nouvelle competition
+    </a>
 
 {% endblock %}
