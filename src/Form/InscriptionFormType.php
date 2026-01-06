@@ -1,8 +1,6 @@
 <?php
 
-
 namespace App\Form;
-
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
@@ -40,10 +38,10 @@ class InscriptionFormType extends AbstractType
     }
 
 
-   public function configurerOptions(OptionsResolver $resolver): void
-   {
-       $resolver->setDefaults([
+    public function configurerOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
            'data_class' => User::class,
-       ]);
-   }
+        ]);
+    }
 }
