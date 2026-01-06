@@ -16,20 +16,20 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 final class InscriptionController extends AbstractController
 {
     #[Route('/inscription', name: 'app_inscription')]
-    public function inscrire(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager): Response
+    public function inscrire(Request $requete, UserPasswordHasherInterface $HasherMdpUtilisateur, Security $securite, EntityManagerInterface $entiteManager): Response
     {
-        $user = new User();
-        $form = $this->createForm(InscriptionFormType::class, $user);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $plainPassword = $form->get('plainPassword')->getData();
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
-            $entityManager->persist($user);
-            $entityManager->flush();
-            return $security->login($user, AppCustomAuthenticator::class, 'main');
+        $utilisateur = new User();
+        $formulaire = $this->createForm(InscriptionFormType::class, $utilisateur);
+        $formulaire->handleRequest($requete);
+        if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+            $motDePasse = $formulaire->get('UTL_MotDePasse')->getData();
+            $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
+            $entiteManager->persist($utilisateur);
+            $entiteManager->flush();
+            return $securite->login($utilisateur, AppCustomAuthenticator::class, 'main');
         }
         return $this->render('inscription/index.html.twig', [
-            'registrationForm' => $form,
+            'FormulaireInscription' => $formulaire,
         ]);
     }
 }
