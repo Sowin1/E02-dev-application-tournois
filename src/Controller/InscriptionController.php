@@ -22,7 +22,7 @@ final class InscriptionController extends AbstractController
         $form = $this->createForm(InscriptionFormType::class, $user);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $plainPassword = $form->get('plainPassword')->getData();
+            $plainPassword = $form->get('UTL_MotDePasse')->getData();
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
             $entityManager->persist($user);
             $entityManager->flush();
