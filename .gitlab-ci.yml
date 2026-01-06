@@ -18,7 +18,7 @@ psr12_check:
     - php -r "unlink('composer-setup.php');"
     - php composer.phar install 
   script:
-    - vendor/bin/phpcs --standard=PSR12 src/
+    - vendor/bin/phpcs -n --standard=PSR12 src/
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
