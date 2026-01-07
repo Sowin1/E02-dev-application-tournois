@@ -60,4 +60,12 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
                 ->getOneOrNullResult()
             ;
     }
+    public function getAllWithEquipes(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->leftJoin('App\Entity\Equipe', 'e', 'WITH', 'e.CPT_Id = c.CPT_Id')
+            ->addSelect('e')
+            ->getQuery()
+            ->getResult();
+    }
 }
