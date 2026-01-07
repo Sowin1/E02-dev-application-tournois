@@ -16,13 +16,17 @@
     .example-wrapper {margin: 1em auto; font: 18px/1.5 sans-serif; }
     .example-wrapper code { background: #000000ff; padding: 2px 6px; }
 </style>
-
+<script>
+  function openWindow() {
+    alert("sometext");
+}
+</script>
 <div class="overflow-x-auto">
   <table class="min-w-full border border-gray-300 rounded-lg shadow-md border-collapse">
     <thead class="bg-gray-100">
       <tr>
         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Nom</th>
-        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Description</th>
+        <th hidden class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Description</th>
         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Lieu</th>
         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Date début</th>
         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">Date fin</th>
@@ -31,8 +35,8 @@
     <tbody>
       {% for competition in competitions %}
         <tr class="hover:bg-gray-100 even:bg-gray-50 bg-white">
-          <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTNom }}</td>
-          <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTDescription }}</td>
+          <td class="px-6 py-4 text-sm text-gray-800 border" onclick="openWindow();">{{ competition.CPTNom }}</td>
+          <td hidden class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTDescription }}</td>
           <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTLieu }}</td>
           <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTDateDebutString }}</td>
           <td class="px-6 py-4 text-sm text-gray-800 border">{{ competition.CPTDateFinString }}</td>
