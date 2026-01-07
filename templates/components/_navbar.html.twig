@@ -34,7 +34,6 @@
 
 
 			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
-			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
 				<div class="flex items-center gap-3">
 
 
@@ -238,7 +237,7 @@
 					<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 						Créer un tournoi
 					</a>
-				{%endif %}
+				{% endif %}
 			</li>
 		</ul>
 	</div>
