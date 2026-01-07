@@ -22,11 +22,11 @@ final class InscriptionController extends AbstractController
         $formulaire = $this->createForm(InscriptionFormType::class, $utilisateur);
         $formulaire->handleRequest($requete);
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
-            $motDePasse = $formulaire->get('UTL_MotDePasse')->getData();
+            $motDePasse = $formulaire->get('motDePasse')->getData();
             $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
             $entiteManager->persist($utilisateur);
             $entiteManager->flush();
-            return $securite->login($utilisateur, AppCustomAuthenticator::class, 'main');
+            return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [
             'FormulaireInscription' => $formulaire,
