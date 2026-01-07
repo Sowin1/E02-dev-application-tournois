@@ -24,9 +24,7 @@ final class InscriptionController extends AbstractController
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $motDePasse = $formulaire->get('motDePasse')->getData();
             $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
-            dump($utilisateur);
             $entiteManager->persist($utilisateur);
-            dump('flush executed!');
             $entiteManager->flush();
             return $this->redirectToRoute('app_connexion');
         }
