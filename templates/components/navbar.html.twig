@@ -1,314 +1,271 @@
 <nav class="bg-[#07b98e] h-auto">
- <div class="max-w-screen-xl mx-auto flex items-center py-1 relative">
+	<div
+		class="max-w-screen-xl mx-auto flex items-center py-1 relative">
 
 
-   {# GAUCHE : Accueil + Dropdown Rencontre/statistique (desktop) #}
-   <div class="hidden md:flex flex-1 items-center gap-20">
-     <a href="{{ path('app_default') }}" class="font-medium text-white/95 hover:text-white transition-colors">
-       Accueil
-     </a>
+		{# GAUCHE : Accueil + Dropdown Rencontre/statistique (desktop) #}
+		<div class="hidden md:flex flex-1 items-center gap-20">
+			<a href="{{ path('app_default') }}" class="font-medium text-white/95 hover:text-white transition-colors">
+				Accueil
+			</a>
 
 
-     <button
-       id="dropdownStatsButton"
-       data-dropdown-toggle="dropdownStats"
-       class="flex items-center font-medium text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition"
-       type="button"
-     >
-       Rencontres / Statistiques
-       <svg class="w-4 h-4 ms-1.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-         <path stroke="currentColor" stroke-width="2" d="m19 9-7 7-7-7"/>
-       </svg>
-     </button>
-   </div>
+			<button id="dropdownStatsButton" data-dropdown-toggle="dropdownStats" class="flex items-center font-medium text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition" type="button">
+				Rencontres / Statistiques
+				<svg class="w-4 h-4 ms-1.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
+					<path stroke="currentColor" stroke-width="2" d="m19 9-7 7-7-7"/>
+				</svg>
+			</button>
+		</div>
 
 
-   {# LOGO CENTRÉ #}
-   <div class="flex justify-center">
-     <img
-       src="{{ asset('logoRobotClash.png') }}"
-       class="h-20 w-auto"
-       alt="Logo Robot Clash"
-     >
-   </div>
+		{# LOGO CENTRÉ #}
+		<div class="flex justify-center">
+			<img src="{{ asset('logoRobotClash.png') }}" class="h-20 w-auto" alt="Logo Robot Clash">
+		</div>
 
 
-   {# DROITE : Participer + Connexion/Profil (desktop) #}
-   <div class="hidden md:flex flex-1 items-center justify-end gap-6">
+		{# DROITE : Participer + Connexion/Profil (desktop) #}
+		<div class="hidden md:flex flex-1 items-center justify-end gap-6">
 
 
-     <button
-       id="dropdownParticiperButton"
-       data-dropdown-toggle="dropdownParticiperMenu"
-       class="flex items-center font-semibold text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition"
-       type="button"
-     >
-       Participer
-       <svg class="w-4 h-4 ms-1.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-         <path stroke="currentColor" stroke-width="2" d="m19 9-7 7-7-7"/>
-       </svg>
-     </button>
+			<button id="dropdownParticiperButton" data-dropdown-toggle="dropdownParticiperMenu" class="flex items-center font-semibold text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition" type="button">
+				Participer
+				<svg class="w-4 h-4 ms-1.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
+					<path stroke="currentColor" stroke-width="2" d="m19 9-7 7-7-7"/>
+				</svg>
+			</button>
 
 
-     {% if app.user %}
-       {# PROFIL connecté : avatar robot + dropdown #}
-       <div class="flex items-center gap-3">
+			{% if is_granted('ROLE_ADMIN') or is_granted('ROLE_USER') %}
+				{# PROFIL connecté : avatar robot + dropdown #}
+				<div class="flex items-center gap-3">
 
 
-         <button
-           type="button"
-           class="flex text-sm rounded-full focus:ring-4 focus:ring-white/30"
-           id="user-menu-button"
-           aria-expanded="false"
-           data-dropdown-toggle="user-dropdown"
-           data-dropdown-placement="bottom-end"
-         >
-           <span class="sr-only">Open user menu</span>
+					<button type="button" class="flex text-sm rounded-full focus:ring-4 focus:ring-white/30" id="user-menu-button" aria-expanded="false" data-dropdown-toggle="user-dropdown" data-dropdown-placement="bottom-end">
+						<span class="sr-only">Open user menu</span>
 
 
-           <img
-             class="w-9 h-9 rounded-full object-cover bg-white/60"
-             src="https://robohash.org/{{ app.user.email }}?set=set1&size=100x100"
-             alt="Avatar robot"
-           >
-         </button>
+						<img class="w-9 h-9 rounded-full object-cover bg-white/60" src="https://robohash.org/{{ app.user.email }}?set=set1&size=100x100" alt="Avatar robot">
+					</button>
 
 
-         <div id="user-dropdown" class="z-50 hidden w-64 overflow-hidden rounded-2xl shadow-lg bg-white">
-           <div class="px-4 py-3 text-sm border-b border-black/10">
-             <span class="block font-semibold text-black">
-               {{ app.user.prenom }} {{ app.user.nom }}
-             </span>
-             <span class="block text-black/60 truncate">
-               {{ app.user.email }}
-             </span>
-           </div>
+					<div id="user-dropdown" class="z-50 hidden w-64 overflow-hidden rounded-2xl shadow-lg bg-white">
+						<div class="px-4 py-3 text-sm border-b border-black/10">
+							<span class="block font-semibold text-black">
+								{{ app.user.prenom }}
+								{{ app.user.nom }}
+							</span>
+							<span class="block text-black/60 truncate">
+								{{ app.user.email }}
+							</span>
+						</div>
 
 
-           <ul class="p-2 text-sm font-medium" aria-labelledby="user-menu-button">
-             <li>
-               <a
-                 href="{{ path('app_default') }}"
-                 class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition"
-               >
-                 Mes compétitions
-               </a>
-             </li>
+						<ul class="p-2 text-sm font-medium" aria-labelledby="user-menu-button">
+							<li>
+								<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+									Mes compétitions
+								</a>
+							</li>
 
 
-             <li class="my-1 border-t border-black/10"></li>
+							<li class="my-1 border-t border-black/10"></li>
 
 
-             <li>
-               <form method="post" action="{{ path('app_logout') }}">
-                 <button
-                   type="submit"
-                   class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 hover:text-red-600 transition"
-                 >
-                   Logout
-                 </button>
-               </form>
-             </li>
-           </ul>
-         </div>
+							<li>
+								<form method="post" action="{{ path('app_logout') }}">
+									<button type="submit" class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 hover:text-red-600 transition">
+										Logout
+									</button>
+								</form>
+							</li>
+						</ul>
+					</div>
 
 
-       </div>
+				</div>
 
 
-     {% else %}
-       {# UTILISATEUR NON connecté : dropdown Connexion/Inscription #}
-       <button
-         id="dropdownNavbarButton"
-         data-dropdown-toggle="dropdownNavbar"
-         type="button"
-        class="flex items-center font-medium text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition"
-       >
-         Connexion / Inscription
-         <svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180"
-              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-           <path stroke="currentColor" stroke-width="2" d="m19 9-7 7-7-7"/>
-         </svg>
-       </button>
-     {% endif %}
+			{% else %}
+				{# UTILISATEUR NON connecté : dropdown Connexion/Inscription #}
+				<button id="dropdownNavbarButton" data-dropdown-toggle="dropdownNavbar" type="button" class="flex items-center font-medium text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition">
+					Connexion / Inscription
+					<svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
+						<path stroke="currentColor" stroke-width="2" d="m19 9-7 7-7-7"/>
+					</svg>
+				</button>
+			{% endif %}
 
 
-   </div>
+		</div>
 
 
-   {# BURGER MOBILE #}
-   <div class="md:hidden flex-1 flex justify-end">
-     <button
-       data-collapse-toggle="mobile-menu"
-       type="button"
-       class="inline-flex items-center justify-center w-10 h-10 rounded-xl text-white/95 hover:text-white hover:bg-white/15 transition"
-       aria-controls="mobile-menu"
-       aria-expanded="false"
-     >
-       <span class="sr-only">Open main menu</span>
-       <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-         <path stroke="currentColor" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"/>
-       </svg>
-     </button>
-   </div>
+		{# BURGER MOBILE #}
+		<div class="md:hidden flex-1 flex justify-end">
+			<button data-collapse-toggle="mobile-menu" type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-xl text-white/95 hover:text-white hover:bg-white/15 transition" aria-controls="mobile-menu" aria-expanded="false">
+				<span class="sr-only">Open main menu</span>
+				<svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
+					<path stroke="currentColor" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"/>
+				</svg>
+			</button>
+		</div>
 
 
- </div>
+	</div>
 
 
- {# MENU MOBILE #}
- <div class="hidden w-full md:hidden" id="mobile-menu">
-   <div class="bg-[#07b98e]">
-     <div class="p-4 space-y-4">
+	{# MENU MOBILE #}
+	<div class="hidden w-full md:hidden" id="mobile-menu">
+		<div class="bg-[#07b98e]">
+			<div class="p-4 space-y-4">
 
 
-       <a href="{{ path('app_default') }}"
-          class="flex items-center justify-between px-4 py-3 bg-white/15 hover:bg-white/25 transition">
-         <span class="text-base font-semibold text-white">Accueil</span>
-         <svg class="w-4 h-4 text-white/70" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-           <path stroke="currentColor" stroke-width="2" d="m9 5 7 7-7 7"/>
-         </svg>
-       </a>
+				<a href="{{ path('app_default') }}" class="flex items-center justify-between px-4 py-3 bg-white/15 hover:bg-white/25 transition">
+					<span class="text-base font-semibold text-white">Accueil</span>
+					<svg class="w-4 h-4 text-white/70" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
+						<path stroke="currentColor" stroke-width="2" d="m9 5 7 7-7 7"/>
+					</svg>
+				</a>
 
 
-       <div class="rounded-2xl bg-white/10 backdrop-blur">
-         <div class="px-4 pt-4 pb-2">
-           <h3 class="text-lg font-extrabold text-white">Participer</h3>
-           <p class="text-xs text-white/70 mt-0.5">Créer une équipe ou un tournoi</p>
-         </div>
-         <div class="px-2 pb-3 space-y-1">
-           <a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-             <span class="font-semibold text-white">Créer une équipe</span><span class="text-xs text-white/70">→</span>
-           </a>
-           <a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-             <span class="font-semibold text-white">Créer un tournoi</span><span class="text-xs text-white/70">→</span>
-           </a>
-         </div>
-       </div>
+				<div class="rounded-2xl bg-white/10 backdrop-blur">
+					<div class="px-4 pt-4 pb-2">
+						<h3 class="text-lg font-extrabold text-white">Participer</h3>
+						<p class="text-xs text-white/70 mt-0.5">Créer une équipe ou un tournoi</p>
+					</div>
+					<div class="px-2 pb-3 space-y-1">
+
+						<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<span class="font-semibold text-white">Créer une équipe</span>
+							<span class="text-xs text-white/70">→</span>
+						</a>
+
+						{% if is_granted('ROLE_ADMIN') %}
+							<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+								<span class="font-semibold text-white">Créer un tournoi</span>
+								<span class="text-xs text-white/70">→</span>
+							</a>
+						{% endif %}
+					</div>
+				</div>
 
 
-       <div class="rounded-2xl bg-white/10 backdrop-blur">
-         <div class="px-4 pt-4 pb-2">
-           <h3 class="text-lg font-extrabold text-white">Rencontre / Statistique</h3>
-           <p class="text-xs text-white/70 mt-0.5">Explorer les équipes et les matchs</p>
-         </div>
-         <div class="px-2 pb-3 space-y-1">
-           <a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-             <span class="font-semibold text-white">Visualiser les équipes</span><span class="text-xs text-white/70">→</span>
-           </a>
-           <a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-             <span class="font-semibold text-white">Visualiser les matchs</span><span class="text-xs text-white/70">→</span>
-           </a>
-         </div>
-       </div>
+				<div class="rounded-2xl bg-white/10 backdrop-blur">
+					<div class="px-4 pt-4 pb-2">
+						<h3 class="text-lg font-extrabold text-white">Rencontre / Statistique</h3>
+						<p class="text-xs text-white/70 mt-0.5">Explorer les équipes et les matchs</p>
+					</div>
+					<div class="px-2 pb-3 space-y-1">
+
+						<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<span class="font-semibold text-white">Visualiser les matchs</span>
+							<span class="text-xs text-white/70">→</span>
+						</a>
+					</div>
+				</div>
 
 
-       {% if app.user %}
-         <div class="rounded-2xl bg-white/10 backdrop-blur">
-           <div class="px-4 pt-4 pb-2 flex items-center gap-3">
-             <img
-               class="w-10 h-10 rounded-full bg-white/60"
-               src="https://robohash.org/{{ app.user.email }}?set=set1&size=100x100"
-               alt="Avatar robot"
-             >
-             <div>
-               <div class="text-white font-extrabold leading-tight">
-                 {{ app.user.prenom }} {{ app.user.nom }}
-               </div>
-               <div class="text-xs text-white/70 truncate">{{ app.user.email }}</div>
-             </div>
-           </div>
+				{% if app.user %}
+					<div class="rounded-2xl bg-white/10 backdrop-blur">
+						<div class="px-4 pt-4 pb-2 flex items-center gap-3">
+							<img class="w-10 h-10 rounded-full bg-white/60" src="https://robohash.org/{{ app.user.email }}?set=set1&size=100x100" alt="Avatar robot">
+							<div>
+								<div class="text-white font-extrabold leading-tight">
+									{{ app.user.prenom }}
+									{{ app.user.nom }}
+								</div>
+								<div class="text-xs text-white/70 truncate">{{ app.user.email }}</div>
+							</div>
+						</div>
 
 
-           <div class="px-2 pb-3 space-y-1">
-             <a href="{{ path('app_competitions_mes_inscriptions') }}"
-                class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-               <span class="font-semibold text-white">Mes compétitions</span><span class="text-xs text-white/70">→</span>
-             </a>
+						<div class="px-2 pb-3 space-y-1">
+							<a href="{{ path('app_competitions_mes_inscriptions') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+								<span class="font-semibold text-white">Mes compétitions</span>
+								<span class="text-xs text-white/70">→</span>
+							</a>
 
 
-             <form method="post" action="{{ path('app_logout') }}">
-               <button type="submit"
-                       class="w-full text-left flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-red-500/20 transition">
-                 <span class="font-semibold text-white">Logout</span><span class="text-xs text-white/70">→</span>
-               </button>
-             </form>
-           </div>
-         </div>
-       {% else %}
-         <div class="rounded-2xl bg-white/10 backdrop-blur">
-           <div class="px-4 pt-4 pb-2">
-             <h3 class="text-lg font-extrabold text-white">Connexion / Inscription</h3>
-             <p class="text-xs text-white/70 mt-0.5">Accéder à ton compte</p>
-           </div>
-           <div class="px-2 pb-3 space-y-1">
-             <a href="{{ path('app_connexion') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-               <span class="font-semibold text-white">Connexion</span><span class="text-xs text-white/70">→</span>
-             </a>
-             <a href="{{ path('app_inscription') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-               <span class="font-semibold text-white">Inscription</span><span class="text-xs text-white/70">→</span>
-             </a>
-           </div>
-         </div>
-       {% endif %}
+							<form method="post" action="{{ path('app_logout') }}">
+								<button type="submit" class="w-full text-left flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-red-500/20 transition">
+									<span class="font-semibold text-white">Logout</span>
+									<span class="text-xs text-white/70">→</span>
+								</button>
+							</form>
+						</div>
+					</div>
+				{% else %}
+					<div class="rounded-2xl bg-white/10 backdrop-blur">
+						<div class="px-4 pt-4 pb-2">
+							<h3 class="text-lg font-extrabold text-white">Connexion / Inscription</h3>
+							<p class="text-xs text-white/70 mt-0.5">Accéder à ton compte</p>
+						</div>
+						<div class="px-2 pb-3 space-y-1">
+							<a href="{{ path('app_connexion') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+								<span class="font-semibold text-white">Connexion</span>
+								<span class="text-xs text-white/70">→</span>
+							</a>
+							<a href="{{ path('app_inscription') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+								<span class="font-semibold text-white">Inscription</span>
+								<span class="text-xs text-white/70">→</span>
+							</a>
+						</div>
+					</div>
+				{% endif %}
 
 
-     </div>
-   </div>
- </div>
+			</div>
+		</div>
+	</div>
 
 
- {# DROPDOWN desktop : Rencontre / statistique #}
- <div id="dropdownStats" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
-   <ul class="p-2 text-sm font-medium">
-     <li>
-       <a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
-         Visualiser les équipes
-       </a>
-     </li>
-     <li>
-       <a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
-         Visualiser les matchs
-       </a>
-     </li>
-   </ul>
- </div>
+	{# DROPDOWN desktop : Rencontre / statistique #}
+	<div id="dropdownStats" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
+		<ul class="p-2 text-sm font-medium">
+			<li>
+				<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+					Visualiser les matchs
+				</a>
+			</li>
+		</ul>
+	</div>
+
+	{# DROPDOWN desktop : Participer #}
+	<div id="dropdownParticiperMenu" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
+		<ul class="p-2 text-sm font-medium">
+			<li>
+				<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+					Créer une équipe
+				</a>
+
+			</li>
+			<li>
+				{% if is_granted('ROLE_ADMIN') %}
+					<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+						Créer un tournoi
+					</a>
+				{%endif %}
+			</li>
+		</ul>
+	</div>
 
 
- {# DROPDOWN desktop : Participer #}
- <div id="dropdownParticiperMenu" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
-   <ul class="p-2 text-sm font-medium">
-     <li>
-       <a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
-         Créer une équipe
-       </a>
-     </li>
-     <li>
-       <a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
-         Créer un tournoi
-       </a>
-     </li>
-   </ul>
- </div>
-
-
- {# DROPDOWN desktop : Connexion/Inscription (non connecté) #}
- <div id="dropdownNavbar" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
-   <ul class="p-2 text-sm font-medium space-y-1">
-     <li>
-       <a href="{{ path('app_connexion') }}"
-          class="block px-4 py-2.5 rounded-xl font-semibold text-[#07b98e] hover:bg-[#07b98e]/10 transition">
-         Connexion
-       </a>
-     </li>
-     <li>
-       <a href="{{ path('app_inscription') }}"
-           class="block px-4 py-2.5 rounded-xl font-semibold text-[#07b98e] hover:bg-[#07b98e]/10 transition">
-         Inscription
-       </a>
-     </li>
-   </ul>
- </div>
+	{# DROPDOWN desktop : Connexion/Inscription (non connecté) #}
+	<div id="dropdownNavbar" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
+		<ul class="p-2 text-sm font-medium space-y-1">
+			<li>
+				<a href="{{ path('app_connexion') }}" class="block px-4 py-2.5 rounded-xl font-semibold text-[#07b98e] hover:bg-[#07b98e]/10 transition">
+					Connexion
+				</a>
+			</li>
+			<li>
+				<a href="{{ path('app_inscription') }}" class="block px-4 py-2.5 rounded-xl font-semibold text-[#07b98e] hover:bg-[#07b98e]/10 transition">
+					Inscription
+				</a>
+			</li>
+		</ul>
+	</div>
 
 
 </nav>
