@@ -10,32 +10,69 @@ use Doctrine\ORM\Mapping as ORM;
 class Equipe
 {
     #[ORM\Id]
-    #[ORM\Column(name: 'SEQ_Id', type: 'integer')]
-    private int $id = 1;
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
+    #[ORM\Column(name: 'EQP_Id', type: 'integer')]
+    private ?int $id = null;
 
-    #[ORM\Column(name: 'EQP_Nom', length: 255)]
+    #[ORM\Column(name: 'SEQ_Id', type: 'bigint')]
+    private ?int $seqId = null;
+
+    #[ORM\Column(name: 'CPT_Id', type: 'bigint')]
+    private ?int $competitionId = null;
+
+    #[ORM\Column(name: 'UTL_Id', type: 'bigint')]
+    private ?int $userId = null;
+
+    #[ORM\Column(name: 'EQP_Nom', type: 'string', length: 32)]
     private ?string $nom = null;
 
-    #[ORM\Column(name: 'UTL_Mail', length: 255)]
-    private ?string $mail = null;
+    #[ORM\Column(name: 'EQP_DateCreation', type: 'datetime')]
+    private ?\DateTimeInterface $dateCreation = null;
 
-    #[ORM\Column(name: 'EQP_Membres', length: 255)]
-    private ?string $membres = null;
-
-    #[ORM\Column(name: 'CPT_Nom', length: 255)]
-    private ?string $competition = null;
-
-    #[ORM\Column(name: 'EQP_Etablissement', length: 255)]
+    #[ORM\Column(name: 'EQP_Etablissement', type: 'string', length: 32)]
     private ?string $etablissement = null;
 
-    #[ORM\Column(name: 'EQP_DateCreation', type: 'datetime_immutable')]
-    private ?\DateTimeImmutable $date = null;
+    #[ORM\Column(name: 'EQP_Membres', type: 'text', nullable: true)]
+    private ?string $membres = null;
 
-    // ---------- GETTERS / SETTERS ----------
+    // ---------------- GETTERS / SETTERS ----------------
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getSeqId(): ?int
+    {
+        return $this->seqId;
+    }
+
+    public function setSeqId(int $seqId): self
+    {
+        $this->seqId = $seqId;
+        return $this;
+    }
+
+    public function getCompetitionId(): ?int
+    {
+        return $this->competitionId;
+    }
+
+    public function setCompetitionId(int $competitionId): self
+    {
+        $this->competitionId = $competitionId;
+        return $this;
+    }
+
+    public function getUserId(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(int $userId): self
+    {
+        $this->userId = $userId;
+        return $this;
     }
 
     public function getNom(): ?string
@@ -49,36 +86,14 @@ class Equipe
         return $this;
     }
 
-    public function getMail(): ?string
+    public function getDateCreation(): ?\DateTimeInterface
     {
-        return $this->mail;
+        return $this->dateCreation;
     }
 
-    public function setMail(string $mail): self
+    public function setDateCreation(\DateTimeInterface $dateCreation): self
     {
-        $this->mail = $mail;
-        return $this;
-    }
-
-    public function getMembres(): ?string
-    {
-        return $this->membres;
-    }
-
-    public function setMembres(string $membres): self
-    {
-        $this->membres = $membres;
-        return $this;
-    }
-
-    public function getCompetition(): ?string
-    {
-        return $this->competition;
-    }
-
-    public function setCompetition(string $competition): self
-    {
-        $this->competition = $competition;
+        $this->dateCreation = $dateCreation;
         return $this;
     }
 
@@ -93,14 +108,14 @@ class Equipe
         return $this;
     }
 
-    public function getDate(): ?\DateTimeImmutable
+    public function getMembres(): ?string
     {
-        return $this->date;
+        return $this->membres;
     }
 
-    public function setDate(\DateTimeImmutable $date): self
+    public function setMembres(?string $membres): self
     {
-        $this->date = $date;
+        $this->membres = $membres;
         return $this;
     }
 }
