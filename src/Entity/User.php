@@ -102,11 +102,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getRoles(): array
     {
-    return match ($this->role) {
-        1 => ['ROLE_ORGANISATEUR'],
-        default => ['ROLE_USER'],
+        return match ($this->role) {
+            1 => ['ROLE_ORGANISATEUR'],
+            default => ['ROLE_USER'],
         };
-    }   
+    }
 
     public function getPassword(): ?string
     {
