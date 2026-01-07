@@ -30,6 +30,9 @@
                   <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">
                     Date début
                   </th>
+                  <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700 uppercase border">
+                    Date fin
+                  </th>
                   <th class="px-6 py-3 text-center text-sm font-semibold text-gray-700 uppercase border">
                     Action
                   </th>
@@ -73,6 +76,16 @@
                       type="date"
                       name="dateDebut"
                       value="{{ competition.dateDebut|date('Y-m-d') }}"
+                      class="w-full rounded border px-4 py-2 text-sm text-black"
+                      required
+                    />
+                  </td>
+
+                  <td class="border px-4 py-2">
+                    <input
+                      type="date"
+                      name="dateDebut"
+                      value="{{ competition.dateFin|date('Y-m-d') }}"
                       class="w-full rounded border px-4 py-2 text-sm text-black"
                       required
                     />
