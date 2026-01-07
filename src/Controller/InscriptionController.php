@@ -34,7 +34,7 @@ final class InscriptionController extends AbstractController
             return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [
-            'FormulaireInscription' => $formulaire,
+            'FormulaireInscription' => $formulaire
         ]);
     }
 }

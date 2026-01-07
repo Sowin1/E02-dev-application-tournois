@@ -12,128 +12,118 @@ class TCOMPETITIONCPT
 {
     #[ORM\Id]
     #[ORM\Column(name: 'CPT_Nom', length: 255)]
-    private ?string $CPT_Nom = null;
-    #[ORM\Column(name: 'UTL_Mail', length: 255, nullable: true)]
-    private ?string $UTL_Mail = null;
+    private ?string $nom = null;
 
     #[ORM\Column(name: 'CPT_Lieu', length: 255, nullable: true)]
-    private ?string $CPT_Lieu = null;
+    private ?string $lieu = null;
 
     #[ORM\Column(name: 'CPT_DateDebut', type: Types::DATE_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $CPT_DateDebut = null;
+    private ?\DateTimeInterface $dateDebut = null;
 
     #[ORM\Column(name: 'CPT_DateFin', type: Types::DATE_MUTABLE, nullable: true)]
-    private ?\DateTimeInterface $CPT_dateFin = null;
-
+    private ?\DateTimeInterface $dateFin = null;
     #[ORM\Column(name: 'CPT_Description', length: 255, nullable: true)]
-    private ?string $CPT_Description = null;
+    private ?string $description = null;
 
     #[ORM\Column(name: 'CPT_Id')]
-    private ?int $CPT_Id = null;
+    private ?int $id = null;
+
+    #[ORM\Column(name: 'UTL_Id')]
+    private ?int $idUTL = null;
 
 
-
-    public function getCPTNom(): ?string
+    public function getNom(): ?string
     {
-        return $this->CPT_Nom;
+        return $this->nom;
     }
 
-    public function setCPTNom(string $CPT_Nom): static
+    public function setNom(string $nom): static
     {
-        $this->CPT_Nom = $CPT_Nom;
-
-        return $this;
-    }
-    public function getUTLMail(): ?string
-    {
-        return $this->UTL_Mail;
-    }
-
-    public function setUTLMail(string $UTL_Mail): static
-    {
-        $this->UTL_Mail = $UTL_Mail;
-
+        $this->nom = $nom;
         return $this;
     }
 
-    public function getCPTLieu(): ?string
+    public function getLieu(): ?string
     {
-        return $this->CPT_Lieu;
+        return $this->lieu;
     }
 
-    public function setCPTLieu(?string $CPT_Lieu): static
+    public function setLieu(?string $lieu): static
     {
-        $this->CPT_Lieu = $CPT_Lieu;
-
+        $this->lieu = $lieu;
         return $this;
     }
 
-    public function getCPTDateDebut(): ?\DateTimeInterface
+    public function getDateDebut(): ?\DateTimeInterface
     {
-        return $this->CPT_DateDebut;
+        return $this->dateDebut;
     }
 
-    public function setCPTDateDebut(?\DateTimeInterface $CPT_DateDebut): static
+    public function setDateDebut(?\DateTimeInterface $dateDebut): static
     {
-        $this->CPT_DateDebut = $CPT_DateDebut;
+        $this->dateDebut = $dateDebut;
         return $this;
     }
 
-    public function getCPTDateFin(): ?\DateTimeInterface
+    public function getDateFin(): ?\DateTimeInterface
     {
-        return $this->CPT_dateFin;
+        return $this->dateFin;
     }
 
-    public function setCPTDateFin(?\DateTimeInterface $CPT_dateFin): static
+    public function setDateFin(?\DateTimeInterface $dateFin): static
     {
-        $this->CPT_dateFin = $CPT_dateFin;
+        $this->dateFin = $dateFin;
         return $this;
     }
 
-    public function getCPTDescription(): ?string
+    public function getDescription(): ?string
     {
-        return $this->CPT_Description;
+        return $this->description;
     }
 
-    public function setCPTDescription(?string $CPT_Description): static
+    public function setDescription(?string $description): static
     {
-        $this->CPT_Description = $CPT_Description;
+        $this->description = $description;
 
         return $this;
     }
     public function __tostring()
     {
         // Format the dates safely, default to empty string if null
-        $debut = $this->CPT_DateDebut?->format('Y-m-d') ?? '';
-        $fin   = $this->CPT_dateFin?->format('Y-m-d') ?? '';
+        $debut = $this->dateDebut?->format('Y-m-d') ?? '';
+        $fin   = $this->dateFin?->format('Y-m-d') ?? '';
 
         // Build a string representation of your entity
         return sprintf(
             '%s (%s - %s) at %s',
-            $this->CPT_Nom ?? '',
+            $this->nom ?? '',
             $debut,
             $fin,
-            $this->CPT_Lieu ?? ''
+            $this->lieu ?? ''
         );
     }
-    public function getCPTDateDebutString(): string
+    public function getDateDebutString(): string
     {
-        return $this->CPT_DateDebut?->format('Y-m-d') ?? '';
+        return $this->dateDebut?->format('Y-m-d') ?? '';
     }
-    public function getCPTDateFinString(): string
+    public function getDateFinString(): string
     {
-        return $this->CPT_dateFin?->format('Y-m-d') ?? '';
-    }
-
-    public function getCPTId(): ?int
-    {
-        return $this->CPT_Id;
+        return $this->dateFin?->format('Y-m-d') ?? '';
     }
 
-    public function setCPTId(int $CPT_Id): static
+    public function getId(): ?int
     {
-        $this->CPT_Id = $CPT_Id;
+        return $this->id;
+    }
 
+    public function getIdUTL(): ?int
+    {
+        return $this->idUTL;
+    }
+
+    public function setUTLId(int $idUTL): static
+    {
+        $this->idUTL = $idUTL;
         return $this;
     }
 }

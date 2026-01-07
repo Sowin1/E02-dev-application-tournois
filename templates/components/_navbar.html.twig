@@ -34,6 +34,7 @@
 
 
 			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
+			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
 				<div class="flex items-center gap-3">
 
 
@@ -131,7 +132,7 @@
 					</div>
 					<div class="px-2 pb-3 space-y-1">
 
-						<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+						<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 							<span class="font-semibold text-white">Créer une équipe</span>
 							<span class="text-xs text-white/70">→</span>
 						</a>
@@ -153,7 +154,7 @@
 					</div>
 					<div class="px-2 pb-3 space-y-1">
 
-						<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+						<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 							<span class="font-semibold text-white">Visualiser les matchs</span>
 							<span class="text-xs text-white/70">→</span>
 						</a>
@@ -176,7 +177,7 @@
 
 
 						<div class="px-2 pb-3 space-y-1">
-							<a href="{{ path('app_competitions_mes_inscriptions') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<a href="{{ path('app_inscription_equipe') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 								<span class="font-semibold text-white">Mes compétitions</span>
 								<span class="text-xs text-white/70">→</span>
 							</a>
@@ -217,7 +218,7 @@
 	<div id="dropdownStats" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
 		<ul class="p-2 text-sm font-medium">
 			<li>
-				<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+				<a href="{{ path('app_competition') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 					Visualiser les matchs
 				</a>
 			</li>
@@ -227,7 +228,7 @@
 	<div id="dropdownParticiperMenu" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
 		<ul class="p-2 text-sm font-medium">
 			<li>
-				<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+				<a href="{{ path('app_competition') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 					Créer une équipe
 				</a>
 

@@ -27,27 +27,39 @@
               {% for competition in competitions %}
                 <tr class="hover:bg-gray-100 even:bg-gray-50 bg-white">
                   <td class="px-6 py-4 text-sm text-gray-800 border">
-                    {{ competition.CPTNom }}
+                    {{ competition.nom }}
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-800 border">
-                    {{ competition.CPTDescription }}
+                    {{ competition.description }}
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-800 border">
-                    {{ competition.CPTLieu }}
+                    {{ competition.lieu }}
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-800 border">
-                    {{ competition.CPTDateDebut ? competition.CPTDateDebut|date('d/m/Y') : '-' }}
+                    {{ competition.dateDebut ? competition.dateDebut|date('d/m/Y') : '-' }}
                   </td>
                   <td class="px-6 py-4 text-sm text-gray-800 border">
-                    {{ competition.CPTDateFin ? competition.CPTDateFin|date('d/m/Y') : '-' }}
+                    {{ competition.dateFin ? competition.dateFin|date('d/m/Y') : '-' }}
                   </td>
+
                   <td class="px-6 py-4 text-center border space-x-2">
-                    <a href="{{ path('app_competition_edit', { id: competition.CPTId }) }}"
+                    <a href="{{ path('app_inscription_equipe', { id: competition.id }) }}"
+                       class="inline-block rounded border-2 border-white px-4 py-2 text-black font-semibold
+                              hover:bg-[#689C8E] hover:text-white">
+                      Inscrire une équipe
+                    </a>
+                  </td>
+
+                  {% if is_granted('ROLE_ORGANISATEUR') %}
+                  <td class="px-6 py-4 text-center border space-x-2">
+                    <a href="{{ path('app_competition_edit', { id: competition.id }) }}"
                        class="inline-block rounded border-2 border-white px-4 py-2 text-black font-semibold
                               hover:bg-[#689C8E] hover:text-white">
                       Éditer
                     </a>
                   </td>
+                  {% endif %}
+
                 </tr>
               {% else %}
                 <tr>
@@ -61,13 +73,15 @@
           </table>
         </div>
 
-        <div class="mt-6">
-          <a href="{{ path('app_competition_nouvelle') }}"
-             class="inline-block rounded border-2 border-white px-6 py-3 text-black font-semibold
-                    hover:bg-[#689C8E] hover:text-white">
-            Nouvelle compétition
-          </a>
-        </div>
+        {% if is_granted('ROLE_ORGANISATEUR') %}
+          <div class="mt-6">
+            <a href="{{ path('app_competition_nouvelle') }}"
+              class="inline-block rounded border-2 border-white px-6 py-3 text-black font-semibold
+                      hover:bg-[#689C8E] hover:text-white">
+              Nouvelle compétition
+            </a>
+          </div>
+        {% endif %}
 
       </div>
     </div>
