@@ -9,6 +9,7 @@ echo -e "---------------------"
 echo ""
 echo " 1) Initialisation des dépendances"
 echo " 2) Executer le projet en mode dev"
+echo " 3) Formater le code au format PSR-12"
 echo ""
 
 read -p "Entrez un numéro : " choice
@@ -29,12 +30,19 @@ function dev() {
     symfony serve
 }
 
+function PSR12(){
+    vendor/bin/phpcs --standard=PSR12 .
+}
+
 case $choice in
   1)
     install  
     ;;
   2)
     dev      
+    ;;
+  3)
+    PSR12      
     ;;
   *)
     echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
