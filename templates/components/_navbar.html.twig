@@ -1,9 +1,7 @@
 <nav class="bg-[#07b98e] h-auto">
-	<div
-		class="max-w-screen-xl mx-auto flex items-center py-1 relative">
+	<div class="max-w-screen-xl mx-auto flex items-center py-1 relative">
 
 
-		{# GAUCHE : Accueil + Dropdown Rencontre/statistique (desktop) #}
 		<div class="hidden md:flex flex-1 items-center gap-20">
 			<a href="{{ path('app_default') }}" class="font-medium text-white/95 hover:text-white transition-colors">
 				Accueil
@@ -19,13 +17,11 @@
 		</div>
 
 
-		{# LOGO CENTRÉ #}
 		<div class="flex justify-center">
 			<img src="{{ asset('logoRobotClash.png') }}" class="h-20 w-auto" alt="Logo Robot Clash">
 		</div>
 
 
-		{# DROITE : Participer + Connexion/Profil (desktop) #}
 		<div class="hidden md:flex flex-1 items-center justify-end gap-6">
 
 
@@ -38,7 +34,6 @@
 
 
 			{% if is_granted('ROLE_ADMIN') or is_granted('ROLE_USER') %}
-				{# PROFIL connecté : avatar robot + dropdown #}
 				<div class="flex items-center gap-3">
 
 
@@ -74,7 +69,7 @@
 
 
 							<li>
-								<form method="post" action="{{ path('app_logout') }}">
+								<form method="post" action="{{ path('app_deconnexion') }}">
 									<button type="submit" class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 hover:text-red-600 transition">
 										Logout
 									</button>
@@ -88,7 +83,6 @@
 
 
 			{% else %}
-				{# UTILISATEUR NON connecté : dropdown Connexion/Inscription #}
 				<button id="dropdownNavbarButton" data-dropdown-toggle="dropdownNavbar" type="button" class="flex items-center font-medium text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition">
 					Connexion / Inscription
 					<svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
@@ -99,9 +93,6 @@
 
 
 		</div>
-
-
-		{# BURGER MOBILE #}
 		<div class="md:hidden flex-1 flex justify-end">
 			<button data-collapse-toggle="mobile-menu" type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-xl text-white/95 hover:text-white hover:bg-white/15 transition" aria-controls="mobile-menu" aria-expanded="false">
 				<span class="sr-only">Open main menu</span>
@@ -115,7 +106,6 @@
 	</div>
 
 
-	{# MENU MOBILE #}
 	<div class="hidden w-full md:hidden" id="mobile-menu">
 		<div class="bg-[#07b98e]">
 			<div class="p-4 space-y-4">
@@ -187,7 +177,7 @@
 							</a>
 
 
-							<form method="post" action="{{ path('app_logout') }}">
+							<form method="post" action="{{ path('app_deconnexion') }}">
 								<button type="submit" class="w-full text-left flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-red-500/20 transition">
 									<span class="font-semibold text-white">Logout</span>
 									<span class="text-xs text-white/70">→</span>
@@ -219,8 +209,6 @@
 		</div>
 	</div>
 
-
-	{# DROPDOWN desktop : Rencontre / statistique #}
 	<div id="dropdownStats" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
 		<ul class="p-2 text-sm font-medium">
 			<li>
@@ -231,7 +219,6 @@
 		</ul>
 	</div>
 
-	{# DROPDOWN desktop : Participer #}
 	<div id="dropdownParticiperMenu" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
 		<ul class="p-2 text-sm font-medium">
 			<li>
@@ -250,8 +237,6 @@
 		</ul>
 	</div>
 
-
-	{# DROPDOWN desktop : Connexion/Inscription (non connecté) #}
 	<div id="dropdownNavbar" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
 		<ul class="p-2 text-sm font-medium space-y-1">
 			<li>

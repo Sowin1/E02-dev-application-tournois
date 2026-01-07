@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Competition;
+use App\Entity\TCOMPETITIONCPT;
+use App\Entity\User;
+use App\Repository\CompetitionRepository;
+use App\Repository\TCOMPETITIONCPTRepository;
+use PharIo\Manifest\Email;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
+use Doctrine\ORM\EntityManagerInterface;
+
+final class CompetitionController extends AbstractController
+{
+    #[Route('/competition', name: 'app_competition')]
+    public function index(TCOMPETITIONCPTRepository $competitionRepository): Response
+    {
+        return $this->render('competition/index.html.twig', [
+            'competitions' => $competitionRepository->getAll(),
+        ]);
+    }
+    #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
+    public function edit(int $id, TCOMPETITIONCPTRepository $repo)
+    {
+        $user = $this->getUser();
+        var_dump($user);
+        $competition = $repo->findOneById($id);
+
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+
+        return $this->render('competition/edit.html.twig', [
+            'competition' => $competition,
+        ]);
+    }
+    #[Route('/competition/{id}/update', name: 'app_competition_update', methods: ['POST'])]
+    public function update(
+        int $id,
+        Request $request,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $competition = $competitionRepository->findOneById($id);
+
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+
+        $competition->setCPTNom($request->request->get('nom'));
+        $competition->setCPTDescription($request->request->get('description'));
+        $competition->setCPTLieu($request->request->get('lieu'));
+
+        try {
+            $competition->setCPTDateDebut(
+                new \DateTime($request->request->get('dateDebut'))
+            );
+        } catch (\Exception $e) {
+            throw new \InvalidArgumentException('Format de date invalide');
+        }
+
+        $em->flush();
+
+        return $this->redirectToRoute('app_competition');
+    }
+
+    #[Route('/competition/nouvelle', name: 'app_competition_nouvelle', methods: ['GET'])]
+    public function viewNouvelle(): Response
+    {
+        return $this->render('competition/nouvelle.html.twig');
+    }
+    #[Route('/competition/create', name: 'app_competition_enregistrerCompetition', methods: ['POST'])]
+    public function create(
+        Request $request,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        $nom = $request->request->get('nom');
+        $description = $request->request->get('description');
+        $lieu = $request->request->get('lieu');
+        $dateDebut = $request->request->get('dateDebut');
+        $dateFin = $request->request->get('dateFin');
+
+        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
+            throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
+        }
+        $mail = $user->getEmail();
+        $competition = new TCOMPETITIONCPT();
+        $competition->setCPTNom($nom);
+        $competition->setUTLMail($mail);
+        $competition->setCPTDescription($description);
+        $competition->setCPTLieu($lieu);
+        $competition->setCPTDateDebut(new \DateTime($dateDebut));
+        $competition->setCPTDateFin(new \DateTime($dateFin));
+
+        $em->persist($competition);
+        $em->flush();
+
+        return $this->redirectToRoute('app_competition');
+    }
+}
