@@ -30,14 +30,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
 
     #[ORM\Column(name: 'ROL_Id')]
-    private int $roles = 1;
+    private int $role = 1;
 
-
+    #[ORM\Column(name: 'UTL_Id')]
+    private int $id = 1;
 
 
     public function getId(): ?int
     {
-        return $this->email;
+        return $this->id;
     }
 
 
@@ -84,29 +85,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        return (string) $this->id;
+    }
+
+    public function getRole(): ?int
+    {
+        return $this->role;
+    }
+
+    public function setRole(int $role): self
+    {
+        $this->role = $role;
+        return $this;
     }
 
 
     public function getRoles(): array
     {
-        $roles = $this->roles;
-        return match ($roles) {
-            2 => ['ROLE_ADMIN'],
-            3 => ['ROLE_SUPER_ADMIN'],
-            default => ['ROLE_USER'],
+    return match ($this->role) {
+        1 => ['ROLE_ORGANISATEUR'],
+        default => ['ROLE_USER'],
         };
-    }
-
-
-    public function setRoles(array $roles): static
-    {
-        $this->roles = $roles;
-
-
-        return $this;
-    }
-
+    }   
 
     public function getPassword(): ?string
     {
