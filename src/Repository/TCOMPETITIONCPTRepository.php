@@ -50,4 +50,14 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function findOneById($Id): ?TCOMPETITIONCPT
+        {
+            return $this->createQueryBuilder('t')
+                ->andWhere('t.CPT_Id = :id')
+                ->setParameter('id', $Id)
+                ->getQuery()
+                ->getOneOrNullResult()
+            ;
+        }
 }
