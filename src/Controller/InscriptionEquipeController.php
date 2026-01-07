@@ -24,14 +24,14 @@ final class InscriptionEquipeController extends AbstractController
                 throw new \LogicException('Vous devez être connecté pour inscrire une équipe.');
             }
             $equipe->setUserId($user->getId());
-            $equipe->setCompetitionId(1); // ⚠️ OBLIGATOIRE
+            $equipe->setCompetitionId(1); 
 
-            $equipe->setSeqId(1); 
+            $equipe->setSeqId(1);
             $equipe->setDateCreation(new \DateTimeImmutable());
             $entityManager->persist($equipe);
             $entityManager->flush();
             $this->addFlash('success', 'Équipe inscrite avec succès !');
-            return $this->redirectToRoute('app_default'); 
+            return $this->redirectToRoute('app_default');
         }
         return $this->render('inscription_equipe/index.html.twig', [
             'FormulaireInscriptionEquipe' => $formulaire,
