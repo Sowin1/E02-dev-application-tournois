@@ -93,6 +93,7 @@ final class CompetitionController extends AbstractController
         $competition->setLieu($lieu);
         $competition->setDateDebut(new \DateTime($dateDebut));
         $competition->setDateFin(new \DateTime($dateFin));
+        $competition->setUTLId($idUTL);
 
         $em->persist($competition);
         $em->flush();
