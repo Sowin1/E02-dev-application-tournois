@@ -73,15 +73,18 @@
 							<li class="my-1 border-t border-black/10"></li>
 
 
-							<li>
-								<form method="post" action="{{ path('app_logout') }}">
-									<button type="submit" class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 hover:text-red-600 transition">
-										Logout
-									</button>
-								</form>
-							</li>
-						</ul>
-					</div>
+             <li>
+               <form method="post" action="{{ path('app_deconnexion') }}">
+                 <button
+                   type="submit"
+                   class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 hover:text-red-600 transition"
+                 >
+                   Logout
+                 </button>
+               </form>
+             </li>
+           </ul>
+         </div>
 
 
 				</div>
@@ -180,39 +183,37 @@
 						</div>
 
 
-						<div class="px-2 pb-3 space-y-1">
-							<a href="{{ path('app_competitions_mes_inscriptions') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-								<span class="font-semibold text-white">Mes compétitions</span>
-								<span class="text-xs text-white/70">→</span>
-							</a>
+           <div class="px-2 pb-3 space-y-1">
+             <a href="{{ path('app_inscription_equipe') }}"
+                class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+               <span class="font-semibold text-white">Mes compétitions</span><span class="text-xs text-white/70">→</span>
+             </a>
 
 
-							<form method="post" action="{{ path('app_logout') }}">
-								<button type="submit" class="w-full text-left flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-red-500/20 transition">
-									<span class="font-semibold text-white">Logout</span>
-									<span class="text-xs text-white/70">→</span>
-								</button>
-							</form>
-						</div>
-					</div>
-				{% else %}
-					<div class="rounded-2xl bg-white/10 backdrop-blur">
-						<div class="px-4 pt-4 pb-2">
-							<h3 class="text-lg font-extrabold text-white">Connexion / Inscription</h3>
-							<p class="text-xs text-white/70 mt-0.5">Accéder à ton compte</p>
-						</div>
-						<div class="px-2 pb-3 space-y-1">
-							<a href="{{ path('app_connexion') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-								<span class="font-semibold text-white">Connexion</span>
-								<span class="text-xs text-white/70">→</span>
-							</a>
-							<a href="{{ path('app_inscription') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-								<span class="font-semibold text-white">Inscription</span>
-								<span class="text-xs text-white/70">→</span>
-							</a>
-						</div>
-					</div>
-				{% endif %}
+             <form method="post" action="{{ path('app_deconnexion') }}">
+               <button type="submit"
+                       class="w-full text-left flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-red-500/20 transition">
+                 <span class="font-semibold text-white">Logout</span><span class="text-xs text-white/70">→</span>
+               </button>
+             </form>
+           </div>
+         </div>
+       {% else %}
+         <div class="rounded-2xl bg-white/10 backdrop-blur">
+           <div class="px-4 pt-4 pb-2">
+             <h3 class="text-lg font-extrabold text-white">Connexion / Inscription</h3>
+             <p class="text-xs text-white/70 mt-0.5">Accéder à ton compte</p>
+           </div>
+           <div class="px-2 pb-3 space-y-1">
+             <a href="{{ path('app_connexion') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+               <span class="font-semibold text-white">Connexion</span><span class="text-xs text-white/70">→</span>
+             </a>
+             <a href="{{ path('app_inscription') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+               <span class="font-semibold text-white">Inscription</span><span class="text-xs text-white/70">→</span>
+             </a>
+           </div>
+         </div>
+       {% endif %}
 
 
 			</div>
