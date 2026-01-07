@@ -1,122 +1,89 @@
-<!DOCTYPE html>
-<html>
+{% extends 'base.html.twig' %}
 
-	<head>
-		<link rel="preload" as="image" href="{{ asset('images/accueil.png') }}">
-		<meta charset="UTF-8">
-		<title>
-			{% block title %}Bienvenue!
-			{% endblock %}
-		</title>
+{% block head %}
+	<meta charset="UTF-8">
+	{% block title %}Bienvenue!
+	{% endblock %}
 
 
-		{% block stylesheets %}
-			<link
-			rel="stylesheet" href="{{ asset('styles/app.css') }}">
+	{% block stylesheets %}
+		<link rel="stylesheet" href="{{ asset('styles/app.css') }}">
 
 
-			{# Flowbite CSS (CDN) #}
-			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flowbite@2.5.1/dist/flowbite.min.css">
-		{% endblock %}
-	</head>
-	{% include 'components/navbar.html.twig' %}
-	<body>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flowbite@2.5.1/dist/flowbite.min.css">
+	{% endblock %}
+{% endblock %}
+{% block body %}
 
 
-		<section
-			class="
-				   relative h-screen flex items-center justify-center
-				   bg-[url('/ImageAccueil.png')]
-				   bg-cover bg-center bg-no-repeat
-				 ">
-			<!-- Overlay sombre (optionnel mais recommandé) -->
-			<div class="absolute inset-0 bg-black/50"></div>
+	<section class="
+						   relative h-screen flex items-center justify-center
+						   bg-[url('/ImageAccueil.png')]
+						   bg-cover bg-center bg-no-repeat
+						 ">
+		<div class="absolute inset-0 bg-black/50"></div>
 
 
-			<!-- Contenu -->
-			<div class="relative z-10 py-8 px-4 mx-auto max-w-screen-2xl text-center lg:py-16 text-white">
-				<h1 class="mb-6 text-4xl font-bold tracking-tighter md:text-5xl lg:text-6xl">
-					<span id="typing-text"></span>
-					<span class="animate-pulse">|</span>
-				</h1>
+		<div class="relative z-10 py-8 px-4 mx-auto max-w-screen-2xl text-center lg:py-16 text-white">
+			<h1 class="mb-6 text-4xl font-bold tracking-tighter md:text-5xl lg:text-6xl">
+				<span id="typing-text"></span>
+				<span class="animate-pulse">|</span>
+			</h1>
 
 
-				<p class="mb-8 text-base md:text-xl text-white/90">
-					Organisez et suivez des matchs de football robot en toute simplicité.
-				</p>
+			<p class="mb-8 text-base md:text-xl text-white/90">
+				Organisez et suivez des matchs de football robot en toute simplicité.
+			</p>
 
 
-				<div
-					class="flex flex-col space-y-4 sm:flex-row sm:justify-center sm:space-y-0 md:space-x-4">
-
-                    {% if not is_granted('ROLE_ADMIN') or not  is_granted('ROLE_USER')  %}
-					<!-- Bouton principal -->
-					<a href="{{ path('app_connexion') }}" class="
-							   inline-flex items-center justify-center
-							   font-medium text-white
-							   bg-[#07b98e]
-							   px-6 py-3 rounded-xl text-base
-							
-							
-							   transition-all duration-700 ease-in-out
-							
-							
-							   hover:bg-white
-							   hover:!text-[#07b98e]
-							
-							
-							
-							
-							 ">
-						Se connecter
-						<svg class="w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewbox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0-4 4m4-4-4-4"/></svg>
-					</a>
-                    {%endif%}
+			<div class="flex flex-col space-y-4 sm:flex-row sm:justify-center sm:space-y-0 md:space-x-4">
 
 
-					<!-- Bouton secondaire -->
-					<a href="{{ path('app_default') }}" type="button" class="
-							   inline-flex items-center justify-center
-							   font-medium text-white
-							   bg-white/10
-							   px-6 py-3 rounded-xl text-base
-							
-							
-							   transition-all duration-700 ease-in-out
-							
-							
-							   hover:bg-white
-							   hover:!text-[#07b98e]
-							 ">
-						Voir les tournois disponibles
-						<svg class="w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewbox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0-4 4m4-4-4-4"/></svg>
-					</a>
+				<a href="{{ path('app_connexion') }}" class="
+												   inline-flex items-center justify-center
+												   font-medium text-white
+												   bg-[#07b98e]
+												   px-6 py-3 rounded-xl text-base
+												   transition-all duration-700 ease-in-out
+												   hover:bg-white
+												   hover:!text-[#07b98e]
+												 ">
+					Se connecter
+					<svg class="w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewbox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0-4 4m4-4-4-4"/></svg>
+				</a>
 
 
-				</div>
-
-
+				<a href="{{ path('app_default') }}" type="button" class="
+												   inline-flex items-center justify-center
+												   font-medium text-white
+												   bg-white/10
+												   px-6 py-3 rounded-xl text-base
+												   transition-all duration-700 ease-in-out
+												   hover:bg-white
+												   hover:!text-[#07b98e]
+												 ">
+					Voir les tournois disponibles
+					<svg class="w-4 h-4 ms-1.5 -me-0.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewbox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0-4 4m4-4-4-4"/></svg>
+				</a>
 			</div>
 		</div>
-	</body>
-</html></section>{% block javascripts %}
-{# Flowbite JS (CDN) #}
-<script>
-	const text = "Robot Clash";
-const speed = 180; // vitesse d'écriture (ms)
-const delay = 2000; // pause avant recommencer (ms)
+	</div>
+</section>
+
+
+{% block javascripts %}
+	<script>
+		const text = "Robot Clash";
+const speed = 180;
+const delay = 2000;
 let index = 0;
-
-
 function typeWriter() {
 const el = document.getElementById("typing-text");
-
-
 if (index < text.length) {
 el.textContent += text.charAt(index);
 index++;
 setTimeout(typeWriter, speed);
-} else { // ⏸ pause quand le texte est terminé
+} else {
 setTimeout(() => {
 el.textContent = "";
 index = 0;
@@ -130,4 +97,6 @@ window.addEventListener("load", typeWriter);
 </script>
 
 
-<script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.1/dist/flowbite.min.js"></script>{% endblock %}</body></html>
+<script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.1/dist/flowbite.min.js"></script>{% endblock %}
+{% endblock %}
+
