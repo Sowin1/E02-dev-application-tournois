@@ -1,290 +1,165 @@
-/*
- ----------------------------------------------------------------------------
-             Génération d'une base de données pour
-                        SQL Server 2005
-                       (5/1/2026 16:42:55)
- ----------------------------------------------------------------------------
-     Nom de la base : BaseRobotFoot
-     Projet : Espace de travail
-     Auteur : DAVY
-     Date de dernière modification : 5/1/2026 16:40:14
- ----------------------------------------------------------------------------
-*/
-
-drop database BaseRobotFoot
-go
-
-/* -----------------------------------------------------------------------------
-      OUVERTURE DE LA BASE BaseRobotFoot
------------------------------------------------------------------------------ */
-
-create database BaseRobotFoot
-go
-
-use BaseRobotFoot
-go
-
-
-
-/* -----------------------------------------------------------------------------
-      TABLE : T_ROLE_ROL
------------------------------------------------------------------------------ */
-
-create table T_ROLE_ROL
-  (
-     ROL_Id char(32)  not null  ,
-     ROL_Nom char(32)  not null  
-     ,
-     constraint PK_T_ROLE_ROL primary key (ROL_Id)
-  ) 
-go
-
-
-
-/* -----------------------------------------------------------------------------
-      TABLE : T_UTILISATEUR_UTL
------------------------------------------------------------------------------ */
-
-create table T_UTILISATEUR_UTL
-  (
-     UTL_Mail char(64)  not null  ,
-     ROL_Id char(32)  not null  ,
-     UTL_Nom char(32)  not null  ,
-     UTL_Prenom char(32)  not null  ,
-     UTL_MotDePasse char(32)  not null  
-     ,
-     constraint PK_T_UTILISATEUR_UTL primary key (UTL_Mail)
-  ) 
-go
-
-
-
-/* -----------------------------------------------------------------------------
-      TABLE : T_STATUTEQUIPE_SEQ
------------------------------------------------------------------------------ */
-
-create table T_STATUTEQUIPE_SEQ
-  (
-     SEQ_Id NS  not null  ,
-     SEQ_Etat char(32)  not null  
-     ,
-     constraint PK_T_STATUTEQUIPE_SEQ primary key (SEQ_Id)
-  ) 
-go
-
-
-
-/* -----------------------------------------------------------------------------
-      TABLE : T_EQUIPE_EQP
------------------------------------------------------------------------------ */
-
-create table T_EQUIPE_EQP
-  (
-     EQP_Nom char(32)  not null  ,
-     CPT_Nom char(32)  not null  ,
-     UTL_Mail char(64)  not null  ,
-     EQP_DateCreation datetime  not null  ,
-     EQP_ListeMembres ALV  not null  ,
-     EQP_Etablissement char(32)  not null  
-     ,
-     constraint PK_T_EQUIPE_EQP primary key (EQP_Nom)
-  ) 
-go
-
-
-
-/* -----------------------------------------------------------------------------
-      TABLE : T_STATUTSMATCH_STM
------------------------------------------------------------------------------ */
+DROP DATABASE IF EXISTS MLR1;
+
+CREATE DATABASE IF NOT EXISTS MLR1;
+USE MLR1;
+# -----------------------------------------------------------------------------
+#       TABLE : T_ROLE_ROL
+# -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS T_ROLE_ROL
+ (
+   ROL_Id CHAR(32) NOT NULL  ,
+   ROL_Nom CHAR(32) NOT NULL  
+   , PRIMARY KEY (ROL_Id) 
+ ) 
+ comment = "";
+
+# -----------------------------------------------------------------------------
+#       TABLE : T_RESULTATMATCH_RMT
+# -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS T_RESULTATMATCH_RMT
+ (
+   RMT_Id INTEGER(2) NOT NULL  ,
+   MTC_Id CHAR(32) NOT NULL  ,
+   EQP_Nom CHAR(32) NOT NULL  ,
+   RMT_Etat CHAR(32) NOT NULL  ,
+   Score INTEGER(2) NULL  
+   , PRIMARY KEY (RMT_Id) 
+ ) 
+ comment = "";
+
+# -----------------------------------------------------------------------------
+#       TABLE : T_UTILISATEUR_UTL
+# -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS T_UTILISATEUR_UTL
+ (
+   UTL_Mail CHAR(64) NOT NULL  ,
+   ROL_Id CHAR(32) NOT NULL  ,
+   UTL_Nom CHAR(32) NOT NULL  ,
+   UTL_Prenom CHAR(32) NOT NULL  ,
+   UTL_MotDePasse CHAR(32) NOT NULL  
+   , PRIMARY KEY (UTL_Mail) 
+ ) 
+ comment = "";
+
+# -----------------------------------------------------------------------------
+#       TABLE : T_EQUIPE_EQP
+# -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS T_EQUIPE_EQP
+ (
+   EQP_Nom CHAR(32) NOT NULL  ,
+   CPT_Nom CHAR(32) NOT NULL  ,
+   UTL_Mail CHAR(64) NOT NULL  ,
+   EQP_DateCreation DATETIME NOT NULL  ,
+   EQP_ListeMembres ALV NOT NULL  ,
+   EQP_Etablissement CHAR(32) NOT NULL  
+   , PRIMARY KEY (EQP_Nom) 
+ ) 
+ comment = "";
+
+# -----------------------------------------------------------------------------
+#       TABLE : T_COMPETITION_CPT
+# -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS T_COMPETITION_CPT
+ (
+   CPT_Nom CHAR(32) NOT NULL  ,
+   CPT_Lieu CHAR(64) NULL  ,
+   CPT_DateDebut DATE NOT NULL  ,
+   CPT_DateFin DATE NOT NULL  ,
+   CPT_Description CHAR(256) NULL  
+   , PRIMARY KEY (CPT_Nom) 
+ ) 
+ comment = "";
+
+# -----------------------------------------------------------------------------
+#       TABLE : T_MATCH_MTC
+# -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS T_MATCH_MTC
+ (
+   MTC_Id CHAR(32) NOT NULL  ,
+   STM_Id CHAR(32) NOT NULL  ,
+   CPT_Nom CHAR(32) NOT NULL  ,
+   MTC_Commentaire CHAR(32) NULL  
+   , PRIMARY KEY (MTC_Id) 
+ ) 
+ comment = "";
+
+# -----------------------------------------------------------------------------
+#       TABLE : T_STATUSMATCH_STM
+# -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS T_STATUSMATCH_STM
+ (
+   STM_Id CHAR(32) NOT NULL  ,
+   STM_Nom CHAR(32) NOT NULL  
+   , PRIMARY KEY (STM_Id) 
+ ) 
+ comment = "";
 
-create table T_STATUTSMATCH_STM
-  (
-     STM_Id char(32)  not null  ,
-     STM_Nom char(32)  not null  
-     ,
-     constraint PK_T_STATUTSMATCH_STM primary key (STM_Id)
-  ) 
-go
+# -----------------------------------------------------------------------------
+#       TABLE : Organise
+# -----------------------------------------------------------------------------
 
+CREATE TABLE IF NOT EXISTS Organise
+ (
+   UTL_Mail CHAR(64) NOT NULL  ,
+   CPT_Nom CHAR(32) NOT NULL  
+   , PRIMARY KEY (UTL_Mail,CPT_Nom) 
+ ) 
+ comment = "";
 
 
-/* -----------------------------------------------------------------------------
-      TABLE : T_COMPETITION_CPT
------------------------------------------------------------------------------ */
+# -----------------------------------------------------------------------------
+#       CREATION DES REFERENCES DE TABLE
+# -----------------------------------------------------------------------------
 
-create table T_COMPETITION_CPT
-  (
-     CPT_Nom char(32)  not null  ,
-     CPT_Lieu char(64)  null  ,
-     CPT_DateDebut datetime  not null  ,
-     CPT_DateFin datetime  not null  ,
-     CPT_Description char(256)  null  
-     ,
-     constraint PK_T_COMPETITION_CPT primary key (CPT_Nom)
-  ) 
-go
 
+ALTER TABLE T_RESULTATMATCH_RMT 
+  ADD FOREIGN KEY FK_T_RESULTATMATCH_RMT_T_MATCH_MTC (MTC_Id)
+      REFERENCES T_MATCH_MTC (MTC_Id) ;
 
 
-/* -----------------------------------------------------------------------------
-      TABLE : T_MATCH_MTC
------------------------------------------------------------------------------ */
+ALTER TABLE T_RESULTATMATCH_RMT 
+  ADD FOREIGN KEY FK_T_RESULTATMATCH_RMT_T_EQUIPE_EQP (EQP_Nom)
+      REFERENCES T_EQUIPE_EQP (EQP_Nom) ;
 
-create table T_MATCH_MTC
-  (
-     MTC_Id char(32)  not null  ,
-     STM_Id char(32)  not null  ,
-     CPT_Nom char(32)  not null  ,
-     MTC_Commentaire char(32)  null  
-     ,
-     constraint PK_T_MATCH_MTC primary key (MTC_Id)
-  ) 
-go
 
+ALTER TABLE T_UTILISATEUR_UTL 
+  ADD FOREIGN KEY FK_T_UTILISATEUR_UTL_T_ROLE_ROL (ROL_Id)
+      REFERENCES T_ROLE_ROL (ROL_Id) ;
 
 
-/* -----------------------------------------------------------------------------
-      TABLE : Organise
------------------------------------------------------------------------------ */
+ALTER TABLE T_EQUIPE_EQP 
+  ADD FOREIGN KEY FK_T_EQUIPE_EQP_T_COMPETITION_CPT (CPT_Nom)
+      REFERENCES T_COMPETITION_CPT (CPT_Nom) ;
 
-create table Organise
-  (
-     UTL_Mail char(64)  not null  ,
-     CPT_Nom char(32)  not null  
-     ,
-     constraint PK_Organise primary key (UTL_Mail, CPT_Nom)
-  ) 
-go
 
+ALTER TABLE T_EQUIPE_EQP 
+  ADD FOREIGN KEY FK_T_EQUIPE_EQP_T_UTILISATEUR_UTL (UTL_Mail)
+      REFERENCES T_UTILISATEUR_UTL (UTL_Mail) ;
 
 
-/* -----------------------------------------------------------------------------
-      TABLE : Accepte
------------------------------------------------------------------------------ */
+ALTER TABLE T_MATCH_MTC 
+  ADD FOREIGN KEY FK_T_MATCH_MTC_T_STATUSMATCH_STM (STM_Id)
+      REFERENCES T_STATUSMATCH_STM (STM_Id) ;
 
-create table Accepte
-  (
-     SEQ_Id NS  not null  ,
-     EQP_Nom char(32)  not null  
-     ,
-     constraint PK_Accepte primary key (SEQ_Id, EQP_Nom)
-  ) 
-go
 
+ALTER TABLE T_MATCH_MTC 
+  ADD FOREIGN KEY FK_T_MATCH_MTC_T_COMPETITION_CPT (CPT_Nom)
+      REFERENCES T_COMPETITION_CPT (CPT_Nom) ;
 
 
-/* -----------------------------------------------------------------------------
-      TABLE : Dispute
------------------------------------------------------------------------------ */
+ALTER TABLE Organise 
+  ADD FOREIGN KEY FK_Organise_T_UTILISATEUR_UTL (UTL_Mail)
+      REFERENCES T_UTILISATEUR_UTL (UTL_Mail) ;
 
-create table Dispute
-  (
-     MTC_Id char(32)  not null  ,
-     EQP_Nom char(32)  not null  ,
-     Score smallint  null  
-     ,
-     constraint PK_Dispute primary key (MTC_Id, EQP_Nom)
-  ) 
-go
 
+ALTER TABLE Organise 
+  ADD FOREIGN KEY FK_Organise_T_COMPETITION_CPT (CPT_Nom)
+      REFERENCES T_COMPETITION_CPT (CPT_Nom) ;
 
-
-/* -----------------------------------------------------------------------------
-      REFERENCES SUR LES TABLES
------------------------------------------------------------------------------ */
-
-
-
-alter table T_UTILISATEUR_UTL 
-     add constraint FK_T_UTILISATEUR_UTL_T_ROLE_ROL foreign key (ROL_Id) 
-               references T_ROLE_ROL (ROL_Id)
-go
-
-
-
-
-alter table T_EQUIPE_EQP 
-     add constraint FK_T_EQUIPE_EQP_T_COMPETITION_CPT foreign key (CPT_Nom) 
-               references T_COMPETITION_CPT (CPT_Nom)
-go
-
-
-
-
-alter table T_EQUIPE_EQP 
-     add constraint FK_T_EQUIPE_EQP_T_UTILISATEUR_UTL foreign key (UTL_Mail) 
-               references T_UTILISATEUR_UTL (UTL_Mail)
-go
-
-
-
-
-alter table T_MATCH_MTC 
-     add constraint FK_T_MATCH_MTC_T_STATUTSMATCH_STM foreign key (STM_Id) 
-               references T_STATUTSMATCH_STM (STM_Id)
-go
-
-
-
-
-alter table T_MATCH_MTC 
-     add constraint FK_T_MATCH_MTC_T_COMPETITION_CPT foreign key (CPT_Nom) 
-               references T_COMPETITION_CPT (CPT_Nom)
-go
-
-
-
-
-alter table Organise 
-     add constraint FK_Organise_T_UTILISATEUR_UTL foreign key (UTL_Mail) 
-               references T_UTILISATEUR_UTL (UTL_Mail)
-go
-
-
-
-
-alter table Organise 
-     add constraint FK_Organise_T_COMPETITION_CPT foreign key (CPT_Nom) 
-               references T_COMPETITION_CPT (CPT_Nom)
-go
-
-
-
-
-alter table Accepte 
-     add constraint FK_Accepte_T_STATUTEQUIPE_SEQ foreign key (SEQ_Id) 
-               references T_STATUTEQUIPE_SEQ (SEQ_Id)
-go
-
-
-
-
-alter table Accepte 
-     add constraint FK_Accepte_T_EQUIPE_EQP foreign key (EQP_Nom) 
-               references T_EQUIPE_EQP (EQP_Nom)
-go
-
-
-
-
-alter table Dispute 
-     add constraint FK_Dispute_T_MATCH_MTC foreign key (MTC_Id) 
-               references T_MATCH_MTC (MTC_Id)
-go
-
-
-
-
-alter table Dispute 
-     add constraint FK_Dispute_T_EQUIPE_EQP foreign key (EQP_Nom) 
-               references T_EQUIPE_EQP (EQP_Nom)
-go
-
-
-
-
-/*
- -----------------------------------------------------------------------------
-               FIN DE GENERATION
- -----------------------------------------------------------------------------
-*/
