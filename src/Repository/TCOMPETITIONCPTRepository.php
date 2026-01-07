@@ -46,7 +46,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     public function getAll(): array
     {
         return $this->createQueryBuilder('c')
-            ->orderBy('c.CPT_Nom', 'ASC')
+            ->orderBy('c.nom', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -54,7 +54,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     public function findOneById($Id): ?TCOMPETITIONCPT
     {
             return $this->createQueryBuilder('t')
-                ->andWhere('t.CPT_Id = :id')
+                ->andWhere('t.id = :id')
                 ->setParameter('id', $Id)
                 ->getQuery()
                 ->getOneOrNullResult()

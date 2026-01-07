@@ -26,8 +26,6 @@ final class CompetitionController extends AbstractController
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
     public function edit(int $id, TCOMPETITIONCPTRepository $repo)
     {
-        $user = $this->getUser();
-        var_dump($user);
         $competition = $repo->findOneById($id);
 
         if (!$competition) {
@@ -51,12 +49,12 @@ final class CompetitionController extends AbstractController
             throw $this->createNotFoundException('Compétition introuvable');
         }
 
-        $competition->setCPTNom($request->request->get('nom'));
-        $competition->setCPTDescription($request->request->get('description'));
-        $competition->setCPTLieu($request->request->get('lieu'));
+        $competition->setNom($request->request->get('nom'));
+        $competition->setDescription($request->request->get('description'));
+        $competition->setLieu($request->request->get('lieu'));
 
         try {
-            $competition->setCPTDateDebut(
+            $competition->setDateDebut(
                 new \DateTime($request->request->get('dateDebut'))
             );
         } catch (\Exception $e) {
@@ -90,12 +88,11 @@ final class CompetitionController extends AbstractController
         }
         $id = $user->getId();
         $competition = new TCOMPETITIONCPT();
-        $competition->setCPTNom($nom);
-        $competition->setUTLId($id);
-        $competition->setCPTDescription($description);
-        $competition->setCPTLieu($lieu);
-        $competition->setCPTDateDebut(new \DateTime($dateDebut));
-        $competition->setCPTDateFin(new \DateTime($dateFin));
+        $competition->setNom($nom);
+        $competition->setDescription($description);
+        $competition->setLieu($lieu);
+        $competition->setDateDebut(new \DateTime($dateDebut));
+        $competition->setDateFin(new \DateTime($dateFin));
 
         $em->persist($competition);
         $em->flush();
