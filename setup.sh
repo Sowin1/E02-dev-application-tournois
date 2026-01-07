@@ -31,7 +31,7 @@ function dev() {
 }
 
 function PSR12(){
-    vendor/bin/phpcs --standard=PSR12 .
+    vendor/bin/phpcbf --standard=PSR12 src/
 }
 
 case $choice in
