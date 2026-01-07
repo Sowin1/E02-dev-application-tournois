@@ -39,7 +39,7 @@
 			<div class="flex flex-col space-y-4 sm:flex-row sm:justify-center sm:space-y-0 md:space-x-4">
 
 
-				{% if not is_granted('ROLE_ORGANISATEUR') or not is_granted('ROLE_USER') %}
+				{% if not is_granted('ROLE_ORGANISATEUR') and not is_granted('ROLE_USER') %}
 					<a href="{{ path('app_connexion') }}" class="
 																			   inline-flex items-center justify-center
 																			   font-medium text-white
@@ -55,7 +55,7 @@
 					{%endif%}
 
 
-					<a href="{{ path('app_default') }}" type="button" class="
+					<a href="{{ path('app_competition') }}" type="button" class="
 																			   inline-flex items-center justify-center
 																			   font-medium text-white
 																			   bg-white/10
