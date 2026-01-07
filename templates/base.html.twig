@@ -1,16 +1,27 @@
 <!DOCTYPE html>
 <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Bienvenue!{% endblock %}</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        {% block stylesheets %}
-        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
-        {% endblock %}
-    </head>
-    <body>
+  <head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Bienvenue!{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    {# Flowbite CSS #}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flowbite@2.5.1/dist/flowbite.min.css">
+
+    {% block stylesheets %}
+      <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    {% endblock %}
+  </head>
+
+  <body>
     {% include 'components/_navbar.html.twig' %}
-        {% block body %}{% endblock %}
-        {% block javascripts %}{% endblock %}
-    </body>
+
+    {% block body %}{% endblock %}
+
+    {# Flowbite JS (OBLIGATOIRE pour dropdown/collapse) #}
+    <script defer src="https://cdn.jsdelivr.net/npm/flowbite@2.5.1/dist/flowbite.min.js"></script>
+
+    {% block javascripts %}{% endblock %}
+  </body>
 </html>

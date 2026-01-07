@@ -34,6 +34,7 @@
 
 
 			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
+			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
 				<div class="flex items-center gap-3">
 
 
@@ -51,11 +52,16 @@
 								{{ app.user.prenom }}
 								{{ app.user.nom }}
 							</span>
+						{% if is_granted('ROLE_ORGANISATEUR') %}
+						<span class="bg-warning-soft text-fg-warning text-xs font-medium px-1.5 py-0.5 rounded">Organisateur</span>
+						{% endif %}
+						{% if is_granted('ROLE_USER') %}
+						<span class="bg-brand-softer text-fg-brand-strong text-xs font-medium px-1.5 py-0.5 rounded">Utilisateur</span>
+						{% endif %}
 							<span class="block text-black/60 truncate">
 								{{ app.user.email }}
 							</span>
 						</div>
-
 
 						<ul class="p-2 text-sm font-medium" aria-labelledby="user-menu-button">
 							<li>
@@ -132,7 +138,7 @@
 						</a>
 
 						{% if is_granted('ROLE_ORGANISATEUR') %}
-							<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 								<span class="font-semibold text-white">Créer un tournoi</span>
 								<span class="text-xs text-white/70">→</span>
 							</a>
@@ -229,7 +235,7 @@
 			</li>
 			<li>
 				{% if is_granted('ROLE_ORGANISATEUR') %}
-					<a href="{{ path('app_competition') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+					<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 						Créer un tournoi
 					</a>
 				{%endif %}
