@@ -67,5 +67,5 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             ->addSelect('e')
             ->getQuery()
             ->getResult();
-    }   
+    }
 }
