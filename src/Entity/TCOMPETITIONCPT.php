@@ -91,12 +91,12 @@ class TCOMPETITIONCPT
     {
         // Format the dates safely, default to empty string if null
         $debut = $this->dateDebut?->format('Y-m-d') ?? '';
-        $fin   = $this->CPT_dateFin?->format('Y-m-d') ?? '';
+        $fin   = $this->dateFin?->format('Y-m-d') ?? '';
 
         // Build a string representation of your entity
         return sprintf(
             '%s (%s - %s) at %s',
-            $this->CPT_Nom ?? '',
+            $this->nom ?? '',
             $debut,
             $fin,
             $this->lieu ?? ''
@@ -119,5 +119,11 @@ class TCOMPETITIONCPT
     public function getIdUTL(): ?int
     {
         return $this->idUTL;
+    }
+
+    public function setUTLId(int $idUTL): static
+    {
+        $this->idUTL = $idUTL;
+        return $this;
     }
 }
