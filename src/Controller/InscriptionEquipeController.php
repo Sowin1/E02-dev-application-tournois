@@ -24,7 +24,7 @@ final class InscriptionEquipeController extends AbstractController
                 throw new \LogicException('Vous devez être connecté pour inscrire une équipe.');
             }
             $equipe->setUserId($user->getId());
-            $equipe->setCompetitionId(1); 
+            $equipe->setCompetitionId(1);
 
             $equipe->setSeqId(1);
             $equipe->setDateCreation(new \DateTimeImmutable());
