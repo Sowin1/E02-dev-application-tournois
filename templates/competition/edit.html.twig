@@ -12,7 +12,7 @@
 
         <div class="overflow-x-auto">
           <form method="post"
-                action="{{ path('app_competition_update', { id: competition.CPTId }) }}"
+                action="{{ path('app_competition_update', { id: competition.id }) }}"
                 class="inline-block w-full">
 
             <table class="min-w-full border border-gray-300 rounded-lg shadow-md border-collapse">
@@ -42,7 +42,7 @@
                     <input
                       type="text"
                       name="nom"
-                      value="{{ competition.CPTNom }}"
+                      value="{{ competition.nom }}"
                       class="w-full rounded border px-4 py-2 text-sm text-black"
                       required
                     />
@@ -52,7 +52,7 @@
                     <input
                       type="text"
                       name="description"
-                      value="{{ competition.CPTDescription }}"
+                      value="{{ competition.description }}"
                       class="w-full rounded border px-4 py-2 text-sm text-black"
                       required
                     />
@@ -62,7 +62,7 @@
                     <input
                       type="text"
                       name="lieu"
-                      value="{{ competition.CPTLieu }}"
+                      value="{{ competition.lieu }}"
                       class="w-full rounded border px-4 py-2 text-sm text-black"
                       required
                     />
@@ -72,7 +72,7 @@
                     <input
                       type="date"
                       name="dateDebut"
-                      value="{{ competition.CPTDateDebut|date('Y-m-d') }}"
+                      value="{{ competition.dateDebut|date('Y-m-d') }}"
                       class="w-full rounded border px-4 py-2 text-sm text-black"
                       required
                     />
