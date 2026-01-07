@@ -32,12 +32,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'ROL_Id')]
     private int $role = 1;
 
-
+    #[ORM\Column(name: 'UTL_Id')]
+    private int $id = 1;
 
 
     public function getId(): ?int
     {
-        return $this->email;
+        return $this->id;
     }
 
 
@@ -84,7 +85,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        return (string) $this->id;
     }
 
     public function getRole(): ?int
