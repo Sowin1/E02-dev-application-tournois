@@ -33,7 +33,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private int $role = 1;
 
     #[ORM\Column(name: 'UTL_Id')]
-    private int $id = 1;
+    private int $id = 0;
 
 
     public function getId(): ?int
