@@ -26,7 +26,7 @@ final class InscriptionController extends AbstractController
             $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
             $entiteManager->persist($utilisateur);
             $entiteManager->flush();
-            return $securite->login($utilisateur, AppCustomAuthenticator::class, 'app_default');
+            return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [
             'FormulaireInscription' => $formulaire,
