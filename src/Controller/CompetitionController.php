@@ -88,10 +88,10 @@ final class CompetitionController extends AbstractController
         if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
             throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
-        $mail = $user->getEmail();
+        $id = $user->getId();
         $competition = new TCOMPETITIONCPT();
         $competition->setCPTNom($nom);
-        $competition->setUTLMail($mail);
+        $competition->setUTLId($id);
         $competition->setCPTDescription($description);
         $competition->setCPTLieu($lieu);
         $competition->setCPTDateDebut(new \DateTime($dateDebut));
