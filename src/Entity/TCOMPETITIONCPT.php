@@ -101,7 +101,8 @@ class TCOMPETITIONCPT
 
         return $this;
     }
-    public function __tostring(){
+    public function __tostring()
+    {
         // Format the dates safely, default to empty string if null
         $debut = $this->CPT_DateDebut?->format('Y-m-d') ?? '';
         $fin   = $this->CPT_dateFin?->format('Y-m-d') ?? '';

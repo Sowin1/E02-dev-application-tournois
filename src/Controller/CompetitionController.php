@@ -37,7 +37,6 @@ final class CompetitionController extends AbstractController
         return $this->render('competition/edit.html.twig', [
             'competition' => $competition,
         ]);
-    
     }
     #[Route('/competition/{id}/update', name: 'app_competition_update', methods: ['POST'])]
     public function update(
