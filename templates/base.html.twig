@@ -9,13 +9,7 @@
         {% endblock %}
     </head>
     <body>
-    <a href="{{path('app_default')}}">Accueil</a>
-    <h1 class="text-4xl font-bold text-blue-600">
-    Tailwind est opérationnel !
-    </h1>
-
-        <a href="{{path('app_connexion')}}">Connexion</a>
-        <a href="{{path('app_inscription')}}">Inscription</a>
+    {% include 'components/_navbar.html.twig' %}
         {% block body %}{% endblock %}
         {% block javascripts %}{% endblock %}
     </body>
