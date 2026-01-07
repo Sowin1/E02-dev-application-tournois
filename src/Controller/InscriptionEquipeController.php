@@ -2,51 +2,39 @@
 
 namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
+use App\Entity\Equipe;
 use App\Form\InscriptionEquipeFormType;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use App\Entity\Equipe;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
 
 final class InscriptionEquipeController extends AbstractController
 {
-    #[Route('/inscription/equipe', name: 'app_inscription_equipe')]
-    public function inscrire(Request $requete, EntityManagerInterface $entityManager, Security $security): Response
+    #[Route('/inscription/equipe', name: 'app_inscription_equipe', methods: ['GET', 'POST'])]
+    public function inscrire(Request $request, EntityManagerInterface $entityManager): Response
     {
-        $user = $security->getUser(); // utilisateur connecté
-        if (!$user) {
-            throw $this->createAccessDeniedException('Vous devez être connecté pour inscrire une équipe.');
-        }
-
         $equipe = new Equipe();
         $formulaire = $this->createForm(InscriptionEquipeFormType::class, $equipe);
-        $formulaire->handleRequest($requete);
-
+        $formulaire->handleRequest($request);
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $user = $this->getUser();
-            if ($user) {
-                $equipe->setMail($user->getEmail());
-            } else {
-                throw new \LogicException('Utilisateur non connecté.');
+            if (!$user) {
+                throw new \LogicException('Vous devez être connecté pour inscrire une équipe.');
             }
-            if (null === $equipe->getCompetition()) {
-                $equipe->setCompetition('Aucune'); // ou '' si tu préfères
-            }
+            $equipe->setUserId($user->getId());
+            $equipe->setCompetitionId(1); // ⚠️ OBLIGATOIRE
 
-
-            $equipe->setDate(new \DateTimeImmutable());
-
+            $equipe->setSeqId(1); 
+            $equipe->setDateCreation(new \DateTimeImmutable());
             $entityManager->persist($equipe);
             $entityManager->flush();
-
-            return $this->redirectToRoute('app_default');
+            $this->addFlash('success', 'Équipe inscrite avec succès !');
+            return $this->redirectToRoute('app_default'); 
         }
-
         return $this->render('inscription_equipe/index.html.twig', [
-        'FormulaireInscriptionEquipe' => $formulaire,
+            'FormulaireInscriptionEquipe' => $formulaire,
         ]);
     }
 }
