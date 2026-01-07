@@ -26,8 +26,6 @@ final class CompetitionController extends AbstractController
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
     public function edit(int $id, TCOMPETITIONCPTRepository $repo)
     {
-        $user = $this->getUser();
-        var_dump($user);
         $competition = $repo->findOneById($id);
 
         if (!$competition) {
@@ -88,7 +86,7 @@ final class CompetitionController extends AbstractController
         if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
             throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
-        $mail = $user->getEmail();
+        $id = $user->getId();
         $competition = new TCOMPETITIONCPT();
         $competition->setNom($nom);
         $competition->setDescription($description);

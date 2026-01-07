@@ -115,7 +115,7 @@ class TCOMPETITIONCPT
     {
         return $this->id;
     }
-    
+
     public function getIdUTL(): ?int
     {
         return $this->idUTL;
