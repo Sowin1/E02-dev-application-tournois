@@ -26,6 +26,7 @@ class TCOMPETITIONCPT
 
     #[ORM\Id]
     #[ORM\Column(name: 'CPT_Id')]
+    #[ORM\GeneratedValue(strategy: "AUTO")]
     private ?int $id = null;
 
     #[ORM\Column(name: 'UTL_Id')]
