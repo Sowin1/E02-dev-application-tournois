@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+
+{% block title %}Inscription{% endblock %}
+
+
+{% block body %}
+<div class="h-screen w-screen">
+  <div class="flex h-full">
+    <div class="w-full bg-[#9ECFC2] flex items-center justify-center">
+      <div class="w-full max-w-sm text-center">
+        <h1 class="mb-10 text-7xl font-semibold text-white">Inscrire l'Equipe</h1>
+
+        {{ form_start(FormulaireInscriptionEquipe) }}
+        {{ form_row(FormulaireInscriptionEquipe.nom, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
+        {{ form_row(FormulaireInscriptionEquipe.etablissement, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
+        {{ form_row(FormulaireInscriptionEquipe.membres, {'attr': {'class': 'w-full rounded border px-4 py-2 text-sm text-black placeholder-black/70'}}) }}
+        <button
+            type="submit"
+            class="mt-4 w-full rounded border-2 border-white py-3 text-black font-semibold hover:bg-[#689C8E] hover:text-white"
+        >
+            Inscrire l'Equipe
+        </button>
+
+        {{ form_end(FormulaireInscriptionEquipe) }}
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

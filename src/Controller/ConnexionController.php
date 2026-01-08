@@ -10,15 +10,15 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 final class ConnexionController extends AbstractController
 {
     #[Route('/connexion', name: 'app_connexion')]
-    public function connexion(AuthenticationUtils $authenticationUtils): Response
+    public function login(AuthenticationUtils $outilsAuthentification): Response
     {
-        $erreur = $authenticationUtils->getLastAuthenticationError();
-        $dernierNomUtilisateur = $authenticationUtils->getLastUsername();
+        $erreur = $outilsAuthentification->getLastAuthenticationError();
+        $dernierNomUtilisateur = $outilsAuthentification->getLastUsername();
         return $this->render('connexion/index.html.twig', ['dernierNomUtilisateur' => $dernierNomUtilisateur, 'erreur' => $erreur]);
     }
 
     #[Route(path: '/deconnexion', name: 'app_deconnexion')]
-    public function deconnexion(): void
+    public function logout(): void
     {
         throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
     }
