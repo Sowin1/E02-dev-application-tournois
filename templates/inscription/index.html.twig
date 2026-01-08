@@ -32,7 +32,7 @@
         <h1 class="mb-8 text-4xl sm:text-5xl lg:text-6xl font-semibold text-white text-center">
           Inscription
         </h1>
-
+        {% if not app.user %}
         {{ form_start(FormulaireInscription, {'attr': {'class': 'mx-auto'}}) }}
 
         {# NOM / PRENOM #}
@@ -135,7 +135,11 @@
         </button>
 
         {{ form_end(FormulaireInscription) }}
-
+        {% else %}
+        <p class="text-center text-white text-lg">
+          ⛔ Vous avez déjà un compte !
+        </p>
+      {% endif %}
       </div>
     </div>
   </div>

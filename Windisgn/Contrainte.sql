@@ -1,34 +1,8 @@
-CREATE TRIGGER `T_COMPETITION_CPT_Check_Organisateur` BEFORE INSERT ON `T_COMPETITION_CPT`
- FOR EACH ROW BEGIN
-    DECLARE v_role_nom VARCHAR(50);
-    SELECT R.ROL_Nom INTO v_role_nom
-    FROM T_UTILISATEUR_UTL U
-    INNER JOIN T_ROLE_ROL R ON U.ROL_Id = R.ROL_Id
-    WHERE U.UTL_Mail = NEW.UTL_Mail;
-    IF v_role_nom <> 'Organisateur' THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Erreur : L''utilisateur assigné à la compétition doit avoir le rôle Organisateur.';
-    END IF;
+DELIMITER $$
+CREATE TRIGGER T_COMPETITION_CPT_Check_Organisateur BEFORE INSERT ON T_COMPETITION_CPT FOR EACH ROW BEGIN DECLARE v_role_nom VARCHAR(64); SELECT R.ROL_Nom INTO v_role_nom FROM T_UTILISATEUR_UTL U INNER JOIN T_ROLE_ROL R ON U.ROL_Id = R.ROL_Id WHERE U.UTL_Id = NEW.UTL_Id; IF v_role_nom <> 'Organisateur' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Erreur : L''utilisateur assigné à la compétition doit avoir le rôle Organisateur.'; END IF; END$$
 
-END
-CREATE TRIGGER `T_COMPETITION_CPT_Check_Organisateur_Update` BEFORE UPDATE ON `T_COMPETITION_CPT`
- FOR EACH ROW BEGIN
-    DECLARE v_role_nom VARCHAR(50);
-    IF NEW.UTL_Mail <> OLD.UTL_Mail THEN
-        
-        SELECT R.ROL_Nom INTO v_role_nom
-        FROM T_UTILISATEUR_UTL U
-        INNER JOIN T_ROLE_ROL R ON U.ROL_Id = R.ROL_Id
-        WHERE U.UTL_Mail = NEW.UTL_Mail;
-
-        IF v_role_nom <> 'Organisateur' THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Erreur : Le nouvel organisateur doit avoir le rôle Organisateur.';
-        END IF;
-    END IF;
-
-END
-
+CREATE TRIGGER T_COMPETITION_CPT_Check_Organisateur_Update BEFORE UPDATE ON T_COMPETITION_CPT FOR EACH ROW BEGIN DECLARE v_role_nom VARCHAR(64); IF NEW.UTL_Id <> OLD.UTL_Id THEN SELECT R.ROL_Nom INTO v_role_nom FROM T_UTILISATEUR_UTL U INNER JOIN T_ROLE_ROL R ON U.ROL_Id = R.ROL_Id WHERE U.UTL_Id = NEW.UTL_Id; IF v_role_nom <> 'Organisateur' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Erreur : Le nouvel organisateur doit avoir le rôle Organisateur.'; END IF; END IF; END$$ 
+DELIMITER ;
 
 alter TABLE T_MATCH_MTC ADD CONSTRAINT CH_Equipe CHECK (T_MATCH_MTC.EQP_Nom <> T_MATCH_MTC.EQP_Nom_EquipeB);
 
@@ -37,19 +11,12 @@ alter TABLE T_MATCH_MTC ADD CONSTRAINT CH_Equipe CHECK (T_MATCH_MTC.EQP_Nom <> T
 alter table T_COMPETITION_CPT
 add CONSTRAINT CHECK_DATE CHECK(T_COMPETITION_CPT.CPT_DateDebut<= T_COMPETITION_CPT.CPT_DateFin)
 
+alter TABLE T_STATUTSMATCH_STM ADD CONSTRAINT STM_Unique_Nom UNIQUE (STM_Nom); 
 
+ALTER TABLE T_STATUTEQUIPE_SEQ ADD CONSTRAINT SEQ_Unique_Nom UNIQUE (SEQ_Etat); 
+ALTER TABLE T_ROLE_ROL ADD CONSTRAINT ROL_Unique_Nom UNIQUE (ROL_Nom);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+ALTER TABLE T_COMPETITION_CPT ADD CONSTRAINT CPT_Unique_Nom UNIQUE (CPT_Nom);
+ALTER TABLE T_UTILISATEUR_UTL ADD CONSTRAINT UTL_Unique_Mail UNIQUE (UTL_Mail);
+ALTER TABLE T_EQUIPE_EQP ADD CONSTRAINT EQP_Unique_Nom UNIQUE (EQP_Nom,CPT_Id);
 
