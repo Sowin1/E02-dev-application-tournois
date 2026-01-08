@@ -1,6 +1,6 @@
-BLUE='\033[0;34m'
+BLUE='\033[1;34m'
 GREEN='\033[0;32m'
-RED='\033[0;31m'
+RED='\033[1;31m'
 NC='\033[0m' 
 
 echo -e "${BLUE}---------------------"
@@ -14,16 +14,123 @@ echo ""
 
 read -p "Entrez un numéro : " choice
 
-function install() {
-    echo -e "${GREEN}Installation des dépendances"
+function allInOne() {
+  echo -e "${GREEN}Procédure d'installation"
+  echo -e "------------------------"
+  if command -v php >/dev/null 2>&1; then
+  else
+    installPHP()
+  fi
+  if command -v symfony >/dev/null 2>&1; then
+  else
+    installSymfony()
+  fi
+
+  if command -v sql >/dev/null 2>&1 then
+  else
+  //
+  fi
+
+}
+
+function installPhp() {
+  echo -e "${GREEN}PHP n'est pas installé. "
+    read -p "Voulez-vous l'installer ? (y/n) " install_php
+    if [[ $install_php == "y" ]]; then
+      sudo apt-get install php -y
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de PHP. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+}
+
+function installSymfony() {
+  echo -e "${GREEN}Symfony CLI n'est pas installé. "
+    read -p "Voulez-vous l'installer ? (y/n) " install_symfony
+    if [[ $install_symfony == "y" ]]; then
+      symfony new --webapp --version="7.*" symfony
+      export PATH="$HOME/.symfony7/bin:$PATH"
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de Symfony CLI. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+}
+
+function installComposer() {
+    echo -e "${GREEN}Installation de Composer"
     php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
     php -r "if (hash_file('sha384', 'composer-setup.php') === 'dac665fdc30fdd8ec78b38b9800061b4150413ff2e3b6f88543c636f7cd84f6db9189d43a81e5503cda447da73c7e5b6') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); exit(1); }"
     php composer-setup.php
     php -r "unlink('composer-setup.php');"
 
     php composer.phar install
-    php bin/console tailwind:init
 } 
+
+function installTailwind(){
+   echo -e "${GREEN}Installation et construction de Tailwind"
+   php bin/console tailwind:init
+   bin/console tailwind:build
+}
+
+function installSql() {
+  echo -e "${GREEN}SQL n'est pas installé"
+    read -p "Voulez-vous l'installer ? (y/n) " install_sql
+    if [[ $install_sql == "y" ]]; then
+      sudo apt install mysql-server
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de SQL. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+}
+
+function configSQL(){
+  echo -e "${BLUE}Nous allons maintenant configurer votre base de donnée"
+  echo -e "Comment souhaitez-vous proceder ?"
+  echo -e "1) Via une chaine de connexion mySql"
+  echo -e "2) En renseignant vos informations"
+  read -p "Entrez un numéro : " choice
+  case $choice in
+  1)
+    install  
+    ;;
+  2)
+    dev      
+    ;;
+  3)
+    PSR12      
+    ;;
+  *)
+    echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
+    exit 1
+    ;;
+esac
+
+}
+
+function sqlReiseignement(){
+  read -p "${BLUE} Renseignez votre nom utilisateur :" user
+  read -p "${BLUE} Renseignez le nom de la base à utiliser :" base
+  echo -e "${RED} Assurez-vous que la base est bien crée sur votre server mySql"
+  read -p "${BLUE} Renseignez votre mot de pase" mdp
+  read -p "${BLUE} Choix du serveur" serveur
+
+  iChaineConnexion = "mysql://${user}:${mdp}@${serveur}/${base}"
+  sqlInit($user, $mdp, $serveur, $base, $iChaineConnexion)
+}
+
+function sqlChaineConnexion {
+  read -p "${BLUE} Renseignez votre chaine de connexion" chaine
+  read user mdp server base <<< $(echo "$chaine" | sed -E 's#mysql://([^:]+):([^@]+)@([^/]+)/(.+)#\1 \2 \3 \4#')
+  sqlInit($user, $mdp, $server, $base, $chaine)
+}
+
+function sqlInit($user, $mdp, $serveur, $base, $chaine){
+
+}
+
 
 function dev() {
     php bin/console tailwind:build --watch &
