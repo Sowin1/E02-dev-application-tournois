@@ -15,6 +15,17 @@
           <div class="text-base text-black">
             {{ competition.lieu|upper }}
           </div>
+
+          <div class="text-base text-black">
+            {% for equipe in equipes %}
+              {% if equipe.competitionId == competition.id %}
+                {{ equipe.nom }}
+              {% else %}
+              -
+              {% endif %}
+            {% endfor %}
+          </div>
+
           <div class="text-base text-black">
             {% if competition.dateDebut %}
               {{ competition.dateDebut|date('d/m/Y')|upper }}

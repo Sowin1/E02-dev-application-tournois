@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\TCOMPETITIONCPT;
 use App\Entity\Equipe;
+use Doctrine\ORM\Query;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -42,8 +43,8 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     //        ;
     //    }
     /**
-    * @return TCompetitionCPT[]
-    */
+     * @return TCompetitionCPT[]
+     */
     public function getAll(): array
     {
         return $this->createQueryBuilder('c')
@@ -54,24 +55,43 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
     public function findOneById($Id): ?TCOMPETITIONCPT
     {
-            return $this->createQueryBuilder('t')
-                ->andWhere('t.id = :id')
-                ->setParameter('id', $Id)
-                ->getQuery()
-                ->getOneOrNullResult()
-            ;
+        return $this->createQueryBuilder('t')
+            ->andWhere('t.id = :id')
+            ->setParameter('id', $Id)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
     }
-    public function getAllWithEquipes(): array
+    public function findCompetitionsWithEquipes(): array
     {
-        return $this->createQueryBuilder('c')
-        ->leftJoin(
-        Equipe::class,
-        'e',
-        'WITH',
-        'e.cptId = c.cptid'
-        )
-        ->addSelect('e')
-        ->getQuery()
-        ->getResult();
+        $query = $this->getEntityManager()->createQuery(
+            '
+        SELECT c AS competition, e AS equipe
+        FROM App\Entity\TCOMPETITIONCPT c
+        LEFT JOIN App\Entity\Equipe e WITH e.competitionId = c.id
+        ORDER BY c.id
+        '
+        );
+
+        $rows = $query->getResult(Query::HYDRATE_ARRAY);
+
+        $data = [];
+
+        foreach ($rows as $row) {
+            $competitionId = $row['competition']['id'];
+
+            if (!isset($data[$competitionId])) {
+                $data[$competitionId] = [
+                    'competition' => $row['competition'],
+                    'equipes' => [],
+                ];
+            }
+
+            if ($row['equipe'] !== null) {
+                $data[$competitionId]['equipes'][] = $row['equipe'];
+            }
+        }
+
+        return array_values($data);
     }
 }
