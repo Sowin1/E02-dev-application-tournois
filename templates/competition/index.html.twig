@@ -34,15 +34,22 @@
             {% endif %}
           </div>
         </div>
-
         <div class="mt-6 flex justify-center gap-4">
+        {% if is_granted('ROLE_ORGANISATEUR') %}
           <a
             href="{{ path('app_competition', { id: competition.id }) }}"
             class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
           >
-            VOIR LES EQUIPES INSCRITES
+            GERER LES EQUIPES
           </a>
-
+        {% else %}
+          <a
+            href="{{ path('app_competition', { id: competition.id }) }}"
+            class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
+          >
+            VOIRE LES EQUIPES INSCRITES
+          </a>
+        {% endif %}
           <a
             href="{{ path('app_competition', { id: competition.id }) }}"
             class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
