@@ -18,7 +18,7 @@
 
 
 		<div class="flex justify-center">
-			<img src="{{ asset('logoRobotClash.png') }}" class="h-20 w-auto" alt="Logo Robot Clash">
+			<img src="{{ asset('logoRobotClash.png') }}" class="h-20 w-auto scale-150" alt="Logo Robot Clash">
 		</div>
 
 
@@ -182,7 +182,7 @@
 
 
 						<div class="px-2 pb-3 space-y-1">
-							<a href="{{ path('app_inscription_equipe') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 								<span class="font-semibold text-white">Mes compétitions</span>
 								<span class="text-xs text-white/70">→</span>
 							</a>
@@ -242,7 +242,7 @@
 			<li>
 				{% if is_granted('ROLE_ORGANISATEUR') %}
 					<a href="{{ path('app_competition_nouvelle') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
-						Créer un tournoi
+						Créer une compétition
 					</a>
 				{% endif %}
 			</li>
