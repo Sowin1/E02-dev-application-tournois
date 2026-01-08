@@ -10,7 +10,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'T_COMPETITION_CPT')]
 class TCOMPETITIONCPT
 {
-    
     #[ORM\Column(name: 'CPT_Nom', length: 255)]
     private ?string $nom = null;
 
