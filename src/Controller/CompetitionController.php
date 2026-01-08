@@ -21,8 +21,6 @@ final class CompetitionController extends AbstractController
     public function index(TCOMPETITIONCPTRepository $competitionRepository, EquipeRepository $equipeRepository): Response
     {
         return $this->render('competition/index.html.twig', [
-            $equipes = $equipeRepository->getAll(),
-            var_dump($equipes),
             'competitions' => $competitionRepository->getAll(),
             'equipes' => $equipeRepository->getAll(),
         ]);
