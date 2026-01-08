@@ -1,84 +1,70 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Compétitions{% endblock %}
+{% block title %}Compétitions
+{% endblock %}
 
 {% block body %}
-<div class="min-h-screen w-screen bg-[#9ECFC2] p-10">
-  <div class="mx-auto grid max-w-6xl grid-cols-2 gap-10">
+	<div class="min-h-screen w-screen bg-[#9ECFC2] p-10">
+		<div class="mx-auto grid max-w-6xl grid-cols-2 gap-10">
 
-    {% for competition in competitions %}
-      <div class="rounded bg-white px-10 py-8 text-center shadow">
-        <div class="space-y-2">
-          <div class="text-lg font-medium tracking-wide text-black">
-            {{ competition.nom|upper }}
-          </div>
-          <div class="text-base text-black">
-            {{ competition.lieu|upper }}
-          </div>
-          <div class="text-base text-black">
-            {% if competition.dateDebut %}
-              {{ competition.dateDebut|date('d/m/Y')|upper }}
-            {% else %}
-              -
-            {% endif %}
-          </div>
-        </div>
+			{% for competition in competitions %}
+				<div class="rounded bg-white px-10 py-8 text-center shadow">
+					<div class="space-y-2">
+						<div class="text-lg font-medium tracking-wide text-black">
+							{{ competition.nom|upper }}
+						</div>
+						<div class="text-base text-black">
+							{{ competition.lieu|upper }}
+						</div>
+						<div class="text-base text-black">
+							{% if competition.dateDebut %}
+								{{ competition.dateDebut|date('d/m/Y')|upper }}
+							{% else %}
+								-
+							{% endif %}
+						</div>
+					</div>
 
-        <div class="mt-6 flex justify-center gap-4">
-          <a
-            href="{{ path('app_competition', { id: competition.id }) }}"
-            class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
-          >
-            VOIR LES EQUIPES INSCRITES
-          </a>
+					<div class="mt-6 flex justify-center gap-4">
+						<a href="{{ path('app_competition', { id: competition.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+							VOIR LES EQUIPES INSCRITES
+						</a>
 
-          <a
-            href="{{ path('app_matchs', { competitionId: competition.id }) }}"
-            class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
-          >
-            VOIR LA LISTE DES MATCHS
-          </a>
-          <a href="{{ path('app_matchs_generer', { competitionId: competition.id }) }}">
-            Générer les matchs
-        </a>
-        </div>
+						<a href="{{ path('app_matchs', { competitionId: competition.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+							VOIR LA LISTE DES MATCHS
+						</a>
+					</div>
 
-        <div class="mt-10 text-base font-medium tracking-wide text-black">
-          DESCRIPTION
-        </div>
-        <div class="mt-2 text-sm text-black">
-          {{ competition.description }}
-        </div>
+					<div class="mt-10 text-base font-medium tracking-wide text-black">
+						DESCRIPTION
+					</div>
+					<div class="mt-2 text-sm text-black">
+						{{ competition.description }}
+					</div>
 
-        {% if is_granted('ROLE_USER') %}
-          <div class="mt-6 flex justify-center gap-4">
-            <a
-              href="{{ path('app_inscription_equipe', { id: competition.id }) }}"
-              class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
-            >
-              Inscrire une équipe
-            </a>
-          </div>
-        {% endif %}
+					{% if is_granted('ROLE_USER') %}
+						<div class="mt-6 flex justify-center gap-4">
+							<a href="{{ path('app_inscription_equipe', { id: competition.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+								Inscrire une équipe
+							</a>
+						</div>
+					{% endif %}
 
-        {% if is_granted('ROLE_ORGANISATEUR') %}
-          <div class="mt-6 flex justify-center gap-4">
-            <a
-              href="{{ path('app_competition_edit', { id: competition.id }) }}"
-              class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
-            >
-            Modifier la compétition
-            </a>
-          </div>
-        {% endif %}
+					{% if is_granted('ROLE_ORGANISATEUR') %}
+						<div class="mt-6 flex justify-center gap-4">
+							<a href="{{ path('app_competition_edit', { id: competition.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+								Modifier la compétition
+							</a>
+						</div>
+					{% endif %}
 
-      </div>
-    {% else %}
-      <div class="col-span-2 rounded bg-white p-10 text-center text-black">
-        Aucune compétition trouvée
-      </div>
-    {% endfor %}
+				</div>
+			{% else %}
+				<div class="col-span-2 rounded bg-white p-10 text-center text-black">
+					Aucune compétition trouvée
+				</div>
+			{% endfor %}
 
-  </div>
-</div>
+		</div>
+	</div>
 {% endblock %}

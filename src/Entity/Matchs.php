@@ -32,7 +32,7 @@ class Matchs
     #[ORM\Column(name: 'MTC_Score', length: 32)]
     private ?string $score = null;
 
-    
+
     public function getId(): ?int
     {
         return $this->id;
@@ -103,5 +103,4 @@ class Matchs
         $this->score = $score;
         return $this;
     }
-
 }
