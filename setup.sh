@@ -7,15 +7,17 @@ user=""
 mdp=""
 serveur=""
 base=""
+chaine=""
 scriptCreationBdChemin="Windisgn/V5.sql"
 
 echo -e "${BLUE}---------------------"
 echo -e " Initialisation du projet"
 echo -e "---------------------"
 echo ""
-echo " 1) Initialisation des dépendances"
-echo " 2) Executer le projet en mode dev"
-echo " 3) Formater le code au format PSR-12"
+echo " 1) Tout en Un"
+echo " 2) Initialisation des dépendances"
+echo " 3) Executer le projet en mode dev"
+echo " 4) Formater le code au format PSR-12"
 echo ""
 
 read -p "Entrez un numéro : " choice
@@ -33,11 +35,7 @@ function allInOne() {
   if ! command -v mysql >/dev/null 2>&1; then
    installSql
   fi
-
-
   configSQL
-  sqlInit
-
 }
 
 function installPhp() {
@@ -98,7 +96,7 @@ function configSQL(){
   echo -e "Comment souhaitez-vous proceder ?"
   echo -e "1) Via une chaine de connexion mySql"
   echo -e "2) En renseignant vos informations"
-  read -p "Entrez un numéro : " choiceSQL
+  read -p "Entrez un numéro : ${NC}" choiceSQL
   case $choiceSQL in
   1)
     sqlChaineConnexion  
@@ -117,16 +115,22 @@ esac
 function sqlReiseignement(){
   read -p "${BLUE} Renseignez votre nom utilisateur :" user
   read -p "${BLUE} Renseignez le nom de la base à utiliser :" base
-  echo -e "${RED} Assurez-vous que la base est bien crée sur votre server mySql"
-  read -p "${BLUE} Renseignez votre mot de pase" mdp
+  echo -e "${RED} Assurez-vous que la base est bien crée sur votre server mySql ${NC}"
+  read -p "${BLUE} Renseignez votre mot de passe" mdp
   read -p "${BLUE} Choix du serveur" serveur
   sqlInit "$user" "$mdp" "$serveur" "$base"
 }
 
 function sqlChaineConnexion {
-  read -p "${BLUE} Renseignez votre chaine de connexion" chaine
-  read user mdp serveur base <<< $(echo "$chaine" | sed -E 's#mysql://([^:]+):([^@]+)@([^/]+)/(.+)#\1 \2 \3 \4#')
-  sqlInit "$user" "$mdp" "$serveur" "$base" 
+  read -r -p "${BLUE}Renseignez votre chaine de connexion : " chaine
+  local chaineP="${chaine#mysql://}"
+  user="${chaineP%%:*}"
+  reste="${chaineP#*:}"
+  mdp="${reste%%@*}"
+  reste="${reste#*@}"
+  serveur="${reste%%/*}"
+  base="${reste##*/}"
+  sqlInit "$user" "$mdp" "$serveur" "$base"
 }
 
 sqlInit() {
@@ -137,13 +141,21 @@ sqlInit() {
 
   chaine="mysql://${user}:${mdp}@${serveur}/${base}"
   if [ -f .env.local ]; then
-    sed -i "s|^DATABASE_URL=.*|DATABASE_URL=\"$chaine\"|" .env.local
+    if grep -q '^DATABASE_URL=' .env.local; then
+      sed -i "s|^DATABASE_URL=.*|DATABASE_URL=\"$chaine\"|" .env.local
+    else
+      echo "DATABASE_URL=\"$chaine\"" >> .env.local
+    fi
   else
     echo "DATABASE_URL=\"$chaine\"" > .env.local
   fi
-  SQL=$(cat $scriptCreationBdChemin)
-  sqlQuery(SQL)
+  if [ ! -f "$scriptCreationBdChemin" ]; then
+    echo -e "${RED}Le fichier SQL $scriptCreationBdChemin n'existe pas${NC}"
+    return
+  fi
+  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
+
 
 sqlRemplissage(){
   local query="$1"
@@ -168,12 +180,15 @@ function PSR12(){
 
 case $choice in
   1)
-    install  
+    allInOne  
     ;;
   2)
-    dev      
+    install  
     ;;
   3)
+    dev      
+    ;;
+  4)
     PSR12      
     ;;
   *)
