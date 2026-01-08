@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'T_COMPETITION_CPT')]
 class TCOMPETITIONCPT
 {
-    #[ORM\Id]
+    
     #[ORM\Column(name: 'CPT_Nom', length: 255)]
     private ?string $nom = null;
 
@@ -25,6 +25,7 @@ class TCOMPETITIONCPT
     #[ORM\Column(name: 'CPT_Description', length: 255, nullable: true)]
     private ?string $description = null;
 
+    #[ORM\Id]
     #[ORM\Column(name: 'CPT_Id')]
     private ?int $id = null;
 

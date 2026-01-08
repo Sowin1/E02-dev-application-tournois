@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\TCOMPETITIONCPT;
+use App\Entity\Equipe;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -63,9 +64,14 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     public function getAllWithEquipes(): array
     {
         return $this->createQueryBuilder('c')
-            ->leftJoin('App\Entity\Equipe', 'e', 'WITH', 'e.CPT_Id = c.CPT_Id')
-            ->addSelect('e')
-            ->getQuery()
-            ->getResult();
+        ->leftJoin(
+        Equipe::class,
+        'e',
+        'WITH',
+        'e.cptId = c.cptid'
+        )
+        ->addSelect('e')
+        ->getQuery()
+        ->getResult();
     }
 }
