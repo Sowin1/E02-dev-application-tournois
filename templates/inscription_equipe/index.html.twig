@@ -29,6 +29,8 @@
         Inscrire l'équipe
       </h1>
 
+      {% if is_granted('ROLE_USER') %}
+
       {{ form_start(FormulaireInscriptionEquipe, {'attr': {'class': 'max-w-md mx-auto'}}) }}
 
       {# NOM #}
@@ -112,7 +114,11 @@
       </button>
 
       {{ form_end(FormulaireInscriptionEquipe) }}
-
+      {% else %}
+        <p class="text-center text-white text-lg">
+          ⛔ Accès réservé aux utilisateurs
+        </p>
+      {% endif %}
     </div>
   </div>
 </div>
