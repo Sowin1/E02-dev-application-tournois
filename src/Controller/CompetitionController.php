@@ -102,4 +102,21 @@ final class CompetitionController extends AbstractController
 
         return $this->redirectToRoute('app_competition');
     }
+    #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]
+    public function delete(
+        int $id,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $competition = $competitionRepository->find($id);
+
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+
+        $em->remove($competition);
+        $em->flush();
+
+        return $this->redirectToRoute('app_competition');
+    }
 }
