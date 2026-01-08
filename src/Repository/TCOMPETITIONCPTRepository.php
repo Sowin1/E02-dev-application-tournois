@@ -87,7 +87,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
                 $data['competition'] = $row['competition'];
             }
 
-            if ($row['equipe'] !== null) {
+            if (isset($row['equipe'])) {
                 $data['equipes'][] = $row['equipe'];
             }
         }
