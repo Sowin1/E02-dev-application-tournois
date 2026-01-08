@@ -35,7 +35,6 @@ class Equipe
     #[ORM\Column(name: 'EQP_Membres', type: 'text', nullable: true)]
     private ?string $membres = null;
 
-    // ---------------- GETTERS / SETTERS ----------------
 
     public function getId(): ?int
     {
