@@ -25,15 +25,17 @@
 		<div class="hidden md:flex flex-1 items-center justify-end gap-6">
 
 
+			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
 			<button id="dropdownParticiperButton" data-dropdown-toggle="dropdownParticiperMenu" class="flex items-center font-semibold text-white/95 hover:text-white hover:bg-white/10 px-3 py-2 rounded-xl transition" type="button">
 				Participer
 				<svg class="w-4 h-4 ms-1.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
 					<path stroke="currentColor" stroke-width="2" d="m19 9-7 7-7-7"/>
 				</svg>
 			</button>
+			{% endif %}
 
 
-			{% if is_granted('ROLE_ADMIN') or is_granted('ROLE_USER') %}
+			{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
 				<div class="flex items-center gap-3">
 
 
@@ -43,6 +45,7 @@
 
 						<img class="w-9 h-9 rounded-full object-cover bg-white/60" src="https://robohash.org/{{ app.user.email }}?set=set1&size=100x100" alt="Avatar robot">
 					</button>
+			
 
 
 					<div id="user-dropdown" class="z-50 hidden w-64 overflow-hidden rounded-2xl shadow-lg bg-white">
@@ -51,11 +54,16 @@
 								{{ app.user.prenom }}
 								{{ app.user.nom }}
 							</span>
+						{% if is_granted('ROLE_ORGANISATEUR') %}
+						<span class="bg-warning-soft text-fg-warning text-xs font-medium px-1.5 py-0.5 rounded">Organisateur</span>
+						{% endif %}
+						{% if is_granted('ROLE_USER') %}
+						<span class="bg-brand-softer text-fg-brand-strong text-xs font-medium px-1.5 py-0.5 rounded">Utilisateur</span>
+						{% endif %}
 							<span class="block text-black/60 truncate">
 								{{ app.user.email }}
 							</span>
 						</div>
-
 
 						<ul class="p-2 text-sm font-medium" aria-labelledby="user-menu-button">
 							<li>
@@ -118,7 +126,7 @@
 					</svg>
 				</a>
 
-
+				{% if is_granted('ROLE_ORGANISATEUR') or is_granted('ROLE_USER') %}
 				<div class="rounded-2xl bg-white/10 backdrop-blur">
 					<div class="px-4 pt-4 pb-2">
 						<h3 class="text-lg font-extrabold text-white">Participer</h3>
@@ -126,19 +134,22 @@
 					</div>
 					<div class="px-2 pb-3 space-y-1">
 
-						<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-							<span class="font-semibold text-white">Créer une équipe</span>
-							<span class="text-xs text-white/70">→</span>
-						</a>
-
-						{% if is_granted('ROLE_ADMIN') %}
+						{% if is_granted('ROLE_USER') %}
 							<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+								<span class="font-semibold text-white">Créer une équipe</span>
+								<span class="text-xs text-white/70">→</span>
+							</a>
+						{% endif %}
+
+						{% if is_granted('ROLE_ORGANISATEUR') %}
+							<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 								<span class="font-semibold text-white">Créer un tournoi</span>
 								<span class="text-xs text-white/70">→</span>
 							</a>
 						{% endif %}
 					</div>
 				</div>
+				{% endif %}
 
 
 				<div class="rounded-2xl bg-white/10 backdrop-blur">
@@ -148,8 +159,8 @@
 					</div>
 					<div class="px-2 pb-3 space-y-1">
 
-						<a href="{{ path('app_default') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-							<span class="font-semibold text-white">Visualiser les matchs</span>
+						<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<span class="font-semibold text-white">Voir les compétitions</span>
 							<span class="text-xs text-white/70">→</span>
 						</a>
 					</div>
@@ -171,7 +182,7 @@
 
 
 						<div class="px-2 pb-3 space-y-1">
-							<a href="{{ path('app_competitions_mes_inscriptions') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<a href="{{ path('app_inscription_equipe') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 								<span class="font-semibold text-white">Mes compétitions</span>
 								<span class="text-xs text-white/70">→</span>
 							</a>
@@ -212,8 +223,8 @@
 	<div id="dropdownStats" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
 		<ul class="p-2 text-sm font-medium">
 			<li>
-				<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
-					Visualiser les matchs
+				<a href="{{ path('app_competition') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+					Voir les compétitions
 				</a>
 			</li>
 		</ul>
@@ -222,17 +233,18 @@
 	<div id="dropdownParticiperMenu" class="z-10 hidden w-56 overflow-hidden rounded-2xl shadow-lg bg-white">
 		<ul class="p-2 text-sm font-medium">
 			<li>
-				<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
-					Créer une équipe
-				</a>
-
+				{% if is_granted('ROLE_USER') %}
+					<a href="{{ path('app_competition') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+						Créer une équipe
+					</a>
+				{% endif %}
 			</li>
 			<li>
-				{% if is_granted('ROLE_ADMIN') %}
-					<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+				{% if is_granted('ROLE_ORGANISATEUR') %}
+					<a href="{{ path('app_competition_nouvelle') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 						Créer un tournoi
 					</a>
-				{%endif %}
+				{% endif %}
 			</li>
 		</ul>
 	</div>
