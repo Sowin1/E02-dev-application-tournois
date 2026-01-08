@@ -35,7 +35,6 @@ final class MatchsController extends AbstractController
             'matchs' => $matchsAvecNoms,
             'competitionId' => $competitionId,
         ]);
-
     }
 
     public function genererMatchsAleatoires(
@@ -118,4 +117,3 @@ final class MatchsController extends AbstractController
         ]);
     }
 }
-
