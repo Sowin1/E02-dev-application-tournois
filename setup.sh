@@ -3,6 +3,12 @@ GREEN='\033[0;32m'
 RED='\033[1;31m'
 NC='\033[0m' 
 
+user=""
+mdp=""
+serveur=""
+base=""
+scriptCreationBdChemin="Windisgn/V5.sql"
+
 echo -e "${BLUE}---------------------"
 echo -e " Initialisation du projet"
 echo -e "---------------------"
@@ -17,19 +23,20 @@ read -p "Entrez un numéro : " choice
 function allInOne() {
   echo -e "${GREEN}Procédure d'installation"
   echo -e "------------------------"
-  if command -v php >/dev/null 2>&1; then
-  else
-    installPHP()
+  if ! command -v php >/dev/null 2>&1; then
+    installPHP
   fi
-  if command -v symfony >/dev/null 2>&1; then
-  else
-    installSymfony()
+  if ! command -v symfony >/dev/null 2>&1; then
+    installSymfony
   fi
 
-  if command -v sql >/dev/null 2>&1 then
-  else
-  //
+  if ! command -v mysql >/dev/null 2>&1; then
+   installSql
   fi
+
+
+  configSQL
+  sqlInit
 
 }
 
@@ -91,19 +98,16 @@ function configSQL(){
   echo -e "Comment souhaitez-vous proceder ?"
   echo -e "1) Via une chaine de connexion mySql"
   echo -e "2) En renseignant vos informations"
-  read -p "Entrez un numéro : " choice
-  case $choice in
+  read -p "Entrez un numéro : " choiceSQL
+  case $choiceSQL in
   1)
-    install  
+    sqlChaineConnexion  
     ;;
   2)
-    dev      
-    ;;
-  3)
-    PSR12      
+    sqlReiseignement      
     ;;
   *)
-    echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
+    echo -e "${RED}Vous avez saisi un numéro non géré : $choiceSQL${NC}"
     exit 1
     ;;
 esac
@@ -116,19 +120,40 @@ function sqlReiseignement(){
   echo -e "${RED} Assurez-vous que la base est bien crée sur votre server mySql"
   read -p "${BLUE} Renseignez votre mot de pase" mdp
   read -p "${BLUE} Choix du serveur" serveur
-
-  iChaineConnexion = "mysql://${user}:${mdp}@${serveur}/${base}"
-  sqlInit($user, $mdp, $serveur, $base, $iChaineConnexion)
+  sqlInit "$user" "$mdp" "$serveur" "$base"
 }
 
 function sqlChaineConnexion {
   read -p "${BLUE} Renseignez votre chaine de connexion" chaine
-  read user mdp server base <<< $(echo "$chaine" | sed -E 's#mysql://([^:]+):([^@]+)@([^/]+)/(.+)#\1 \2 \3 \4#')
-  sqlInit($user, $mdp, $server, $base, $chaine)
+  read user mdp serveur base <<< $(echo "$chaine" | sed -E 's#mysql://([^:]+):([^@]+)@([^/]+)/(.+)#\1 \2 \3 \4#')
+  sqlInit "$user" "$mdp" "$serveur" "$base" 
 }
 
-function sqlInit($user, $mdp, $serveur, $base, $chaine){
+sqlInit() {
+  user="$1"
+  mdp="$2"
+  serveur="$3"
+  base="$4"
 
+  chaine="mysql://${user}:${mdp}@${serveur}/${base}"
+  if [ -f .env.local ]; then
+    sed -i "s|^DATABASE_URL=.*|DATABASE_URL=\"$chaine\"|" .env.local
+  else
+    echo "DATABASE_URL=\"$chaine\"" > .env.local
+  fi
+  SQL=$(cat $scriptCreationBdChemin)
+  sqlQuery(SQL)
+}
+
+sqlRemplissage(){
+  local query="$1"
+  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
+}
+
+sqlQuery(){
+  local query="$1"
+  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" \
+  -e "$query"
 }
 
 
