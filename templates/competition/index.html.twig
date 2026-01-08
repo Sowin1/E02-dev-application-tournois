@@ -20,8 +20,9 @@
             {% for equipe in equipes %}
               {% if equipe.competitionId == competition.id %}
                 {{ equipe.nom }}
+                -
               {% else %}
-              -
+              
               {% endif %}
             {% endfor %}
           </div>

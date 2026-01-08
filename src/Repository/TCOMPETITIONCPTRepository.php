@@ -66,33 +66,15 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     public function findCompetionInscription($Id): array
     {
         $query = $this->getEntityManager()->createQuery(
-            '
-        SELECT c AS competition, e AS equipe
-        FROM App\Entity\TCOMPETITIONCPT c
-        LEFT JOIN App\Entity\Equipe e WITH e.competitionId = c.id
-        WHERE c.id = :competitionId
+        '
+        SELECT e
+        FROM App\Entity\Equipe e
+        WHERE e.competitionId = :competitionId
         ORDER BY e.id
         '
         )->setParameter('competitionId', $Id);
 
-        $rows = $query->getResult(Query::HYDRATE_ARRAY);
-
-        $data = [
-            'competition' => null,
-            'equipes' => [],
-        ];
-
-        foreach ($rows as $row) {
-            if ($data['competition'] === null) {
-                $data['competition'] = $row['competition'];
-            }
-
-            if (isset($row['equipe'])) {
-                $data['equipes'][] = $row['equipe'];
-            }
-        }
-
-        return $data;
+        return $query->getResult(Query::HYDRATE_ARRAY);
     }
 
     public function findCompetitionsWithEquipes(): array

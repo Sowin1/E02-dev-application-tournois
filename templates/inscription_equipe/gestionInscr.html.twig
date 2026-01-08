@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscrire l'équipe{% endblock %}
+{% block title %}Gérer les équipes{% endblock %}
 
 {% block body %}
 <div class="relative h-screen w-screen overflow-hidden">
@@ -13,17 +13,49 @@
   />
 
   {# OVERLAY #}
-  <div class="absolute inset-0 bg-black/30"></div>
+  <div class="absolute inset-0 bg-black/40"></div>
 
   {# CONTENU #}
   <div class="relative z-10 h-full flex items-center justify-center px-6">
-    <div class="w-full max-w-md px-10 py-10 bg-[#9ECFC2]/90 backdrop-blur-xl rounded-2xl shadow-2xl">
+    <div class="w-full max-w-2xl px-10 py-10 bg-[#9ECFC2]/90 backdrop-blur-xl rounded-2xl shadow-2xl">
 
       <h1 class="mb-10 text-4xl md:text-5xl font-semibold text-white text-center">
-        Gerer les Equipes
+        Gérer les équipes
       </h1>
+
+      {% if equipes is not empty %}
+        <div class="space-y-4">
+          {% for equipe in equipes %}
+            <div class="rounded-xl bg-white p-6 shadow-md">
+              <div class="text-lg font-semibold text-gray-800">
+                {{ equipe.nom }}
+              </div>
+
+              <div class="mt-2 text-sm text-gray-600">
+                <span class="font-medium">Établissement :</span>
+                {{ equipe.etablissement }}
+              </div>
+
+              <div class="mt-1 text-sm text-gray-600">
+                <span class="font-medium">Membres :</span>
+                {{ equipe.membres }}
+              </div>
+
+              <div class="mt-1 text-sm text-gray-600">
+                <span class="font-medium">Statut :</span>
+                {{ equipe.seqId }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="rounded-xl bg-white p-10 text-center text-gray-700 shadow-md">
+          Aucune équipe inscrite pour cette compétition.
+        </div>
+      {% endif %}
 
     </div>
   </div>
 </div>
 {% endblock %}
+
