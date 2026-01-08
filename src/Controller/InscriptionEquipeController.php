@@ -26,6 +26,11 @@ final class InscriptionEquipeController extends AbstractController
             $equipe->setUserId($user->getId());
             $equipe->setCompetitionId($id);
 
+            $membresBrut = (string) $request->request->get('membres', '');
+            $liste = array_filter(array_map('trim', explode(',', $membresBrut)));
+
+            $equipe->setMembres(json_encode($liste, JSON_UNESCAPED_UNICODE));
+
             $equipe->setSeqId(1);
             $equipe->setDateCreation(new \DateTimeImmutable());
             $entityManager->persist($equipe);
