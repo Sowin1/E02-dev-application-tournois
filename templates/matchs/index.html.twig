@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello MatchsController!{% endblock %}
+
+{% block body %}
+{% for match in matchs %}
+  Équipe {{ match.equipeAId }} vs {{ match.equipeBId }} 
+  |Score :  {{ match.score }}  <br>
+{% endfor %}
+
+{% endblock %}

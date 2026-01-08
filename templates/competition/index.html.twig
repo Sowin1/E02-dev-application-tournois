@@ -33,11 +33,14 @@
           </a>
 
           <a
-            href="{{ path('app_competition', { id: competition.id }) }}"
+            href="{{ path('app_matchs', { competitionId: competition.id }) }}"
             class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90"
           >
             VOIR LA LISTE DES MATCHS
           </a>
+          <a href="{{ path('app_matchs_generer', { competitionId: competition.id }) }}">
+            Générer les matchs
+        </a>
         </div>
 
         <div class="mt-10 text-base font-medium tracking-wide text-black">
