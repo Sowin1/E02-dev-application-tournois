@@ -76,7 +76,7 @@ class Matchs
         return $this->statusMatchId;
     }
 
-    public function setStatusMatchId(string $statusMatchId): self
+    public function setStatusMatchId(int $statusMatchId): self
     {
         $this->statusMatchId = $statusMatchId;
         return $this;

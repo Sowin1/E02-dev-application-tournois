@@ -68,7 +68,6 @@ final class MatchsController extends AbstractController
                 $em->persist($match);
             }
         }
-
         $em->flush();
 
         return $this->redirectToRoute('app_matchs', [
@@ -97,8 +96,8 @@ final class MatchsController extends AbstractController
         ]);
     }
 
-    #[Route('/matchs/{id}/score/update', name: 'app_score_maj', methods: ['POST'])]
-    public function updateScore(int $id, Request $request, EntityManagerInterface $em): Response
+    #[Route('/matchs/{id}/score/maj', name: 'app_score_maj', methods: ['POST'])]
+    public function majScore(int $id, Request $request, EntityManagerInterface $em): Response
     {
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
 
