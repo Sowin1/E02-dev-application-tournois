@@ -6,6 +6,7 @@ use App\Entity\Competition;
 use App\Entity\TCOMPETITIONCPT;
 use App\Entity\User;
 use App\Repository\CompetitionRepository;
+use App\Repository\EquipeRepository;
 use App\Repository\TCOMPETITIONCPTRepository;
 use PharIo\Manifest\Email;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,10 +18,11 @@ use Doctrine\ORM\EntityManagerInterface;
 final class CompetitionController extends AbstractController
 {
     #[Route('/competition', name: 'app_competition')]
-    public function index(TCOMPETITIONCPTRepository $competitionRepository): Response
+    public function index(TCOMPETITIONCPTRepository $competitionRepository, EquipeRepository $equipeRepository): Response
     {
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitionRepository->getAll(),
+            'equipes' => $equipeRepository->getAll(),
         ]);
     }
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
@@ -96,6 +98,23 @@ final class CompetitionController extends AbstractController
         $competition->setUTLId($id);
 
         $em->persist($competition);
+        $em->flush();
+
+        return $this->redirectToRoute('app_competition');
+    }
+    #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]
+    public function delete(
+        int $id,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $competition = $competitionRepository->find($id);
+
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+
+        $em->remove($competition);
         $em->flush();
 
         return $this->redirectToRoute('app_competition');
