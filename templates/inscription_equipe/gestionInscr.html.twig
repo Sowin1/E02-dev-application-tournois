@@ -3,59 +3,52 @@
 {% block title %}Gérer les équipes{% endblock %}
 
 {% block body %}
-<div class="relative h-screen w-screen overflow-hidden">
+{# On utilise min-h-screen pour que le fond couvre tout, et flex-col pour centrer le contenu #}
+<div class="relative min-h-screen w-full flex flex-col items-center justify-center py-12 px-6">
+    
+    {# IMAGE DE FOND : On utilise fixed au lieu d'absolute pour qu'elle ne gêne pas le menu #}
+    <img src="{{ asset('images/ImageInscription.png') }}" 
+         alt="" 
+         class="fixed inset-0 w-full h-full object-cover blur-lg scale-110 -z-10" />
+    
+    {# OVERLAY : -z-10 également pour rester derrière le contenu #}
+    <div class="fixed inset-0 bg-black/40 -z-10"></div>
 
-  {# IMAGE DE FOND FLOUE #}
-  <img
-    src="{{ asset('images/ImageInscription.png') }}"
-    alt=""
-    class="absolute inset-0 w-full h-full object-cover blur-lg scale-110"
-  />
-
-  {# OVERLAY #}
-  <div class="absolute inset-0 bg-black/40"></div>
-
-  {# CONTENU #}
-  <div class="relative z-10 h-full flex items-center justify-center px-6">
+    {# CONTENU : On retire le z-10 qui pourrait couvrir le menu et on laisse le flux naturel #}
     <div class="w-full max-w-2xl px-10 py-10 bg-[#9ECFC2]/90 backdrop-blur-xl rounded-2xl shadow-2xl">
+        <h1 class="mb-10 text-4xl md:text-5xl font-semibold text-white text-center">
+            Gérer les équipes
+        </h1>
 
-      <h1 class="mb-10 text-4xl md:text-5xl font-semibold text-white text-center">
-        Gérer les équipes
-      </h1>
-
-      {% if equipes is not empty %}
-        <div class="space-y-4">
-          {% for equipe in equipes %}
-            <div class="rounded-xl bg-white p-6 shadow-md">
-              <div class="text-lg font-semibold text-gray-800">
-                {{ equipe.nom }}
-              </div>
-
-              <div class="mt-2 text-sm text-gray-600">
-                <span class="font-medium">Établissement :</span>
-                {{ equipe.etablissement }}
-              </div>
-
-              <div class="mt-1 text-sm text-gray-600">
-                <span class="font-medium">Membres :</span>
-                {{ equipe.membres }}
-              </div>
-
-              <div class="mt-1 text-sm text-gray-600">
-                <span class="font-medium">Statut :</span>
-                {{ equipe.seqId }}
-              </div>
+        {% if equipes is not empty %}
+            <div class="space-y-4">
+                {% for equipe in equipes %}
+                    <div class="rounded-xl bg-white p-6 shadow-md">
+                        <div class="text-lg font-semibold text-gray-800">
+                            {{ equipe.nom }}
+                        </div>
+                        <div class="mt-2 text-sm text-gray-600">
+                            <span class="font-medium">Établissement :</span> {{ equipe.etablissement }}
+                        </div>
+                        <div class="mt-1 text-sm text-gray-600">
+                            <span class="font-medium">Membres :</span> {{ equipe.membres }}
+                        </div>
+                        <div class="mt-1 text-sm text-gray-600">
+                            <label class="font-medium block mb-1">Statut :</label>
+                            <select name="statut" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9ECFC2]">
+                                <option value="1" {{ equipe.seqId == 1 ? 'selected' : '' }}> Accepté </option>
+                                <option value="2" {{ equipe.seqId == 2 ? 'selected' : '' }}> En attente </option>
+                                <option value="3" {{ equipe.seqId == 3 ? 'selected' : '' }}> Refusé </option>
+                            </select>
+                        </div>
+                    </div>
+                {% endfor %}
             </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="rounded-xl bg-white p-10 text-center text-gray-700 shadow-md">
-          Aucune équipe inscrite pour cette compétition.
-        </div>
-      {% endif %}
-
+        {% else %}
+            <div class="rounded-xl bg-white p-10 text-center text-gray-700 shadow-md">
+                Aucune équipe a demandé l'inscription pour cette compétition.
+            </div>
+        {% endif %}
     </div>
-  </div>
 </div>
 {% endblock %}
-
