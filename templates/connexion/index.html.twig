@@ -28,7 +28,7 @@
         <h1 class="mb-8 text-4xl sm:text-5xl lg:text-6xl font-semibold text-white text-center">
           Connexion
         </h1>
-
+      {% if not app.user %}
         {% if erreur %}
           <div id="toast-login-error"
                class="mb-6 flex items-center w-full p-4 text-black bg-white/40 border border-black/20 rounded-lg shadow"
@@ -115,7 +115,11 @@
             Se connecter
           </button>
         </form>
-
+        {% else %}
+          <p class="text-center text-white text-lg">
+          ⛔ Vous êtes déjà connecté(e) !
+          </p>
+      {% endif %}
       </div>
     </div>
   </div>
