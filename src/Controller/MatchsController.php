@@ -68,7 +68,7 @@ final class MatchsController extends AbstractController
                 $match->setEquipeAId($equipeA->getId());
                 $match->setEquipeBId($equipeB->getId());
                 $match->setCompetitionId($competitionId);
-                $match->setScore('0-0');
+                $match->setScore(score: '0-0');
                 $match->setCommentaire('');
 
                 $em->persist($match);

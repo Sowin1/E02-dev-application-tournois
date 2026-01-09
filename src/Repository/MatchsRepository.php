@@ -29,11 +29,12 @@ class MatchsRepository extends ServiceEntityRepository
             ->getArrayResult();
 
         foreach ($matchs as &$m) {
-            [$scoreA, $scoreB] = explode('-', $m['score']);
-            $m['scoreA'] = (int) trim($scoreA);
-            $m['scoreB'] = (int) trim($scoreB);
+            $score = $m['score'] ?? '0-0'; 
+            [$scoreA, $scoreB] = explode('-', $score);
+            $m['scoreA'] = (int)($scoreA);
+            $m['scoreB'] = (int)($scoreB);
+            $m['score'] = $score;
         }
-
         return $matchs;
     }
 
