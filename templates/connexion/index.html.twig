@@ -14,17 +14,23 @@
       />
     </div>
     
-    <div
-      class="
-        w-full lg:w-1/2
-        h-screen lg:h-auto
-        flex items-center justify-center
-        px-6 py-0 lg:px-10 lg:py-10
-        overflow-y-auto
-        bg-[url('{{ asset('images/blob-scene-haikei.svg') }}')]
-        bg-cover bg-center bg-no-repeat
-      "
-    >
+    <div class="relative w-full lg:w-1/2 h-screen lg:h-auto overflow-y-auto">
+
+      <div
+        class="absolute inset-0
+              bg-[url('{{ asset('images/low-poly-grid-haikei.svg') }}')]
+              bg-cover bg-center bg-no-repeat">
+      </div>
+
+      <div class="absolute inset-0 bg-black/30"></div>
+
+      <div
+        class="relative z-10
+              flex items-center justify-center
+              px-6 py-0 lg:px-10 lg:py-10
+              h-full"
+      >
+
       <div class="w-full max-w-md py-8 lg:py-0">
 
         <h1 class="mb-8 text-4xl sm:text-5xl lg:text-6xl font-semibold text-white text-center">
