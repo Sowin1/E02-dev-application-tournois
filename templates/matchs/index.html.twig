@@ -10,8 +10,20 @@
 				{% if match.statusA == 1 and match.statusB == 1 %}
 					Équipe
 					{{ match.equipeA }}
+					{% if match.forfaitEquipeA == 0 %}
+					 	->
+						<a href="{{ path('app_equipe_forfaitA', { id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+							Forfait
+						</a>
+					{% endif %}
 					vs
 					{{ match.equipeB }}
+					{% if match.forfaitEquipeB == 0 %}
+					 	->
+						<a href="{{ path('app_equipe_forfaitB', { id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+							Forfait
+						</a>
+					{% endif %}
 					| Score :
 					{{ match.score }}
 					| Commentaire :

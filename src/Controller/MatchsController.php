@@ -45,6 +45,7 @@ final class MatchsController extends AbstractController
         ]);
     }
 
+
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
     public function genererMatchsAleatoires(
         int $competitionId,
@@ -70,7 +71,10 @@ final class MatchsController extends AbstractController
                 $match = new Matchs();
                 $match->setEquipeAId($equipeA->getId());
                 $match->setEquipeBId($equipeB->getId());
+                $match->setForfa($equipeA->getId());
                 $match->setCompetitionId($competitionId);
+                $match->setForfaitEquipeA(0);
+                $match->setForfaitEquipeB(0);
                 $match->setScore('0-0');
                 $match->setCommentaire('');
                 $em->persist($match);
@@ -138,6 +142,32 @@ final class MatchsController extends AbstractController
             $em->flush();
         }
 
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
+    public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $match->setForfaitEquipeA(1);
+        $em->flush();
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
+    public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $match->setForfaitEquipeB(1);
+        $em->flush();
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
         ]);
