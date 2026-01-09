@@ -21,6 +21,9 @@ final class MatchsController extends AbstractController
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
         foreach ($matchs as $m) {
+            if ($m['statusA'] != 1 || $m['statusB'] != 1) {
+                continue;
+            }
             if ($m['scoreA'] > $m['scoreB']) {
                 $pointsA = 100;
                 $pointsB = 0;
@@ -31,12 +34,10 @@ final class MatchsController extends AbstractController
                 $pointsA = 30;
                 $pointsB = 30;
             }
-
             $classement[$m['equipeA']] = ($classement[$m['equipeA']] ?? 0) + $pointsA;
             $classement[$m['equipeB']] = ($classement[$m['equipeB']] ?? 0) + $pointsB;
         }
-
-
+        arsort($classement);
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
@@ -106,7 +107,7 @@ final class MatchsController extends AbstractController
         $scoreEquipeB = $request->request->get('scoreB', 0);
 
         if ($scoreEquipeA != null && $scoreEquipeB != null) {
-            $match->setScore($scoreEquipeA . ' - ' . $scoreEquipeB);
+            $match->setScore($scoreEquipeA . '-' . $scoreEquipeB);
             $em->flush();
         }
 

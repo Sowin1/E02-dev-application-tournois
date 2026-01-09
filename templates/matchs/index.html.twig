@@ -7,45 +7,31 @@
 	<div class="rounded bg-white px-10 py-8 text-center shadow">
 		<div class="space-y-2">
 			{% for match in matchs %}
-				Équipe
-				{{ match.equipeA }}
-				{% if match.forfaitEquipeA == 0 %}
-					->
-					<a href="{{ path('app_equipe_forfaitA', { id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
-						Forfait
-					</a>
+				{% if match.statusA == 1 and match.statusB == 1 %}
+					Équipe
+					{{ match.equipeA }}
+					vs
+					{{ match.equipeB }}
+					| Score :
+					{{ match.score }}
+					| Commentaire :
+					{{ match.commentaire }}
+					<br>
 				{% endif %}
-				vs
-				{{ match.equipeB }}
-				{% if match.forfaitEquipeA == 0 %}
-					->
-					<a href="{{ path('app_equipe_forfaitB', { id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
-						Forfait
-					</a>
-				{% endif %}
-				| Score :
-				{{ match.score }}
-				| Commentaire :
-				{{ match.commentaire }}
-				<br>
 			{% endfor %}
 
-			<h2>Classement des équipes</h2>
+			<h2>Classement</h2>
 			<table>
-				<thead>
+				<tr>
+					<th>Équipe</th>
+					<th>Points</th>
+				</tr>
+				{% for equipe, points in classement %}
 					<tr>
-						<th>Équipe</th>
-						<th>Points</th>
+						<td>{{ equipe }}</td>
+						<td>{{ points }}</td>
 					</tr>
-				</thead>
-				<tbody>
-					{% for equipe, points in classement %}
-						<tr>
-							<td>{{ equipe }}</td>
-							<td>{{ points }}</td>
-						</tr>
-					{% endfor %}
-				</tbody>
+				{% endfor %}
 			</table>
 
 
@@ -62,5 +48,4 @@
 			</div>
 		</div>
 	{% endif %}
-
 {% endblock %}
