@@ -226,7 +226,7 @@ sqlInit() {
     return
   fi
 
-  echo -e "${YELLOW} Votre base va être vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
+  echo -e "${YELLOW}Votre base va être vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
   echo -e "Supression dans 6 secondes.${NC}"
   sleep 6
 
@@ -243,7 +243,18 @@ creationOrga(){
   read -p "Renseignez l'email du compte organisateur : " emailOrg
   read -p "Renseignez le prénom de l'organisateur : " prenomOrg
   read -p "Renseignez le nom de l'organisateur : " nomOrg
+
+  while true; do
   read -p "Renseignez le mot de passe de l'organisateur (6 caractères minimum) : " mdpOrg
+  echo ""
+
+  if [[ ${#mdpOrg} -ge 6 ]]; then
+    break
+  else
+    echo -e "${RED}Le mot de passe doit contenir au moins 6 caractères"
+  fi
+  echo -e "${BLUE}"
+  done
 
   hashDepart=$(php bin/console security:hash-password "$mdpOrg" --no-interaction --no-ansi 2>/dev/null)
 
@@ -251,7 +262,7 @@ creationOrga(){
 
   if [[ -z "$hashOrg" || "$hashOrg" != \$* ]]; then
     echo -e "${RED}Impossible de générer le hash Symfony.${NC}"
-    echo -e "Erreur : $rawOutput"
+    echo -e -p "Erreur : $rawOutput"
     return 1
   fi
 
