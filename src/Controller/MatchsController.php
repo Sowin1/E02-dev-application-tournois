@@ -42,7 +42,6 @@ final class MatchsController extends AbstractController
             'competitionId' => $competitionId,
             'classement' => $classement,
         ]);
-
     }
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
