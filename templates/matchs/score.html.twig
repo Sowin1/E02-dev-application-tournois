@@ -20,8 +20,8 @@
 				<tbody>
 					{% for match in matchs %}
 						<tr>
-							<td>{{ match.equipeA.nom }}</td>
-							<td>{{ match.equipeB.nom }}</td>
+							<td>{{ match.equipeA }}</td>
+							<td>{{ match.equipeB }}</td>
 							<td>
 								<form method="post" action="{{ path('app_score_maj', { id: match.id }) }}">
 									<input type="text" name="score" value="{{ match.score }}"></td>
