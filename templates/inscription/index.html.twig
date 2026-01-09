@@ -6,7 +6,6 @@
 <div class="min-h-screen">
   <div class="flex min-h-screen flex-col lg:flex-row ">
 
-    {# Image : cachée sur mobile, visible à partir de lg #}
     <div class="hidden lg:block lg:w-1/2">
       <img
         src="{{ asset('images/ImageInscription.png') }}"
@@ -15,18 +14,22 @@
       />
     </div>
 
-    {# Form : plein écran sur mobile, moitié sur desktop #}
-    <div
-      name="form"
-      class="
-        w-full lg:w-1/2 bg-[#9ECFC2]
-        h-screen lg:h-auto
-        flex items-center justify-center
-        px-6 py-0 lg:px-10 lg:py-10
-        overflow-y-auto
-      "
-      
-    >
+    <div class="relative w-full lg:w-1/2 h-screen lg:h-auto overflow-y-auto">
+
+      <div class="pointer-events-none absolute inset-0
+            bg-[url('{{ asset('images/stacked-waves-haikei.svg') }}')]
+            bg-cover bg-center bg-no-repeat">
+      </div>
+
+      <div class="pointer-events-none absolute inset-0 bg-black/30"></div>
+
+      <div
+        class="relative z-10
+              flex items-center justify-center
+              px-6 py-0 lg:px-10 lg:py-10
+              h-full"
+      >
+
       <div class="w-full max-w-md py-8 lg:py-0">
 
         <h1 class="mb-8 text-4xl sm:text-5xl lg:text-6xl font-semibold text-white text-center">
@@ -35,7 +38,6 @@
         {% if not app.user %}
         {{ form_start(FormulaireInscription, {'attr': {'class': 'mx-auto'}}) }}
 
-        {# NOM / PRENOM #}
         <div class="grid grid-cols-1 sm:grid-cols-2 sm:gap-6">
           <div class="relative z-0 w-full mb-5 group">
             {{ form_widget(FormulaireInscription.prenom, {
@@ -68,7 +70,6 @@
           </div>
         </div>
 
-        {# EMAIL #}
         <div class="relative z-0 w-full mb-5 group">
           {{ form_widget(FormulaireInscription.email, {
             'attr': {
@@ -84,7 +85,6 @@
           {{ form_errors(FormulaireInscription.email) }}
         </div>
 
-        {# MOT DE PASSE #}
         <div class="relative z-0 w-full mb-6 group">
           {{ form_widget(FormulaireInscription.motDePasse, {
             'attr': {
@@ -100,7 +100,6 @@
           {{ form_errors(FormulaireInscription.motDePasse) }}
         </div>
 
-        {# CHECKBOX ORGANISATEUR #}
         <ul class="select-none grid w-full gap-4 mb-6">
           <li>
             <input type="checkbox" id="organisateur-option" name="organisateur" value="1" class="hidden peer">
