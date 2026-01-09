@@ -31,7 +31,7 @@ final class InscriptionEquipeController extends AbstractController
 
             $equipe->setMembres(json_encode($liste, JSON_UNESCAPED_UNICODE));
 
-            $equipe->setSeqId(1);
+            $equipe->setSeqId(2);
             $equipe->setDateCreation(new \DateTimeImmutable());
             $entityManager->persist($equipe);
             $entityManager->flush();
