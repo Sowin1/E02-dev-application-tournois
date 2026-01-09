@@ -232,9 +232,11 @@
 									<div class="p-4 space-y-2">
 										{% if equipesForThisCompetition|length > 0 %}
 											{% for equipe in equipesForThisCompetition %}
-												<div class="rounded-xl bg-gray-50 px-4 py-3 border text-sm font-semibold">
-													{{ equipe.nom }}
-												</div>
+                        {% if equipe.seqId == 1 %}
+												  <div class="rounded-xl bg-gray-50 px-4 py-3 border text-sm font-semibold">
+													  {{ equipe.nom }}
+												  </div>
+                        {% endif %}
 											{% endfor %}
 										{% else %}
 											<div class="text-center text-sm text-gray-500">
