@@ -82,10 +82,11 @@ function toutEnUn() {
   fi
 
   if ! command -v python3 >/dev/null 2>&1; then
-   install
+   instalPython
   fi
 
   configSQL
+  sqlRemplissage
   creationOrga
 }
 
@@ -160,7 +161,7 @@ function installSql() {
     fi
 }
 
-function instalPython(){}{
+function instalPython(){
   echo -e "${GREEN}Python n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_python
     if [[ $install_python == "y" ]]; then
@@ -255,6 +256,17 @@ sqlInit() {
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
 
+sqlRemplissage(){
+  echo -e "${BLUE} Remplissage de la base de donnée en cours...${NC}"
+  rm -rf ./Python/.venv >/dev/null 2>&1
+  python3 -m venv ./Python/.venv >/dev/null 2>&1
+  source ./Python/.venv/bin/activate >/dev/null 2>&1
+  pip install pymysql >/dev/null 2>&1
+  pip install lorem-text >/dev/null 2>&1
+  ./Python/.venv/bin/python ./Python/creationDonnée.py >/dev/null 2>&1
+  rm -rf ./Python/.venv >/dev/null 2>&1
+} 
+
 creationOrga(){
   echo ""
   echo -e "${BLUE}Création du compte organisateur"
@@ -280,7 +292,7 @@ creationOrga(){
 
   if [[ -z "$hashOrg" || "$hashOrg" != \$* ]]; then
     echo -e "${RED}Impossible de générer le hash Symfony.${NC}"
-    echo -e -p "Erreur : $rawOutput"
+    echo -e "Erreur : $rawOutput"
     return 1
   fi
 
