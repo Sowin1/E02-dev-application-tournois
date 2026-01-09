@@ -37,6 +37,7 @@ final class MatchsController extends AbstractController
             $classement[$m['equipeA']] = ($classement[$m['equipeA']] ?? 0) + $pointsA;
             $classement[$m['equipeB']] = ($classement[$m['equipeB']] ?? 0) + $pointsB;
         }
+        
         arsort($classement);
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
@@ -144,7 +145,7 @@ final class MatchsController extends AbstractController
             'competitionId' => $match->getCompetitionId()
         ]);
     }
-    #[Route('/matchs/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
+    #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
     public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
     {
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
@@ -157,7 +158,7 @@ final class MatchsController extends AbstractController
             'competitionId' => $match->getCompetitionId()
         ]);
     }
-    #[Route('/matchs/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
+    #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
     public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
     {
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
