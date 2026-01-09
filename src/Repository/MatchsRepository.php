@@ -20,7 +20,7 @@ class MatchsRepository extends ServiceEntityRepository
     public function trouveEquipesParCompetition(int $competitionId): array
     {
         $matchs = $this->createQueryBuilder('m')
-            ->select('m.id, m.score, m.commentaire, ea.nom AS equipeA, eb.nom AS equipeB')
+            ->select('m.id, m.score, m.commentaire, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB')
             ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
             ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
             ->where('m.competitionId = :cid')
@@ -29,10 +29,10 @@ class MatchsRepository extends ServiceEntityRepository
             ->getArrayResult();
 
         foreach ($matchs as &$m) {
-            $score = $m['score'] ?? '0-0';
+            $score = $m['score'];
             [$scoreA, $scoreB] = explode('-', $score);
-            $m['scoreA'] = (int)($scoreA);
-            $m['scoreB'] = (int)($scoreB);
+            $m['scoreA'] = (int) ($scoreA);
+            $m['scoreB'] = (int) ($scoreB);
             $m['score'] = $score;
         }
         return $matchs;
