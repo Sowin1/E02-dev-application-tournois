@@ -36,6 +36,7 @@ function allInOne() {
    installSql
   fi
   configSQL
+  creationOrga
 }
 
 function installDep(){
@@ -43,6 +44,15 @@ function installDep(){
   echo -e "------------------------${NC}"
   installComposer
   installTailwind
+}
+
+function dev() {
+    php bin/console tailwind:build --watch &
+    symfony serve
+}
+
+function PSR12(){
+    vendor/bin/phpcbf --standard=PSR12 src/
 }
 
 function installPhp() {
@@ -172,6 +182,17 @@ sqlInit() {
   mysql -u "$user" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
 
+creationOrga(){
+  echo -e "${BLUE} Création du compte organisateur"
+  read -p "Renseignez l'email du compte organisateur : ${GREEN}" emailOrg
+  read -p "${BLUE} Renseignez le prénom de l'organisateur : ${GREEN}" prenomOrg
+  read -p "${BLUE} Renseignez le nom de l'organisateur : ${GREEN}" nomOrg
+  read -p "${BLUE} Renseignez le mot de passe de l'organisateur : ${GREEN}" mdpOrg
+
+  sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$mdpOrg', NULL)"
+  sqlQuery "$sqlOrga"
+}
+
 sqlCreateTable() {
   local query="$1"
   mysql -u "$user" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"
@@ -180,17 +201,6 @@ sqlCreateTable() {
 sqlQuery() {
   local query="$1"
   mysql -u "$user" -p"$mdp" -h "$serveur" "$base" -e "$query"
-}
-
-
-
-function dev() {
-    php bin/console tailwind:build --watch &
-    symfony serve
-}
-
-function PSR12(){
-    vendor/bin/phpcbf --standard=PSR12 src/
 }
 
 case $choice in
