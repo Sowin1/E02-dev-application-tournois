@@ -6,6 +6,7 @@ use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use PhpParser\Node\Stmt\Else_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -15,13 +16,30 @@ use App\Repository\MatchRepository;
 final class MatchsController extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
-    public function tousLesMatchs(
-        int $competitionId,
-        MatchsRepository $rep
-    ): Response {
+    public function tousLesMatchs(int $competitionId, MatchsRepository $rep): Response
+    {
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $classement = [];
+        foreach ($matchs as $m) {
+            if ($m['scoreA'] > $m['scoreB']) {
+                $pointsA = 100;
+                $pointsB = 0;
+            } elseif ($m['scoreA'] < $m['scoreB']) {
+                $pointsA = 0;
+                $pointsB = 100;
+            } else {
+                $pointsA = 30;
+                $pointsB = 30;
+            }
+
+            $classement[$m['equipeA']] = ($classement[$m['equipeA']] ?? 0) + $pointsA;
+            $classement[$m['equipeB']] = ($classement[$m['equipeB']] ?? 0) + $pointsB;
+        }
+
         return $this->render('matchs/index.html.twig', [
-            'matchs' => $rep->trouveEquipesParCompetition($competitionId),
+            'matchs' => $matchs,
             'competitionId' => $competitionId,
+            'classement' => $classement,
         ]);
     }
 
@@ -50,7 +68,7 @@ final class MatchsController extends AbstractController
                 $match->setEquipeAId($equipeA->getId());
                 $match->setEquipeBId($equipeB->getId());
                 $match->setCompetitionId($competitionId);
-                $match->setScore('0-0');
+                $match->setScore(score: '0-0');
                 $match->setCommentaire('');
 
                 $em->persist($match);
@@ -81,9 +99,11 @@ final class MatchsController extends AbstractController
             throw $this->createNotFoundException('Match introuvable');
         }
 
-        $nouveauScore = $request->request->get('score');
-        if ($nouveauScore) {
-            $match->setScore(score: $nouveauScore);
+        $scoreEquipeA = $request->request->get('scoreA', 0);
+        $scoreEquipeB = $request->request->get('scoreB', 0);
+
+        if ($scoreEquipeA != null && $scoreEquipeB != null) {
+            $match->setScore($scoreEquipeA . ' - ' . $scoreEquipeB);
             $em->flush();
         }
 
