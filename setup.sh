@@ -155,6 +155,19 @@ function installSql() {
     fi
 }
 
+function instalpython(){}{
+  echo -e "${GREEN}Python n'est pas installé. "
+    read -p "Voulez-vous l'installer ? (y/n) " install_python
+    if [[ $install_python == "y" ]]; then
+      sudo apt install python3
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de Python. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+
+}
+
 function configSQL(){
   echo -e "${BLUE}Nous allons maintenant configurer votre base de donnée"
   echo -e "Comment souhaitez-vous proceder ?"
@@ -275,6 +288,7 @@ creaData(){
   export DB_UTILISATEUR=$utilisateur
   export DB_MDP=$mdp
   export DB_BASE=$base
+
 
 
 }
