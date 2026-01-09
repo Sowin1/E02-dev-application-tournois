@@ -37,7 +37,6 @@ final class MatchsController extends AbstractController
             $classement[$m['equipeA']] = ($classement[$m['equipeA']] ?? 0) + $pointsA;
             $classement[$m['equipeB']] = ($classement[$m['equipeB']] ?? 0) + $pointsB;
         }
-        
         arsort($classement);
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
@@ -45,6 +44,7 @@ final class MatchsController extends AbstractController
             'classement' => $classement,
         ]);
     }
+
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
     public function genererMatchsAleatoires(

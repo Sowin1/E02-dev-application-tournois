@@ -20,13 +20,25 @@ class MatchsRepository extends ServiceEntityRepository
 
     public function trouveEquipesParCompetition(int $competitionId): array
     {
-        $query = $this->createQueryBuilder('m')
+        $matchs = $this->createQueryBuilder('m')
+            ->select('m.id, m.score, m.commentaire, m.forfaitEquipeA, m.forfaitEquipeB, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB')
+            ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
+            ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
             ->where('m.competitionId = :cid')
             ->setParameter('cid', $competitionId)
             ->getQuery()
-            ->getResult();
-        return $query->getResult(Query::HYDRATE_ARRAY);
+            ->getArrayResult();
+
+        foreach ($matchs as &$m) {
+            $score = $m['score'];
+            [$scoreA, $scoreB] = explode('-', $score);
+            $m['scoreA'] = (int) ($scoreA);
+            $m['scoreB'] = (int) ($scoreB);
+            $m['score'] = $score;
+        }
+        return $matchs;
     }
+
 
     //    /**
     //     * @return Matchs[] Returns an array of Matchs objects
