@@ -3,18 +3,14 @@
 {% block title %}Gérer les équipes{% endblock %}
 
 {% block body %}
-{# On utilise min-h-screen pour que le fond couvre tout, et flex-col pour centrer le contenu #}
 <div class="relative min-h-screen w-full flex flex-col items-center justify-center py-12 px-6">
     
-    {# IMAGE DE FOND : On utilise fixed au lieu d'absolute pour qu'elle ne gêne pas le menu #}
     <img src="{{ asset('images/ImageInscription.png') }}" 
          alt="" 
          class="fixed inset-0 w-full h-full object-cover blur-lg scale-110 -z-10" />
     
-    {# OVERLAY : -z-10 également pour rester derrière le contenu #}
     <div class="fixed inset-0 bg-black/40 -z-10"></div>
 
-    {# CONTENU : On retire le z-10 qui pourrait couvrir le menu et on laisse le flux naturel #}
     <div class="w-full max-w-2xl px-10 py-10 bg-[#9ECFC2]/90 backdrop-blur-xl rounded-2xl shadow-2xl">
         <h1 class="mb-10 text-4xl md:text-5xl font-semibold text-white text-center">
             Gérer les équipes
@@ -43,6 +39,12 @@
                         </div>
                     </div>
                 {% endfor %}
+                <button
+                    type="submit"
+                    class="rounded border-2 border-white px-6 py-3 text-black font-semibold
+                            hover:bg-[#689C8E] hover:text-white">
+                    Valider
+                </button>
             </div>
         {% else %}
             <div class="rounded-xl bg-white p-10 text-center text-gray-700 shadow-md">
