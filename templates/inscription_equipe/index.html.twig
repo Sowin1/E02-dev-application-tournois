@@ -51,16 +51,21 @@
 						{{ form_errors(FormulaireInscriptionEquipe.etablissement) }}
 					</div>
 
-					{# ✅ On garde le champ membres mais on le cache. Il sera rempli par le modal (JSON). #}
-					<div class="hidden">
-						{{ form_widget(FormulaireInscriptionEquipe.membres, {'attr': {'id': 'equipe_membres_hidden'}}) }}
-						{{ form_errors(FormulaireInscriptionEquipe.membres) }}
-					</div>
+      {#  On garde le champ membres mais on le cache. Il sera rempli par le modal (JSON). #}
+      <div class="hidden">
+        {{ form_widget(FormulaireInscriptionEquipe.membres, {'attr': {'id': 'equipe_membres_hidden'}}) }}
+        {{ form_errors(FormulaireInscriptionEquipe.membres) }}
+      </div>
 
-					{# ✅ Bouton pour ouvrir le modal membres #}
-					<button type="button" data-modal-target="membresModal" data-modal-toggle="membresModal" class="w-full mb-4 text-white bg-white/20 hover:bg-white/30 focus:ring-4 focus:ring-white/40 font-medium rounded-xl text-sm px-4 py-3 focus:outline-none transition">
-						+ Ajouter des membres
-					</button>
+      {#  Bouton pour ouvrir le modal membres #}
+      <button
+        type="button"
+        data-modal-target="membresModal"
+        data-modal-toggle="membresModal"
+        class="w-full mb-4 text-white bg-white/20 hover:bg-white/30 focus:ring-4 focus:ring-white/40 font-medium rounded-xl text-sm px-4 py-3 focus:outline-none transition"
+      >
+        + Ajouter des membres
+      </button>
 
 					<button type="submit" class="w-full text-white bg-[#07b98e] hover:bg-[#059e79] focus:ring-4 focus:ring-white/40 font-medium rounded-xl text-sm px-4 py-3 focus:outline-none transition">
 						Inscrire l'équipe
