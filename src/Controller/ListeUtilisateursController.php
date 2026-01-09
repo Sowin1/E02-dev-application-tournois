@@ -13,7 +13,7 @@ class ListeUtilisateursController extends AbstractController
     public function index(UserRepository $userRepository): Response
     {
         return $this->render('liste_utilisateurs/index.html.twig', [
-            'utilisateurs' => $userRepository->findAllUsersOnly(),
+            'utilisateurs' => $userRepository->findOnlyUsers(),
         ]);
     }
 }

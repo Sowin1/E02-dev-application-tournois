@@ -58,11 +58,11 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     //        ;
     //    }
 
-    public function findAllUsersOnly(): array
+    public function findOnlyUsers(): array
     {
         return $this->createQueryBuilder('u')
-            ->where('u.role LIKE :r')
-            ->setParameter('r', '%"ROLE_USER"%')
+            ->andWhere('u.role != :orga')
+            ->setParameter('orga', 1)
             ->orderBy('u.nom', 'ASC')
             ->addOrderBy('u.prenom', 'ASC')
             ->getQuery()
