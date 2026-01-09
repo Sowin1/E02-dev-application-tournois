@@ -1,5 +1,5 @@
 INSERT INTO `T_ROLE_ROL` (`ROL_Id`, `ROL_Nom`) VALUES (NULL, 'Organisateur'), (NULL, 'Utilisateur');
-INSERT INTO `T_STATUTEQUIPE_SEQ` (`SEQ_Id`, `SEQ_Etat`) VALUES (NULL, 'Acceptee'), (NULL, 'En attente');
+INSERT INTO `T_STATUTEQUIPE_SEQ` (`SEQ_Id`, `SEQ_Etat`) VALUES (NULL, 'Acceptee'), (NULL, 'En attente'),(NULL, 'Refusée');
 INSERT INTO `T_STATUTSMATCH_STM` (`STM_Id`, `STM_Nom`) VALUES (NULL, 'A venir'), (NULL, 'Annule');
 INSERT INTO `T_STATUTSMATCH_STM` (`STM_Id`, `STM_Nom`) VALUES (NULL, 'Termine');
 INSERT INTO `T_UTILISATEUR_UTL` (`UTL_Id`, `UTL_Mail`, `ROL_Id`, `UTL_Nom`, `UTL_Prenom`, `UTL_MotDePasse`) VALUES (NULL, 'test@op.com', '1', 'Max', 'Dav', 'POP'), (NULL, 'opo@op.com', '2', 'Lo', 'Ho', 'iu');
