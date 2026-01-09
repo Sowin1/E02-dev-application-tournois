@@ -1,29 +1,96 @@
-BLUE='\033[0;34m'
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-NC='\033[0m' 
+BLUE='\033[1;34m'
+GREEN='\033[1;32m'
+RED='\033[1;31m'
+PURPLE='\033[1;35m'
+NC=$'\033[0m'
 
-echo -e "${BLUE}---------------------"
-echo -e " Initialisation du projet"
-echo -e "---------------------"
-echo ""
-echo " 1) Initialisation des dépendances"
-echo " 2) Executer le projet en mode dev"
-echo " 3) Formater le code au format PSR-12"
-echo ""
+utilisateur=""
+mdp=""
+serveur=""
+base=""
+chaine=""
+scriptCreationBdChemin="./Windisgn/V5.SQL"
 
-read -p "Entrez un numéro : " choice
+function interaction(){
+  echo -e "${BLUE}---------------------"
+  echo  " Initialisation du projet"
+  echo -e "---------------------"
+  echo ""
+  echo " 1) Tout en Un"
+  echo " 2) Initialisation des dépendances"
+  echo " 3) Executer le projet en mode dev"
+  echo -e "${PURPLE} 4) Partie développeur"
+  echo -e "${BLUE}"
 
-function install() {
-    echo -e "${GREEN}Installation des dépendances"
-    php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-    php -r "if (hash_file('sha384', 'composer-setup.php') === 'dac665fdc30fdd8ec78b38b9800061b4150413ff2e3b6f88543c636f7cd84f6db9189d43a81e5503cda447da73c7e5b6') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); exit(1); }"
-    php composer-setup.php
-    php -r "unlink('composer-setup.php');"
+  read -p "Entrez un numéro : " choice
 
-    php composer.phar install
-    php bin/console tailwind:init
-} 
+  case $choice in
+  1)
+    allInOne  
+    ;;
+  2)
+    installDep  
+    ;;
+  3)
+    dev      
+    ;;
+  4)
+    modeDev      
+    ;;
+  *)
+    echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
+    exit 1
+    ;;
+  esac
+}
+
+function modeDev(){
+  echo -e "${PURPLE}\n---------------------"
+  echo  " Partie développeur"
+  echo -e "---------------------"
+  echo ""
+  echo " 1) Formater le code au format PSR-12"
+  echo ""
+  read -p "Entrez un numéro : " choiceDev
+
+  case $choiceDev in
+  1)
+    PSR12  
+    ;;
+  *)
+    echo -e "${RED}Vous avez saisi un numéro non géré : $choiceDev${NC}"
+    exit 1
+    ;;
+  esac
+}
+
+
+function allInOne() {
+  echo ""
+  echo -e "${GREEN}Procédure d'installation"
+  echo -e "------------------------\n"
+  if ! command -v php >/dev/null 2>&1; then
+    installPHP
+  fi
+  if ! command -v symfony >/dev/null 2>&1; then
+    installSymfony
+  fi
+
+  if ! command -v mysql >/dev/null 2>&1; then
+   installSql
+  fi
+  configSQL
+  creationOrga
+}
+
+function installDep(){
+  echo -e "\n${GREEN}Installation des dépendances du projet"
+  echo -e "------------------------${NC}\n"
+  installComposer
+  installTailwind
+
+  exec 2>/dev/null
+}
 
 function dev() {
     php bin/console tailwind:build --watch &
@@ -34,18 +101,161 @@ function PSR12(){
     vendor/bin/phpcbf --standard=PSR12 src/
 }
 
-case $choice in
+function installPhp() {
+  echo -e "${GREEN}PHP n'est pas installé. "
+    read -p "Voulez-vous l'installer ? (y/n) " install_php
+    if [[ $install_php == "y" ]]; then
+      sudo apt-get install php -y
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de PHP. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+}
+
+function installSymfony() {
+  echo -e "${GREEN}Symfony CLI n'est pas installé. "
+    read -p "Voulez-vous l'installer ? (y/n) " install_symfony
+    if [[ $install_symfony == "y" ]]; then
+      symfony new --webapp --version="7.*" symfony
+      export PATH="$HOME/.symfony7/bin:$PATH"
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de Symfony CLI. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+}
+
+function installComposer() {
+    echo -e "${GREEN}Installation de Composer"
+    php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+    php -r "if (hash_file('sha384', 'composer-setup.php') === 'dac665fdc30fdd8ec78b38b9800061b4150413ff2e3b6f88543c636f7cd84f6db9189d43a81e5503cda447da73c7e5b6') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); exit(1); }"
+    php composer-setup.php
+    php -r "unlink('composer-setup.php');"
+
+    php composer.phar install
+} 
+
+function installTailwind(){
+   echo -e "${GREEN}Installation et construction de Tailwind ${NC}"
+   php bin/console tailwind:init
+   bin/console tailwind:build
+}
+
+function installSql() {
+  echo -e "${GREEN}SQL n'est pas installé"
+    read -p "Voulez-vous l'installer ? (y/n) " install_sql
+    if [[ $install_sql == "y" ]]; then
+      sudo apt install mysql-server
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de SQL. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+}
+
+function configSQL(){
+  echo -e "${BLUE}Nous allons maintenant configurer votre base de donnée"
+  echo -e "Comment souhaitez-vous proceder ?"
+  echo -e "1) Via une chaine de connexion Symfony/Doctrine"
+  echo -e "2) En renseignant vos informations"
+  read -p "Entrez un numéro : " choiceSQL
+  case $choiceSQL in
   1)
-    install  
+    sqlChaineConnexion  
     ;;
   2)
-    dev      
-    ;;
-  3)
-    PSR12      
+    sqlReiseignement      
     ;;
   *)
-    echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
+    echo -e "${RED}Vous avez saisi un numéro non géré : $choiceSQL${NC}"
     exit 1
     ;;
 esac
+
+}
+
+function sqlChaineConnexion {
+  read -r -p $'\nRenseignez votre chaine de connexion : ' chaine
+
+  local chaineP="${chaine#mysql://}"
+  utilisateur="${chaineP%%:*}"
+  reste="${chaineP#*:}"
+  mdp="${reste%%@*}"
+  reste="${reste#*@}"
+  serveur="${reste%%/*}"
+  base="${reste##*/}"
+  sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
+}
+
+function sqlReiseignement(){
+  read -p $'\nRenseignez votre nom utilisateur : ' utilisateur
+  read -p "Renseignez le nom de la base à utiliser : " base
+  read -p "Renseignez votre mot de passe : " mdp
+  read -p "Choix du serveur : " serveur
+  sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
+}
+
+sqlInit() {
+  utilisateur="$1"
+  mdp="$2"
+  serveur="$3"
+  base="$4"
+
+  chaine="mysql://${utilisateur}:${mdp}@${serveur}/${base}"
+
+  erreur_msg=$(mysql "$chaine" -e "SELECT 1;" 2>&1)
+
+  if [ $? -ne 0 ]; then
+    echo -e "${RED}Connexion impossible. Erreur détectée : $erreur_msg"
+    echo -e "${RED}Vérifiez les informations renseignées concernant votre base de données."
+    exit
+  fi
+
+  if [ -f .env.local ]; then
+    if grep -q '^DATABASE_URL=' .env.local; then
+      sed -i "s|^DATABASE_URL=.*|DATABASE_URL=\"$chaine\"|" .env.local
+    else
+      echo "DATABASE_URL=\"$chaine\"" >> .env.local
+    fi
+  else
+    echo "DATABASE_URL=\"$chaine\"" > .env.local
+  fi
+  if [ ! -f "$scriptCreationBdChemin" ]; then
+    echo -e "${RED}Le fichier SQL $scriptCreationBdChemin n'existe pas${NC}"
+    return
+  fi
+
+  echo -e "${RED} Votre base va ếtre vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
+  echo -e "${RED} Supression dans 6 secondes .${NC}"
+  sleep 6
+
+  sqlQuery "DROP DATABASE IF EXISTS \`$base\`;"
+  sqlCreateTable
+  sleep 3
+
+  mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
+}
+
+creationOrga(){
+  echo -e "${BLUE} Création du compte organisateur"
+  read -p "Renseignez l'email du compte organisateur : ${GREEN}" emailOrg
+  read -p "${BLUE} Renseignez le prénom de l'organisateur : ${GREEN}" prenomOrg
+  read -p "${BLUE} Renseignez le nom de l'organisateur : ${GREEN}" nomOrg
+  read -p "${BLUE} Renseignez le mot de passe de l'organisateur : ${GREEN}" mdpOrg
+
+  sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$mdpOrg', NULL)"
+  sqlQuery "$sqlOrga"
+}
+
+sqlCreateTable() {
+  local query="$1"
+  mysql -u "$utilisateur" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"
+}
+
+sqlQuery() {
+  local query="$1"
+  mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" -e "$query"
+}
+
+interaction
