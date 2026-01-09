@@ -8,7 +8,7 @@ mdp=""
 serveur=""
 base=""
 chaine=""
-scriptCreationBdChemin="Windisgn/V5.sql"
+scriptCreationBdChemin="./Windisgn/V5.SQL"
 
 echo -e "${BLUE}---------------------"
 echo -e " Initialisation du projet"
@@ -36,6 +36,13 @@ function allInOne() {
    installSql
   fi
   configSQL
+}
+
+function installDep(){
+  echo -e "${GREEN} Installation des dépendances du projet"
+  echo -e "------------------------${NC}"
+  installComposer
+  installTailwind
 }
 
 function installPhp() {
@@ -74,7 +81,7 @@ function installComposer() {
 } 
 
 function installTailwind(){
-   echo -e "${GREEN}Installation et construction de Tailwind"
+   echo -e "${GREEN}Installation et construction de Tailwind ${NC}"
    php bin/console tailwind:init
    bin/console tailwind:build
 }
@@ -153,20 +160,28 @@ sqlInit() {
     echo -e "${RED}Le fichier SQL $scriptCreationBdChemin n'existe pas${NC}"
     return
   fi
+
+  echo -e "${RED} Votre base va ếtre vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
+  echo -e "${RED} Supression dans 6 secondes .${NC}"
+  sleep 6
+
+  sqlQuery "DROP DATABASE IF EXISTS \`$base\`;"
+  sqlCreateTable
+  sleep 3
+
   mysql -u "$user" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
 
-
-sqlRemplissage(){
+sqlCreateTable() {
   local query="$1"
-  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
+  mysql -u "$user" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"
 }
 
-sqlQuery(){
+sqlQuery() {
   local query="$1"
-  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" \
-  -e "$query"
+  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" -e "$query"
 }
+
 
 
 function dev() {
@@ -183,7 +198,7 @@ case $choice in
     allInOne  
     ;;
   2)
-    install  
+    installDep  
     ;;
   3)
     dev      
