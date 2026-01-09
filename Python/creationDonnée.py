@@ -5,9 +5,9 @@ import datetime
 from lorem_text import lorem
 config = {
     'host': 'info-titania',
-    'user': 'etu_kderobillard',
-    'password': 'Xh3mQrXN',
-    'database': 'etu_kderobillard',
+    'user': 'etu_lohochet',
+    'password': 'QvymrJ7v',
+    'database': 'etu_lohochet',
     'cursorclass': pymysql.cursors.DictCursor
 }
 conn = pymysql.connect(**config)
