@@ -12,8 +12,8 @@ use Symfony\Component\Routing\Annotation\Route;
 
 final class InscriptionEquipeController extends AbstractController
 {
-    #[Route('/inscription/equipe', name: 'app_inscription_equipe', methods: ['GET', 'POST'])]
-    public function inscrire(Request $request, EntityManagerInterface $entityManager): Response
+    #[Route('/inscription/{id}/equipe', name: 'app_inscription_equipe', methods: ['GET', 'POST'])]
+    public function inscrire(Request $request, EntityManagerInterface $entityManager, $id): Response
     {
         $equipe = new Equipe();
         $formulaire = $this->createForm(InscriptionEquipeFormType::class, $equipe);
@@ -24,9 +24,14 @@ final class InscriptionEquipeController extends AbstractController
                 throw new \LogicException('Vous devez être connecté pour inscrire une équipe.');
             }
             $equipe->setUserId($user->getId());
-            $equipe->setCompetitionId(1);
+            $equipe->setCompetitionId($id);
 
-            $equipe->setSeqId(1);
+            $membresBrut = (string) $request->request->get('membres', '');
+            $liste = array_filter(array_map('trim', explode(',', $membresBrut)));
+
+            $equipe->setMembres(json_encode($liste, JSON_UNESCAPED_UNICODE));
+
+            $equipe->setSeqId(2);
             $equipe->setDateCreation(new \DateTimeImmutable());
             $entityManager->persist($equipe);
             $entityManager->flush();

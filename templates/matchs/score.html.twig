@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Scores des matchs
+{% endblock %}
+
+{% block body %}
+	<h1 class="text-2xl font-bold mb-6">Modifier les scores</h1>
+
+	{% if is_granted('ROLE_ORGANISATEUR') %}
+		<div>
+			<table>
+				<thead>
+					<tr>
+						<th>Équipe A</th>
+						<th>Équipe B</th>
+						<th>Score</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for match in matchs %}
+						<tr>
+							<td>{{ match.equipeA }}</td>
+							<td>{{ match.equipeB }}</td>
+							<td>
+								<form method="post" action="{{ path('app_score_maj', { id: match.id }) }}">
+									<input type="number" name="score" min="0" value={{match.scoreA}} class="w-16 rounded border px-2 py-1 text-center"/>
+									<input type="number" name="scoreB" min="0" value={{match.scoreB}} class="w-16 rounded border px-2 py-1 text-center"/></td>
+							</td>
+						</tr>
+					</tbody>
+				</tbody>
+			</td>
+		</tr>
+	{% endfor %}
+	<td>
+		<button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+			Mettre à jour
+		</button>
+	</td>
+</form></tbody></table></div>{% else %}<p class="text-red-500">⛔ Accès réservé aux organisateurs</p>{% endif %}{% endblock %}
