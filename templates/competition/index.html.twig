@@ -222,10 +222,10 @@
 						{# MODAL  #}
 						<div id="members-{{ competition.id }}" tabindex="-1" aria-hidden="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
 
-							<div class="w-full max-w-md p-4">
-								<div class="bg-white rounded-2xl shadow">
+							<div class="w-full  max-w-md p-4">
+								<div class="bg-white overflow-y-auto rounded-2xl shadow max-h-[80vh]">
 
-									<div class="flex items-center justify-between p-4 border-b">
+									<div class="flex items-center justify-between  p-4 border-b">
 										<h3 class="text-lg font-semibold">Équipes inscrites</h3>
 										<button data-modal-hide="members-{{ competition.id }}">✕</button>
 									</div>
@@ -390,3 +390,7 @@
 		
 	</div>
 {% endblock %}
+
+
+
+
