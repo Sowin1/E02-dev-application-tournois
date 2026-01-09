@@ -80,6 +80,11 @@ function toutEnUn() {
   if ! command -v mysql >/dev/null 2>&1; then
    installSql
   fi
+
+  if ! command -v python3 >/dev/null 2>&1; then
+   install
+  fi
+
   configSQL
   creationOrga
 }
@@ -155,7 +160,7 @@ function installSql() {
     fi
 }
 
-function instalpython(){}{
+function instalPython(){}{
   echo -e "${GREEN}Python n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_python
     if [[ $install_python == "y" ]]; then
