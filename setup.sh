@@ -27,7 +27,7 @@ function interaction(){
 
   case $choice in
   1)
-    allInOne  
+    toutEnUn  
     ;;
   2)
     installDep  
@@ -66,7 +66,7 @@ function modeDev(){
 }
 
 
-function allInOne() {
+function toutEnUn() {
   echo ""
   echo -e "${GREEN}Procédure d'installation"
   echo -e "------------------------\n"
@@ -243,9 +243,19 @@ creationOrga(){
   read -p "Renseignez l'email du compte organisateur : " emailOrg
   read -p "Renseignez le prénom de l'organisateur : " prenomOrg
   read -p "Renseignez le nom de l'organisateur : " nomOrg
-  read -p "Renseignez le mot de passe de l'organisateur : " mdpOrg
+  read -p "Renseignez le mot de passe de l'organisateur (6 caractères minimum) : " mdpOrg
 
-  sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$mdpOrg', NULL)"
+  hashDepart=$(php bin/console security:hash-password "$mdpOrg" --no-interaction --no-ansi 2>/dev/null)
+
+  hashOrg=$(echo "$hashDepart" | grep -Eo '\$(argon2id|2y)\$[^ ]+')
+
+  if [[ -z "$hashOrg" || "$hashOrg" != \$* ]]; then
+    echo -e "${RED}Impossible de générer le hash Symfony.${NC}"
+    echo -e "Erreur : $rawOutput"
+    return 1
+  fi
+
+  sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$hashOrg', NULL)"
   sqlQuery "$sqlOrga"
 }
 
