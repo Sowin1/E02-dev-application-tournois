@@ -145,7 +145,8 @@ final class MatchsController extends AbstractController
     public function mettreEquipeForfait(int $id, string $equipe, Request $request, EntityManagerInterface $em): Response
     {
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
-        var_dump($equipe);
+        $equipe = $em->getRepository(Equipe)->findByName();
+
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
         }
