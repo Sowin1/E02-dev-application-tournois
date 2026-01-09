@@ -4,185 +4,263 @@
 {% endblock %}
 
 {% block body %}
-  <div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat bg-local"
-       style="background-image: url('{{ asset('images/blob-scene-haikei.svg') }}');">
+	<div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat bg-local" style="background-image: url('{{ asset('images/blob-scene-haikei.svg') }}');">
 
-    <div class="min-h-screen w-screen bg-black/20">
-      <div class="mx-auto max-w-6xl px-6 py-12">
+		<div class="min-h-screen w-screen bg-black/20">
+			<div class="mx-auto max-w-6xl px-6 py-12">
 
-        <h1 class="mb-10 text-3xl font-bold text-white">
-          Compétitions
-        </h1>
+				<h1 class="mb-10 text-3xl font-bold text-white">
+					Compétitions
+				</h1>
 
-        <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
-          {% for competition in competitions %}
+				<div class="grid grid-cols-1 gap-10 md:grid-cols-2">
+					{% for competition in competitions %}
 
-            {# CARTE COMPÉTITION #}
-            <div class="rounded-2xl bg-white/90 p-6 shadow-lg ring-1 ring-black/5 backdrop-blur">
+						{# CARTE COMPÉTITION #}
+						<div
+							class="rounded-2xl bg-white/90 p-6 shadow-lg ring-1 ring-black/5 backdrop-blur">
 
-              {# Header #}
-              <div class="text-center">
-                <div class="text-sm font-semibold tracking-wide text-slate-900">
-                  {{ competition.nom|upper }}
-                </div>
-                <div class="mt-1 text-xs text-slate-500">
-                  {% if competition.dateDebut %}
-                    {{ competition.dateDebut|date('d M Y') }}
-                  {% else %}
-                    -
-                  {% endif %}
-                </div>
-              </div>
+							{# Header #}
+							<div class="text-center">
+								<div class="text-sm font-semibold tracking-wide text-slate-900">
+									{{ competition.nom|upper }}
+								</div>
+								<div class="mt-1 text-xs text-slate-500">
+									{% if competition.dateDebut %}
+										{{ competition.dateDebut|date('d M Y') }}
+									{% else %}
+										-
+									{% endif %}
+								</div>
+							</div>
 
-              <div class="my-5 h-px bg-slate-200/80"></div>
+							<div class="my-5 h-px bg-slate-200/80"></div>
 
-              {# Infos #}
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200">
-                  <span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/15 text-emerald-700">📍</span>
-                  <div class="text-sm">
-                    <div class="text-xs font-semibold text-slate-700">Lieu</div>
-                    <div class="text-slate-600">{{ competition.lieu ?: "—" }}</div>
-                  </div>
-                </div>
+							{# Infos #}
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<div class="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200">
+									<span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/15 text-emerald-700">📍</span>
+									<div class="text-sm">
+										<div class="text-xs font-semibold text-slate-700">Lieu</div>
+										<div class="text-slate-600">{{ competition.lieu ?: "—" }}</div>
+									</div>
+								</div>
 
-                <div class="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200">
-                  <span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/15 text-emerald-700">📅</span>
-                  <div class="text-sm">
-                    <div class="text-xs font-semibold text-slate-700">Date</div>
-                    <div class="text-slate-600">
-                      {% if competition.dateDebut %}
-                        {{ competition.dateDebut|date('d M Y') }}
-                      {% else %}
-                        —
-                      {% endif %}
-                    </div>
-                  </div>
-                </div>
-              </div>
+								<div class="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200">
+									<span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-500/15 text-emerald-700">📅</span>
+									<div class="text-sm">
+										<div class="text-xs font-semibold text-slate-700">Date</div>
+										<div class="text-slate-600">
+											{% if competition.dateDebut %}
+												{{ competition.dateDebut|date('d M Y') }}
+											{% else %}
+												—
+											{% endif %}
+										</div>
+									</div>
+								</div>
+							</div>
 
-              {# Actions #}
-              <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+							{# Actions #}
+							<div
+								class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-                {# Équipes #}
-                <div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
-                  <div class="text-sm font-semibold">Voir les équipes</div>
-                  <div class="text-xs text-white/80">Équipes inscrites</div>
+								{# Équipes #}
+								<div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
+									<div class="text-sm font-semibold">Voir les équipes</div>
+									<div class="text-xs text-white/80">Équipes inscrites</div>
 
-                  <button type="button"
-                          data-modal-target="members-{{ competition.id }}"
-                          data-modal-toggle="members-{{ competition.id }}"
-                          class="mt-4 w-full rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
-                    Continuer
-                  </button>
-                </div>
+									<button type="button" data-modal-target="members-{{ competition.id }}" data-modal-toggle="members-{{ competition.id }}" class="mt-4 w-full rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
+										Continuer
+									</button>
+								</div>
 
-                {# Matchs #}
-                <div class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-                  <div class="text-sm font-semibold text-slate-900">Matchs</div>
-                  <div class="text-xs text-slate-500">Voir la liste</div>
-                  <a href="{{ path('app_matchs', { competitionId: competition.id }) }}"
-                     class="mt-4 inline-flex w-full justify-center rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-slate-200">
-                    Regarder
-                  </a>
-                </div>
+								{# Matchs #}
+								<div class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+									<div class="text-sm font-semibold text-slate-900">Matchs</div>
+									<div class="text-xs text-slate-500">Voir la liste</div>
+									<a href="{{ path('app_matchs', { competitionId: competition.id }) }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-slate-200">
+										Regarder
+									</a>
+								</div>
 
-                {# Inscription #}
-                <div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
-                  <div class="text-sm font-semibold">Inscription</div>
-                  <div class="text-xs text-white/80">Ajouter une équipe</div>
+								{# Inscription #}
+								{% if not  is_granted('ROLE_ORGANISATEUR') %}
+									<div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
+										<div class="text-sm font-semibold">Inscription</div>
+										<div class="text-xs text-white/80">Ajouter une équipe</div>
 
-                  {% if is_granted('ROLE_USER') %}
-                    <a href="{{ path('app_inscription_equipe', { id: competition.id }) }}"
-                       class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
-                      Continuer
-                    </a>
-                  {% else %}
-                    <a href="{{ path('app_connexion') }}"
-                       class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
-                      Connecte-toi
-                    </a>
-                  {% endif %}
-                </div>
-              </div>
+										{% if is_granted('ROLE_USER') %}
+											<a href="{{ path('app_inscription_equipe', { id: competition.id }) }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
+												Continuer
+											</a>
+										{% endif %}
+										{% if not is_granted('ROLE_USER') and not is_granted('ROLE_ORGANISATEUR') %}
+											<a href="{{ path('app_connexion') }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
+												Connecte-toi
+											</a>
+										{% endif %}
+									</div>
+								{% endif %}
 
-              {# Description #}
-              <div class="mt-5 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
-                <div class="text-xs font-semibold text-slate-700">Description</div>
-                <div class="mt-1 text-sm text-slate-600 line-clamp-3">
-                  {{ competition.description }}
-                </div>
+								{% if is_granted('ROLE_ORGANISATEUR') %}
+									<div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
+										<div class="text-sm font-semibold">Valider les equipes</div>
+										<a href="{{ path('app_competition_gerer_inscription', { id: competition.id }) }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
+											Continuer
+										</a>
+									</div>
+								{% endif %}
+							</div>
 
-                {% if is_granted('ROLE_ORGANISATEUR') %}
-                  <a href="{{ path('app_competition_edit', { id: competition.id }) }}"
-                     class="mt-3 inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-                    Modifier la compétition
-                  </a>
-                {% endif %}
-              </div>
-            </div>
+							{# Description #}
+							<div class="mt-5 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+								<div class="text-xs font-semibold text-slate-700">Description</div>
+								<div class="mt-1 text-sm text-slate-600 line-clamp-3">
+									{{ competition.description }}
+								</div>
 
-            {# MODAL  #}
-            <div id="members-{{ competition.id }}"
-                 tabindex="-1"
-                 aria-hidden="true"
-                 class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+								{% if is_granted('ROLE_ORGANISATEUR') %}
+									<a href="{{ path('app_competition_edit', { id: competition.id }) }}" class="mt-3  inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
+										Modifier la compétition
+									</a>
 
-              <div class="w-full max-w-md p-4">
-                <div class="bg-white rounded-2xl shadow">
+									<button data-modal-target="delete-competition-modal" data-modal-toggle="delete-competition-modal" class="mt-3 ml-20 inline-flex rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700" type="button">
+										Supprimer la competition
+									</button>
 
-                  <div class="flex items-center justify-between p-4 border-b">
-                    <h3 class="text-lg font-semibold">Équipes inscrites</h3>
-                    <button data-modal-hide="members-{{ competition.id }}">✕</button>
-                  </div>
+								{% endif %}
+							</div>
+						</div>
 
-                  
-                  {% set equipesForThisCompetition = [] %}
 
-                  {% if equipesByCompetition is defined %}
-                    {% set equipesForThisCompetition = equipesByCompetition[competition.id]|default([]) %}
-                  {% elseif equipes is defined %}
-                  
-                    {% set equipesForThisCompetition = equipes|filter(e => e.competitionId == competition.id) %}
-                  {% endif %}
+						{# Modal suppression #}
+						<div id="delete-competition-modal" tabindex="-1" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
 
-                  <div class="p-4 space-y-2">
-                    {% if equipesForThisCompetition|length > 0 %}
-                      {% for equipe in equipesForThisCompetition %}
-                        <div class="rounded-xl bg-gray-50 px-4 py-3 border text-sm font-semibold">
-                          {{ equipe.nom }}
-                        </div>
-                      {% endfor %}
-                    {% else %}
-                      <div class="text-center text-sm text-gray-500">
-                        Aucune équipe inscrite.
-                      </div>
-                    {% endif %}
-                  </div>
+							<div class="absolute inset-0 bg-black/40 backdrop-blur-sm" data-modal-hide="delete-competition-modal"></div>
 
-                  <div class="flex justify-end p-4 border-t">
-                    <button data-modal-hide="members-{{ competition.id }}"
-                            class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">
-                      Fermer
-                    </button>
-                  </div>
 
-                </div>
-              </div>
-            </div>
-          {% else %}
-            {# EMPTY  #}
-            <div class="col-span-1 md:col-span-2 text-center bg-white/90 p-8 rounded-2xl shadow">
-              <h2 class="text-lg font-semibold">Aucune compétition</h2>
-              <p class="text-sm text-gray-500 mt-2">
-                Revenez plus tard ou créez-en une.
-              </p>
-            </div>
-          {% endfor %}
-        </div>
+							<div class="relative w-full max-w-md">
+								<div class="rounded-2xl bg-white/90 p-6 shadow-2xl ring-1 ring-black/10 backdrop-blur">
 
-      </div>
-    </div>
-  </div>
+
+									<div class="flex items-start justify-between gap-4">
+										<div class="flex items-start gap-3">
+
+											<div class="grid h-11 w-11 place-items-center rounded-2xl bg-red-500/10 text-red-600 ring-1 ring-red-500/20">
+												<svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86l-7.4 12.84A2 2 0 0 0 4.62 20h14.76a2 2 0 0 0 1.73-3.3l-7.4-12.84a2 2 0 0 0-3.42 0Z"/>
+												</svg>
+											</div>
+
+											<div>
+												<h3 class="text-lg font-semibold text-slate-900">
+													Supprimer la compétition
+												</h3>
+												<p class="mt-1 text-sm text-slate-600">
+													Cette action est
+													<span class="font-semibold text-red-600">définitive</span>.
+												</p>
+											</div>
+										</div>
+
+										<button type="button" data-modal-hide="delete-competition-modal" class="grid h-9 w-9 place-items-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition" aria-label="Fermer">
+											<svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+											</svg>
+										</button>
+									</div>
+
+
+									<div class="mt-5 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
+										<p class="text-sm text-slate-700">
+											Es-tu sûr de vouloir supprimer cette compétition ?
+										</p>
+										<p class="mt-2 text-xs text-slate-500">
+											Tous les éléments liés pourraient devenir inaccessibles.
+										</p>
+									</div>
+
+							
+									<div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+										<button type="button" data-modal-hide="delete-competition-modal" class="w-full sm:w-auto rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 transition">
+											Annuler
+										</button>
+
+										<a href="{{ path('app_competition_supprimer', { id: competition.id }) }}" class="w-full sm:w-auto rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 transition focus:outline-none focus:ring-4 focus:ring-red-600/20">
+											Oui, supprimer
+										</a>
+									</div>
+
+								</div>
+
+								
+								<div class="mt-3 text-center text-xs text-white/70">
+									Astuce : touche
+									<span class="font-semibold">ESC</span>
+									pour fermer
+								</div>
+							</div>
+						</div>
+
+
+						{# MODAL  #}
+						<div id="members-{{ competition.id }}" tabindex="-1" aria-hidden="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+
+							<div class="w-full max-w-md p-4">
+								<div class="bg-white rounded-2xl shadow">
+
+									<div class="flex items-center justify-between p-4 border-b">
+										<h3 class="text-lg font-semibold">Équipes inscrites</h3>
+										<button data-modal-hide="members-{{ competition.id }}">✕</button>
+									</div>
+
+
+									{% set equipesForThisCompetition = [] %}
+
+									{% if equipesByCompetition is defined %}
+										{% set equipesForThisCompetition = equipesByCompetition[competition.id]|default([]) %}
+									{% elseif equipes is defined %}
+
+										{% set equipesForThisCompetition = equipes|filter(e => e.competitionId == competition.id) %}
+									{% endif %}
+
+									<div class="p-4 space-y-2">
+										{% if equipesForThisCompetition|length > 0 %}
+											{% for equipe in equipesForThisCompetition %}
+												<div class="rounded-xl bg-gray-50 px-4 py-3 border text-sm font-semibold">
+													{{ equipe.nom }}
+												</div>
+											{% endfor %}
+										{% else %}
+											<div class="text-center text-sm text-gray-500">
+												Aucune équipe inscrite.
+											</div>
+										{% endif %}
+									</div>
+
+									<div class="flex justify-end p-4 border-t">
+										<button data-modal-hide="members-{{ competition.id }}" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">
+											Fermer
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					{% else %}
+						{# EMPTY  #}
+						<div class="col-span-1 md:col-span-2 text-center bg-white/90 p-8 rounded-2xl shadow">
+							<h2 class="text-lg font-semibold">Aucune compétition</h2>
+							<p class="text-sm text-gray-500 mt-2">
+								Revenez plus tard ou créez-en une.
+							</p>
+						</div>
+					{% endfor %}
+				</div>
+
+			</div>
+		</div>
+	</div>
+
 {% endblock %}
-

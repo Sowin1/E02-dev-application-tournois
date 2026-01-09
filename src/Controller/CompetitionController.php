@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Competition;
+use App\Entity\Equipe;
 use App\Entity\TCOMPETITIONCPT;
 use App\Entity\User;
 use App\Repository\CompetitionRepository;
@@ -116,6 +117,38 @@ final class CompetitionController extends AbstractController
 
         $em->remove($competition);
         $em->flush();
+
+        return $this->redirectToRoute('app_competition');
+    }
+    #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
+    public function versGestionInscription(int $id, TCOMPETITIONCPTRepository $competitionRepository)
+    {
+        return $this->render('inscription_equipe/gestionInscr.html.twig', [
+            'equipes' => $competitionRepository->findCompetionInscription($id)
+        ]);
+    }
+
+    #[Route('/competition/enregistrerEquipe', name: 'app_competition_enregistrer_statut_inscription_equipe')]
+    public function updateEquipeStatus(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $statuts = $request->request->all('statut');
+
+        if (!is_array($statuts)) {
+            throw new \Exception('Les données de statut sont incorrectes.');
+        }
+
+        foreach ($statuts as $idEquipe => $statut) {
+            $statut = (int) $statut;
+
+            $equipe = $entityManager->getRepository(Equipe::class)->find($idEquipe);
+
+            if ($equipe) {
+                $equipe->setSeqId($statut);
+                $entityManager->persist($equipe);
+            }
+        }
+
+        $entityManager->flush();
 
         return $this->redirectToRoute('app_competition');
     }

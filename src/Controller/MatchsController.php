@@ -4,35 +4,23 @@ namespace App\Controller;
 
 use App\Entity\Matchs;
 use App\Entity\Equipe;
+use App\Repository\MatchsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use App\Repository\MatchRepository;
 
 final class MatchsController extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
     public function tousLesMatchs(
         int $competitionId,
-        EntityManagerInterface $em
+        MatchsRepository $rep
     ): Response {
-        $matchs = $em->getRepository(Matchs::class)->findBy([
-            'competitionId' => $competitionId,
-        ]);
-        $matchsAvecNoms = [];
-        foreach ($matchs as $match) {
-            $matchsAvecNoms[] = [
-                'id' => $match->getId(),
-                'equipeA' => $em->getRepository(Equipe::class)->find($match->getEquipeAId()),
-                'equipeB' => $em->getRepository(Equipe::class)->find($match->getEquipeBId()),
-                'score' => $match->getScore(),
-                'commentaire' => $match->getCommentaire(),
-            ];
-        }
-
         return $this->render('matchs/index.html.twig', [
-            'matchs' => $matchsAvecNoms,
+            'matchs' => $rep->trouveEquipesParCompetition($competitionId),
             'competitionId' => $competitionId,
         ]);
     }
@@ -76,22 +64,10 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/matchs/{competitionId}/scores', name: 'app_matchs_scores')]
-    public function scores(int $competitionId, EntityManagerInterface $em): Response
+    public function scores(int $competitionId, MatchsRepository $rep): Response
     {
-        $matchs = $em->getRepository(Matchs::class)->findBy(['competitionId' => $competitionId]);
-        $matchsAvecNoms = [];
-        foreach ($matchs as $match) {
-            $matchsAvecNoms[] = [
-                'id' => $match->getId(),
-                'equipeA' => $em->getRepository(Equipe::class)->find($match->getEquipeAId()),
-                'equipeB' => $em->getRepository(Equipe::class)->find($match->getEquipeBId()),
-                'score' => $match->getScore(),
-                'commentaire' => $match->getCommentaire(),
-            ];
-        }
-
         return $this->render(view: 'matchs/score.html.twig', parameters: [
-            'matchs' => $matchsAvecNoms,
+            'matchs' => $rep->trouveEquipesParCompetition($competitionId),
             'competitionId' => $competitionId
         ]);
     }
@@ -108,6 +84,35 @@ final class MatchsController extends AbstractController
         $nouveauScore = $request->request->get('score');
         if ($nouveauScore) {
             $match->setScore(score: $nouveauScore);
+            $em->flush();
+        }
+
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+
+    #[Route('/matchs/{competitionId}/commentaire', name: 'app_matchs_comm')]
+    public function commentaires(int $competitionId, MatchsRepository $rep): Response
+    {
+        return $this->render(view: 'matchs/commentaire.html.twig', parameters: [
+            'matchs' => $rep->trouveEquipesParCompetition($competitionId),
+            'competitionId' => $competitionId
+        ]);
+    }
+
+    #[Route('/matchs/{id}/commentaire/maj', name: 'app_comm_maj', methods: ['POST'])]
+    public function majSCommentaires(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+
+        $nouveauCommentaire = $request->request->get('commentaire');
+        if ($nouveauCommentaire) {
+            $match->setCommentaire(commentaire: $nouveauCommentaire);
             $em->flush();
         }
 
