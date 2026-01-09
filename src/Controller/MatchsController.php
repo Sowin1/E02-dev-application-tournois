@@ -141,4 +141,17 @@ final class MatchsController extends AbstractController
             'competitionId' => $match->getCompetitionId()
         ]);
     }
+    #[Route('/matchs/{equipe}/{id}', name: 'app_equipe_forfait', methods: ['GET'])]
+    public function mettreEquipeForfait(int $id, string $equipe, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        var_dump($equipe);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
 }

@@ -9,8 +9,16 @@
 			{% for match in matchs %}
 				Équipe
 				{{ match.equipeA }}
+				->
+				<a href="{{ path('app_equipe_forfait', { equipe: match.equipeA, id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+					Forfait
+				</a>
 				vs
 				{{ match.equipeB }}
+				>
+				<a href="{{ path('app_equipe_forfait', { equipe: match.equipeB, id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+					Forfait
+				</a>
 				| Score :
 				{{ match.score }}
 				| Commentaire :
