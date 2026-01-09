@@ -54,13 +54,13 @@
         {{ form_errors(FormulaireInscriptionEquipe.etablissement) }}
       </div>
 
-      {# ✅ On garde le champ membres mais on le cache. Il sera rempli par le modal (JSON). #}
+      {#  On garde le champ membres mais on le cache. Il sera rempli par le modal (JSON). #}
       <div class="hidden">
         {{ form_widget(FormulaireInscriptionEquipe.membres, {'attr': {'id': 'equipe_membres_hidden'}}) }}
         {{ form_errors(FormulaireInscriptionEquipe.membres) }}
       </div>
 
-      {# ✅ Bouton pour ouvrir le modal membres #}
+      {#  Bouton pour ouvrir le modal membres #}
       <button
         type="button"
         data-modal-target="membresModal"
