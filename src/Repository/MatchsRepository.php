@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Matchs;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\Equipe;
 
 /**
  * @extends ServiceEntityRepository<Matchs>
@@ -18,20 +19,22 @@ class MatchsRepository extends ServiceEntityRepository
 
     public function trouveEquipesParCompetition(int $competitionId): array
     {
-        return $this->getEntityManager()->createQuery("
-            SELECT 
-                m.id AS id,
-                m.score AS score,
-                m.commentaire AS commentaire,
-                ea.nom AS equipeA,
-                eb.nom AS equipeB
-            FROM App\Entity\Matchs m
-            JOIN App\Entity\Equipe ea WITH ea.id = m.equipeAId
-            JOIN App\Entity\Equipe eb WITH eb.id = m.equipeBId
-            WHERE m.competitionId = :cid
-        ")
+        $matchs = $this->createQueryBuilder('m')
+            ->select('m.id, m.score, m.commentaire, ea.nom AS equipeA, eb.nom AS equipeB')
+            ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
+            ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
+            ->where('m.competitionId = :cid')
             ->setParameter('cid', $competitionId)
+            ->getQuery()
             ->getArrayResult();
+
+        foreach ($matchs as &$m) {
+            [$scoreA, $scoreB] = explode('-', $m['score']);
+            $m['scoreA'] = (int) trim($scoreA);
+            $m['scoreB'] = (int) trim($scoreB);
+        }
+
+        return $matchs;
     }
 
     //    /**

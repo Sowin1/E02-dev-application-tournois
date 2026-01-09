@@ -14,7 +14,6 @@
 						<th>Équipe A</th>
 						<th>Équipe B</th>
 						<th>Score</th>
-						<th>Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -24,17 +23,18 @@
 							<td>{{ match.equipeB }}</td>
 							<td>
 								<form method="post" action="{{ path('app_score_maj', { id: match.id }) }}">
-									<input type="text" name="score" value="{{ match.score }}"></td>
-							</td>
-							<td>
-								<button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
-									Mettre à jour
-								</button>
+									<input type="number" name="score" min="0" value={{match.scoreA}} class="w-16 rounded border px-2 py-1 text-center"/>
+									<input type="number" name="scoreB" min="0" value={{match.scoreB}} class="w-16 rounded border px-2 py-1 text-center"/></td>
 							</td>
 						</tr>
-					</form>
+					</tbody>
 				</tbody>
 			</td>
 		</tr>
 	{% endfor %}
-</tbody></table></div>{% else %}<p class="text-red-500">⛔ Accès réservé aux organisateurs</p>{% endif %}{% endblock %}
+	<td>
+		<button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+			Mettre à jour
+		</button>
+	</td>
+</form></tbody></table></div>{% else %}<p class="text-red-500">⛔ Accès réservé aux organisateurs</p>{% endif %}{% endblock %}

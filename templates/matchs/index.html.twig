@@ -17,6 +17,26 @@
 				{{ match.commentaire }}
 				<br>
 			{% endfor %}
+
+			<h2>Classement des équipes</h2>
+			<table>
+				<thead>
+					<tr>
+						<th>Équipe</th>
+						<th>Points</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for equipe, points in classement %}
+						<tr>
+							<td>{{ equipe }}</td>
+							<td>{{ points }}</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+
+
 			{% if is_granted('ROLE_ORGANISATEUR') %}
 				<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
 					Modifier les scores
