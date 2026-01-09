@@ -18,28 +18,34 @@ final class InscriptionEquipeController extends AbstractController
         $equipe = new Equipe();
         $formulaire = $this->createForm(InscriptionEquipeFormType::class, $equipe);
         $formulaire->handleRequest($request);
+
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $user = $this->getUser();
             if (!$user) {
-                throw new \LogicException('Vous devez être connecté pour inscrire une équipe.');
+                throw new \LogicException('Vous devez être connecté.');
             }
+
+            $jsonMembres = $formulaire->get('membres')->getData();
+
+            // 2. Le convertir en tableau PHP
+            $membresArray = json_decode($jsonMembres, true);
+
+            // 3. Hydrater l'entité
             $equipe->setUserId($user->getId());
-            $equipe->setCompetitionId($id);
-
-            $membresBrut = (string) $request->request->get('membres', '');
-            $liste = array_filter(array_map('trim', explode(',', $membresBrut)));
-
-            $equipe->setMembres(json_encode($liste, JSON_UNESCAPED_UNICODE));
-
+            $equipe->setCompetitionId((int) $id);
             $equipe->setSeqId(2);
             $equipe->setDateCreation(new \DateTimeImmutable());
+            $equipe->setMembres($jsonMembres);
+
             $entityManager->persist($equipe);
             $entityManager->flush();
+
             $this->addFlash('success', 'Équipe inscrite avec succès !');
-            return $this->redirectToRoute('app_default');
+            return $this->redirectToRoute('app_inscription_equipe', ['id' => $id]);
         }
+
         return $this->render('inscription_equipe/index.html.twig', [
-            'FormulaireInscriptionEquipe' => $formulaire,
+            'FormulaireInscriptionEquipe' => $formulaire->createView(),
         ]);
     }
 }
