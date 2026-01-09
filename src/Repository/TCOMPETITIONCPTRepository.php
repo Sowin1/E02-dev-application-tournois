@@ -62,6 +62,21 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             ->getOneOrNullResult()
         ;
     }
+
+    public function findCompetionInscription($Id): array
+    {
+        $query = $this->getEntityManager()->createQuery(
+            '
+        SELECT e
+        FROM App\Entity\Equipe e
+        WHERE e.competitionId = :competitionId
+        ORDER BY e.id
+        '
+        )->setParameter('competitionId', $Id);
+
+        return $query->getResult(Query::HYDRATE_ARRAY);
+    }
+
     public function findCompetitionsWithEquipes(): array
     {
         $query = $this->getEntityManager()->createQuery(
