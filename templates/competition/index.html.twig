@@ -106,7 +106,7 @@
 								{% if is_granted('ROLE_ORGANISATEUR') %}
 									<div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
 										<div class="text-sm font-semibold">Valider les equipes</div>
-										<a href="{{ path('app_connexion', { id: competition.id }) }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
+										<a href="{{ path('app_competition_gerer_inscription', { id: competition.id }) }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
 											Continuer
 										</a>
 									</div>
