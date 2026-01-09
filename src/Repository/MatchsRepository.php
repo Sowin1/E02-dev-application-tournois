@@ -16,6 +16,24 @@ class MatchsRepository extends ServiceEntityRepository
         parent::__construct($registry, Matchs::class);
     }
 
+    public function trouveEquipesParCompetition(int $competitionId): array
+    {
+        return $this->getEntityManager()->createQuery("
+            SELECT 
+                m.id AS id,
+                m.score AS score,
+                m.commentaire AS commentaire,
+                ea.nom AS equipeA,
+                eb.nom AS equipeB
+            FROM App\Entity\Matchs m
+            JOIN App\Entity\Equipe ea WITH ea.id = m.equipeAId
+            JOIN App\Entity\Equipe eb WITH eb.id = m.equipeBId
+            WHERE m.competitionId = :cid
+        ")
+            ->setParameter('cid', $competitionId)
+            ->getArrayResult();
+    }
+
     //    /**
     //     * @return Matchs[] Returns an array of Matchs objects
     //     */
