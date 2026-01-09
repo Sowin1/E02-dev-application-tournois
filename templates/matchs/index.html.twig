@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello MatchsController!
+{% endblock %}
+
+{% block body %}
+	<div class="rounded bg-white px-10 py-8 text-center shadow">
+		<div class="space-y-2">
+			{% for match in matchs %}
+				Équipe
+				{{ match.equipeA.nom }}
+				vs
+				{{ match.equipeB.nom }}
+				| Score :
+				{{ match.score }}
+        | Commentaire :
+				{{ match.commentaire }}
+				<br>
+			{% endfor %}
+			{% if is_granted('ROLE_ORGANISATEUR') %}
+				<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}"
+        class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+					Modifier les scores
+				</a>
+        <a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}"
+        class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+					Modifier les commentaires du match
+				</a>
+			</div>
+		</div>
+	{% endif %}
+
+{% endblock %}
