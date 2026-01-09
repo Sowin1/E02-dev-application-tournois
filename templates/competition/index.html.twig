@@ -97,7 +97,12 @@
                        class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
                       Continuer
                     </a>
-                  {% else %}
+                  {% elseif is_granted('ROLE_ORGANISATEUR') %}
+                    <a href="{{ path('app_competition_gerer_inscription', { id: competition.id }) }}"
+                       class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
+                      gerer demandes
+                    </a>
+                    {% else %}
                     <a href="{{ path('app_connexion') }}"
                        class="mt-4 inline-flex w-full justify-center rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold hover:bg-white/25">
                       Connecte-toi
