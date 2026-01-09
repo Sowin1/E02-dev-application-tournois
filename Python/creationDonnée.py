@@ -456,15 +456,26 @@ conn.commit()
 
 
 for i in range(400):
+    cursor.execute("SELECT * FROM `T_COMPETITION_CPT`")
+    com = cursor.fetchall()
+    compet=random.choice(com)
+
     NomEqp = noms_equipes[i]
-    StatuEquipe=random.randint(1,3)
-    EqpEtablissement=random.choice(etablissements)
-    dateCrea = str(datetime.datetime.now())
-    membre=[]
-    for i in range(4):
-        prenom=random.choice(prenoms)
-        nom=random.choice(noms_famille)
-        membre.append(str([prenom+"@"+random.choice(domaines),prenom,nom]))
+    cursor.execute(f"SELECT * FROM `T_EQUIPE_EQP` where CPT_Id = {compet['CPT_Id']}")
+    contrainte = cursor.fetchall()
+    contrainteCheck=True
+    for element in contrainte:
+        if element['EQP_Nom'] == NomEqp:
+            contrainteCheck=False
+    if(contrainteCheck):
+        StatuEquipe=random.randint(1,3)
+        EqpEtablissement=random.choice(etablissements)
+        dateCrea = str(datetime.datetime.now())
+        membre=[]
+        for i in range(4):
+            prenom=random.choice(prenoms)
+            nom=random.choice(noms_famille)
+            membre.append(str([prenom+"@"+random.choice(domaines),prenom,nom]))
 
     cursor.execute("SELECT * FROM `T_UTILISATEUR_UTL` WHERE ROL_Id = 2")
     listeUser = cursor.fetchall()
@@ -472,10 +483,8 @@ for i in range(400):
     crea = createur['UTL_Id']
     createur=crea
 
-    cursor.execute("SELECT * FROM `T_COMPETITION_CPT`")
-    com = cursor.fetchall()
-    compet=random.choice(com)
-    cursor.execute(f"INSERT INTO `T_EQUIPE_EQP` (`CPT_Id`, `UTL_Id`, `SEQ_Id`, `EQP_Nom`, `EQP_DateCreation`, `EQP_Etablissement`, `EQP_Membres`, `EQP_Id`) VALUES ({compet['CPT_Id']}, {createur}, '2', '{NomEqp}', '{dateCrea}', '{EqpEtablissement}', 'NULL', NULL);")
+   
+    cursor.execute(f"INSERT INTO `T_EQUIPE_EQP` (`CPT_Id`, `UTL_Id`, `SEQ_Id`, `EQP_Nom`, `EQP_DateCreation`, `EQP_Etablissement`, `EQP_Membres`, `EQP_Id`) VALUES ({compet['CPT_Id']}, {createur}, '2', '{NomEqp}', '{dateCrea}', '{EqpEtablissement}', '{str(membre).replace("\'", "")}', NULL);")
 conn.commit()
 cursor.close()
 conn.close()
