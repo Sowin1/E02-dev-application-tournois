@@ -66,7 +66,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     public function findCompetionInscription($Id): array
     {
         $query = $this->getEntityManager()->createQuery(
-        '
+            '
         SELECT e
         FROM App\Entity\Equipe e
         WHERE e.competitionId = :competitionId
