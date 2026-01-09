@@ -270,6 +270,15 @@ creationOrga(){
   sqlQuery "$sqlOrga"
 }
 
+creaData(){
+  export DB_SERVEUR=$serveur
+  export DB_UTILISATEUR=$utilisateur
+  export DB_MDP=$mdp
+  export DB_BASE=$base
+
+
+}
+
 sqlCreateTable() {
   local query="$1"
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"

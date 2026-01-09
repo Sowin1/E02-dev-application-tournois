@@ -3,11 +3,13 @@ from hashlib import sha256
 import pymysql
 import datetime
 from lorem_text import lorem
+import os
+import pymysql
 config = {
-    'host': 'info-titania',
-    'user': 'etu_mdavy',
-    'password': '8Bx8S3KA',
-    'database': 'etu_mdavy',
+    'host': os.getenv('DB_HOST', 'info-titania'),
+    'user': os.getenv('DB_USER', 'etu_mdavy'),
+    'password': os.getenv('DB_PASSWORD', ''),
+    'database': os.getenv('DB_NAME', 'etu_mdavy'),
     'cursorclass': pymysql.cursors.DictCursor
 }
 conn = pymysql.connect(**config)
