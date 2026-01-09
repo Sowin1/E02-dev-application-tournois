@@ -115,4 +115,45 @@ final class MatchsController extends AbstractController
             'competitionId' => $match->getCompetitionId()
         ]);
     }
+
+    #[Route('/matchs/{competitionId}/commentaire', name: 'app_matchs_comm')]
+    public function commentaires(int $competitionId, EntityManagerInterface $em): Response
+    {
+        $matchs = $em->getRepository(Matchs::class)->findBy(['competitionId' => $competitionId]);
+        $matchsAvecNoms = [];
+        foreach ($matchs as $match) {
+            $matchsAvecNoms[] = [
+                'id' => $match->getId(),
+                'equipeA' => $em->getRepository(Equipe::class)->find($match->getEquipeAId()),
+                'equipeB' => $em->getRepository(Equipe::class)->find($match->getEquipeBId()),
+                'score' => $match->getScore(),
+                'commentaire' => $match->getCommentaire(),
+            ];
+        }
+
+        return $this->render(view: 'matchs/commentaire.html.twig', parameters: [
+            'matchs' => $matchsAvecNoms,
+            'competitionId' => $competitionId
+        ]);
+    }
+
+    #[Route('/matchs/{id}/commentaire/maj', name: 'app_comm_maj', methods: ['POST'])]
+    public function majSCommentaires(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+
+        $nouveauCommentaire = $request->request->get('commentaire');
+        if ($nouveauCommentaire) {
+            $match->setCommentaire(commentaire: $nouveauCommentaire);
+            $em->flush();
+        }
+
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
 }
