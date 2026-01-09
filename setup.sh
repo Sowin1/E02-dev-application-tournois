@@ -1,30 +1,74 @@
 BLUE='\033[1;34m'
-GREEN='\033[0;32m'
+GREEN='\033[1;32m'
 RED='\033[1;31m'
-NC='\033[0m' 
+PURPLE='\033[1;35m'
+NC=$'\033[0m'
 
-user=""
+utilisateur=""
 mdp=""
 serveur=""
 base=""
 chaine=""
 scriptCreationBdChemin="./Windisgn/V5.SQL"
 
-echo -e "${BLUE}---------------------"
-echo -e " Initialisation du projet"
-echo -e "---------------------"
-echo ""
-echo " 1) Tout en Un"
-echo " 2) Initialisation des dépendances"
-echo " 3) Executer le projet en mode dev"
-echo " 4) Formater le code au format PSR-12"
-echo ""
+function interaction(){
+  echo -e "${BLUE}---------------------"
+  echo  " Initialisation du projet"
+  echo -e "---------------------"
+  echo ""
+  echo " 1) Tout en Un"
+  echo " 2) Initialisation des dépendances"
+  echo " 3) Executer le projet en mode dev"
+  echo -e "${PURPLE} 4) Partie développeur"
+  echo -e "${BLUE}"
 
-read -p "Entrez un numéro : " choice
+  read -p "Entrez un numéro : " choice
+
+  case $choice in
+  1)
+    allInOne  
+    ;;
+  2)
+    installDep  
+    ;;
+  3)
+    dev      
+    ;;
+  4)
+    modeDev      
+    ;;
+  *)
+    echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
+    exit 1
+    ;;
+  esac
+}
+
+function modeDev(){
+  echo -e "${PURPLE}\n---------------------"
+  echo  " Partie développeur"
+  echo -e "---------------------"
+  echo ""
+  echo " 1) Formater le code au format PSR-12"
+  echo ""
+  read -p "Entrez un numéro : " choiceDev
+
+  case $choiceDev in
+  1)
+    PSR12  
+    ;;
+  *)
+    echo -e "${RED}Vous avez saisi un numéro non géré : $choiceDev${NC}"
+    exit 1
+    ;;
+  esac
+}
+
 
 function allInOne() {
+  echo ""
   echo -e "${GREEN}Procédure d'installation"
-  echo -e "------------------------"
+  echo -e "------------------------\n"
   if ! command -v php >/dev/null 2>&1; then
     installPHP
   fi
@@ -40,10 +84,12 @@ function allInOne() {
 }
 
 function installDep(){
-  echo -e "${GREEN} Installation des dépendances du projet"
-  echo -e "------------------------${NC}"
+  echo -e "\n${GREEN}Installation des dépendances du projet"
+  echo -e "------------------------${NC}\n"
   installComposer
   installTailwind
+
+  exec 2>/dev/null
 }
 
 function dev() {
@@ -111,9 +157,9 @@ function installSql() {
 function configSQL(){
   echo -e "${BLUE}Nous allons maintenant configurer votre base de donnée"
   echo -e "Comment souhaitez-vous proceder ?"
-  echo -e "1) Via une chaine de connexion mySql"
+  echo -e "1) Via une chaine de connexion Symfony/Doctrine"
   echo -e "2) En renseignant vos informations"
-  read -p "Entrez un numéro : ${NC}" choiceSQL
+  read -p "Entrez un numéro : " choiceSQL
   case $choiceSQL in
   1)
     sqlChaineConnexion  
@@ -129,34 +175,43 @@ esac
 
 }
 
-function sqlReiseignement(){
-  read -p "${BLUE} Renseignez votre nom utilisateur :" user
-  read -p "${BLUE} Renseignez le nom de la base à utiliser :" base
-  echo -e "${RED} Assurez-vous que la base est bien crée sur votre server mySql ${NC}"
-  read -p "${BLUE} Renseignez votre mot de passe" mdp
-  read -p "${BLUE} Choix du serveur" serveur
-  sqlInit "$user" "$mdp" "$serveur" "$base"
-}
-
 function sqlChaineConnexion {
-  read -r -p "${BLUE}Renseignez votre chaine de connexion : " chaine
+  read -r -p $'\nRenseignez votre chaine de connexion : ' chaine
+
   local chaineP="${chaine#mysql://}"
-  user="${chaineP%%:*}"
+  utilisateur="${chaineP%%:*}"
   reste="${chaineP#*:}"
   mdp="${reste%%@*}"
   reste="${reste#*@}"
   serveur="${reste%%/*}"
   base="${reste##*/}"
-  sqlInit "$user" "$mdp" "$serveur" "$base"
+  sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
+}
+
+function sqlReiseignement(){
+  read -p $'\nRenseignez votre nom utilisateur : ' utilisateur
+  read -p "Renseignez le nom de la base à utiliser : " base
+  read -p "Renseignez votre mot de passe : " mdp
+  read -p "Choix du serveur : " serveur
+  sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
 }
 
 sqlInit() {
-  user="$1"
+  utilisateur="$1"
   mdp="$2"
   serveur="$3"
   base="$4"
 
-  chaine="mysql://${user}:${mdp}@${serveur}/${base}"
+  chaine="mysql://${utilisateur}:${mdp}@${serveur}/${base}"
+
+  erreur_msg=$(mysql "$chaine" -e "SELECT 1;" 2>&1)
+
+  if [ $? -ne 0 ]; then
+    echo -e "${RED}Connexion impossible. Erreur détectée : $erreur_msg"
+    echo -e "${RED}Vérifiez les informations renseignées concernant votre base de données."
+    exit
+  fi
+
   if [ -f .env.local ]; then
     if grep -q '^DATABASE_URL=' .env.local; then
       sed -i "s|^DATABASE_URL=.*|DATABASE_URL=\"$chaine\"|" .env.local
@@ -179,7 +234,7 @@ sqlInit() {
   sqlCreateTable
   sleep 3
 
-  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
+  mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
 
 creationOrga(){
@@ -195,29 +250,12 @@ creationOrga(){
 
 sqlCreateTable() {
   local query="$1"
-  mysql -u "$user" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"
+  mysql -u "$utilisateur" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"
 }
 
 sqlQuery() {
   local query="$1"
-  mysql -u "$user" -p"$mdp" -h "$serveur" "$base" -e "$query"
+  mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" -e "$query"
 }
 
-case $choice in
-  1)
-    allInOne  
-    ;;
-  2)
-    installDep  
-    ;;
-  3)
-    dev      
-    ;;
-  4)
-    PSR12      
-    ;;
-  *)
-    echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
-    exit 1
-    ;;
-esac
+interaction
