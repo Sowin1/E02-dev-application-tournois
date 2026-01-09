@@ -70,6 +70,8 @@ final class MatchsController extends AbstractController
                 $match->setEquipeAId($equipeA->getId());
                 $match->setEquipeBId($equipeB->getId());
                 $match->setCompetitionId($competitionId);
+                $match->setForfaitEquipeA(0);
+                $match->setForfaitEquipeB(0);
                 $match->setScore('0-0');
                 $match->setCommentaire('');
                 $em->persist($match);
@@ -141,16 +143,28 @@ final class MatchsController extends AbstractController
             'competitionId' => $match->getCompetitionId()
         ]);
     }
-    #[Route('/matchs/{equipe}/{id}', name: 'app_equipe_forfait', methods: ['GET'])]
-    public function mettreEquipeForfait(int $id, string $equipe, Request $request, EntityManagerInterface $em): Response
+    #[Route('/matchs/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
+    public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
     {
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
-        $equipe = $em->getRepository(Equipe)->findByName();
-
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
         }
-
+        $match->setForfaitEquipeA(1);
+        $em->flush();
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
+    public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $match->setForfaitEquipeB(1);
+        $em->flush();
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
         ]);
