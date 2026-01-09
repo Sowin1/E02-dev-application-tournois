@@ -2,6 +2,7 @@ BLUE='\033[1;34m'
 GREEN='\033[1;32m'
 RED='\033[1;31m'
 PURPLE='\033[1;35m'
+YELLOW='\033[1;33m'
 NC=$'\033[0m'
 
 utilisateur=""
@@ -9,7 +10,7 @@ mdp=""
 serveur=""
 base=""
 chaine=""
-scriptCreationBdChemin="./Windisgn/V5.SQL"
+scriptCreationBdChemin="./Windisgn/V6.SQL"
 
 function interaction(){
   echo -e "${BLUE}---------------------"
@@ -177,7 +178,6 @@ esac
 
 function sqlChaineConnexion {
   read -r -p $'\nRenseignez votre chaine de connexion : ' chaine
-
   local chaineP="${chaine#mysql://}"
   utilisateur="${chaineP%%:*}"
   reste="${chaineP#*:}"
@@ -202,14 +202,14 @@ sqlInit() {
   serveur="$3"
   base="$4"
 
-  chaine="mysql://${utilisateur}:${mdp}@${serveur}/${base}"
+  if [[ -z "$chaine" ]]; then
+    chaine="mysql://${utilisateur}:${mdp}@${serveur}/${base}"
+  fi
 
-  erreur_msg=$(mysql "$chaine" -e "SELECT 1;" 2>&1)
-
-  if [ $? -ne 0 ]; then
-    echo -e "${RED}Connexion impossible. Erreur détectée : $erreur_msg"
-    echo -e "${RED}Vérifiez les informations renseignées concernant votre base de données."
-    exit
+  if ! mysql -h "$serveur" -u "$utilisateur" -p"$mdp" -e "SELECT 1;" >/dev/null 2>&1; then
+    echo -e "${RED}Connexion impossible.${NC}"
+    echo -e "${RED}Vérifiez que le serveur '$serveur' est accessible depuis cette machine.${NC}"
+    exit 1
   fi
 
   if [ -f .env.local ]; then
@@ -226,8 +226,8 @@ sqlInit() {
     return
   fi
 
-  echo -e "${RED} Votre base va ếtre vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
-  echo -e "${RED} Supression dans 6 secondes .${NC}"
+  echo -e "${YELLOW} Votre base va être vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
+  echo -e "Supression dans 6 secondes.${NC}"
   sleep 6
 
   sqlQuery "DROP DATABASE IF EXISTS \`$base\`;"
@@ -238,11 +238,12 @@ sqlInit() {
 }
 
 creationOrga(){
-  echo -e "${BLUE} Création du compte organisateur"
-  read -p "Renseignez l'email du compte organisateur : ${GREEN}" emailOrg
-  read -p "${BLUE} Renseignez le prénom de l'organisateur : ${GREEN}" prenomOrg
-  read -p "${BLUE} Renseignez le nom de l'organisateur : ${GREEN}" nomOrg
-  read -p "${BLUE} Renseignez le mot de passe de l'organisateur : ${GREEN}" mdpOrg
+  echo ""
+  echo -e "${BLUE}Création du compte organisateur"
+  read -p "Renseignez l'email du compte organisateur : " emailOrg
+  read -p "Renseignez le prénom de l'organisateur : " prenomOrg
+  read -p "Renseignez le nom de l'organisateur : " nomOrg
+  read -p "Renseignez le mot de passe de l'organisateur : " mdpOrg
 
   sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$mdpOrg', NULL)"
   sqlQuery "$sqlOrga"
