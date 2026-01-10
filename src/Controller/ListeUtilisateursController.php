@@ -11,34 +11,33 @@ use Symfony\Component\HttpFoundation\Request;
 class ListeUtilisateursController extends AbstractController
 {
     #[Route('/utilisateurs', name: 'app_liste_utilisateurs')]
-public function index(Request $request, UserRepository $userRepository): Response
-{
-    $page = max(1, $request->query->getInt('page', 1));
-    $limit = 10;
-    $offset = ($page - 1) * $limit;
-
-    $total = $userRepository->count([]);
-    $pages = (int) ceil($total / $limit);
-
-    
-    if ($pages > 0 && $page > $pages) {
-        $page = $pages;
+    public function index(Request $request, UserRepository $userRepository): Response
+    {
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = 10;
         $offset = ($page - 1) * $limit;
-    }
 
-    $utilisateurs = $userRepository->findBy(
-        [],
-        ['id' => 'DESC'],
-        $limit,
-        $offset
-    );
+        $total = $userRepository->count([]);
+        $pages = (int) ceil($total / $limit);
 
-    return $this->render('liste_utilisateurs/index.html.twig', [
+
+        if ($pages > 0 && $page > $pages) {
+            $page = $pages;
+            $offset = ($page - 1) * $limit;
+        }
+
+        $utilisateurs = $userRepository->findBy(
+            [],
+            ['id' => 'DESC'],
+            $limit,
+            $offset
+        );
+
+        return $this->render('liste_utilisateurs/index.html.twig', [
         'utilisateurs' => $utilisateurs,
         'total' => $total,
         'page' => $page,
         'pages' => $pages,
-    ]);
-}
-
+        ]);
+    }
 }
