@@ -19,7 +19,9 @@
 
 						{# CARTE COMPÉTITION #}
 						<div
-							class="rounded-2xl bg-white/90 p-6 shadow-lg ring-1 ring-black/5 backdrop-blur">
+							class=" carte opacity-0 rounded-2xl bg-white/90 p-6 shadow-lg ring-1 ring-black/5 backdrop-blur translate-x-10 transition-all duration-300 ease-in-out"
+							
+							>
 
 							{# Header #}
 							<div class="text-center">
@@ -389,7 +391,38 @@
 		</div>
 		
 	</div>
+
+
+	<script>
+const observateur = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove(
+          "opacity-0",
+          "-translate-x-10",
+          "translate-x-10"
+        );
+        entry.target.classList.add("opacity-100", "translate-x-0");
+      } else {
+        entry.target.classList.remove("opacity-100", "translate-x-0");
+        entry.target.classList.add("opacity-0");
+      }
+    });
+  },
+  {
+    threshold: 0.2, 
+  }
+);
+
+document.querySelectorAll(".carte").forEach((el) => {
+  observateur.observe(el);
+});
+</script>
+
 {% endblock %}
+
+
 
 
 
