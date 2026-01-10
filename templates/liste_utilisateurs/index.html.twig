@@ -24,7 +24,7 @@
 
       <div class="space-y-4">
         {% for u in utilisateurs %}
-          <div class="rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur">
+          <div class="utilisateur rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur opacity-0 translate-x-10 transition-all duration-300 ease-in-out">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
               <div class="flex items-center gap-4">
@@ -79,4 +79,26 @@
     </div>
   </div>
 </div>
+
+<script>
+const observateur  = new IntersectionObserver((entries) => {
+entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove(
+          "opacity-0",
+          "-translate-x-10",
+          "translate-x-10"
+        );
+        entry.target.classList.add("opacity-100", "translate-x-0");
+      } else {
+        entry.target.classList.remove("opacity-100", "translate-x-0");
+        entry.target.classList.add("opacity-0");
+      }
+    });
+} , {threshold : 0.9});
+
+
+const utilisateur = document.querySelectorAll(".utilisateur");
+utilisateur.forEach(el =>{observateur.observe(el)});
+</script>
 {% endblock %}
