@@ -57,7 +57,7 @@
 												{% set statutClasses = 'bg-red-500/15 text-red-900 ring-1 ring-red-500/20' %}
 											{% endif %}
 
-											<div class=" carte rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 opacity-0 translate-y-12
+											<div class=" carte  rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 opacity-0 translate-y-12
             transition-transform transition-opacity
             duration-500 ease-out">
 											
@@ -197,7 +197,8 @@ const observateur = new IntersectionObserver(
   }
 );
 
-document.querySelectorAll(".carte").forEach((el) => {
+document.querySelectorAll(".carte").forEach((el, i) => {
+  el.style.transitionDelay = `${i * 150}ms`;
   observateur.observe(el);
 });
 </script>
