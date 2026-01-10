@@ -261,9 +261,9 @@ sqlRemplissage(){
   rm -rf ./Python/.venv >/dev/null 2>&1
   python3 -m venv ./Python/.venv >/dev/null 2>&1
   source ./Python/.venv/bin/activate >/dev/null 2>&1
-  pip install pymysql >/dev/null 2>&1
-  pip install lorem-text >/dev/null 2>&1
+  ./Python/.venv/bin/pip install pymysql lorem-text >/dev/null 2>&1
   ./Python/.venv/bin/python ./Python/creationDonnée.py >/dev/null 2>&1
+  deactivate >/dev/null 2>&1
   rm -rf ./Python/.venv >/dev/null 2>&1
 } 
 
