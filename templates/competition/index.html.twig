@@ -321,7 +321,7 @@
 
       {% if start < 1 %}{% set start = 1 %}{% endif %}
 
-      {# Première page + ... #}
+      {# Première page#}
       {% if start > 1 %}
         <li>
           <a
@@ -352,7 +352,7 @@
         </li>
       {% endfor %}
 
-      {# ... + dernière page #}
+      {# dernière page #}
       {% if end < pages %}
         {% if end < pages - 1 %}
           <li class="px-1 text-slate-700/70 select-none">…</li>
