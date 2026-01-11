@@ -17,21 +17,15 @@ class ListeUtilisateursController extends AbstractController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        $total = $userRepository->count([]);
+        $total = $userRepository->countOnlyUsers();
         $pages = (int) ceil($total / $limit);
-
 
         if ($pages > 0 && $page > $pages) {
             $page = $pages;
             $offset = ($page - 1) * $limit;
         }
 
-        $utilisateurs = $userRepository->findBy(
-            [],
-            ['id' => 'DESC'],
-            $limit,
-            $offset
-        );
+        $utilisateurs = $userRepository->findOnlyUsers($limit, $offset);
 
         return $this->render('liste_utilisateurs/index.html.twig', [
         'utilisateurs' => $utilisateurs,
