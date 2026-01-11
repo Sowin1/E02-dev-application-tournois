@@ -112,7 +112,7 @@ function installPhp() {
   echo -e "${GREEN}PHP n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_php
     if [[ $install_php == "y" ]]; then
-      sudo apt-get install php -y
+      sudo apt-get install php php-cli php-common php-mysql php-xml php-curl php-mbstring php-zip php-intl php-bcmath -y
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de PHP. Veuillez l'installer manuellement${NC}"
         exit 1
