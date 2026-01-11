@@ -27,7 +27,7 @@ function interaction(){
 
   case $choice in
   1)
-    allInOne  
+    toutEnUn  
     ;;
   2)
     installDep  
@@ -66,7 +66,7 @@ function modeDev(){
 }
 
 
-function allInOne() {
+function toutEnUn() {
   echo ""
   echo -e "${GREEN}Procédure d'installation"
   echo -e "------------------------\n"
@@ -80,7 +80,13 @@ function allInOne() {
   if ! command -v mysql >/dev/null 2>&1; then
    installSql
   fi
+
+  if ! command -v python3 >/dev/null 2>&1; then
+   instalPython
+  fi
+
   configSQL
+  sqlRemplissage
   creationOrga
 }
 
@@ -106,7 +112,7 @@ function installPhp() {
   echo -e "${GREEN}PHP n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_php
     if [[ $install_php == "y" ]]; then
-      sudo apt-get install php -y
+      sudo apt-get install php php-cli php-common php-mysql php-xml php-curl php-mbstring php-zip php-intl php-bcmath -y
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de PHP. Veuillez l'installer manuellement${NC}"
         exit 1
@@ -118,7 +124,8 @@ function installSymfony() {
   echo -e "${GREEN}Symfony CLI n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_symfony
     if [[ $install_symfony == "y" ]]; then
-      symfony new --webapp --version="7.*" symfony
+      curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | sudo -E bash
+      sudo apt install symfony-cli -y
       export PATH="$HOME/.symfony7/bin:$PATH"
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de Symfony CLI. Veuillez l'installer manuellement${NC}"
@@ -147,12 +154,25 @@ function installSql() {
   echo -e "${GREEN}SQL n'est pas installé"
     read -p "Voulez-vous l'installer ? (y/n) " install_sql
     if [[ $install_sql == "y" ]]; then
-      sudo apt install mysql-server
+      sudo apt-get install mysql-server -y
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de SQL. Veuillez l'installer manuellement${NC}"
         exit 1
       fi
     fi
+}
+
+function instalPython(){
+  echo -e "${GREEN}Python n'est pas installé. "
+    read -p "Voulez-vous l'installer ? (y/n) " install_python
+    if [[ $install_python == "y" ]]; then
+      sudo apt install python3
+      if [ $? -ne 0 ]; then
+        echo -e "${RED}Échec de l'installation de Python. Veuillez l'installer manuellement${NC}"
+        exit 1
+      fi
+    fi
+
 }
 
 function configSQL(){
@@ -226,7 +246,7 @@ sqlInit() {
     return
   fi
 
-  echo -e "${YELLOW} Votre base va être vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
+  echo -e "${YELLOW}Votre base va être vidée. Si vous ne voulez pas, merci de changer le nom de la base à utiliser (pour annuler faite Ctrl+c)."
   echo -e "Supression dans 6 secondes.${NC}"
   sleep 6
 
@@ -237,16 +257,58 @@ sqlInit() {
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
 
+sqlRemplissage(){
+  echo -e "${BLUE} Remplissage de la base de donnée en cours...${NC}"
+  rm -rf ./Python/.venv >/dev/null 2>&1
+  python3 -m venv ./Python/.venv >/dev/null 2>&1
+  source ./Python/.venv/bin/activate >/dev/null 2>&1
+  ./Python/.venv/bin/pip install pymysql lorem-text >/dev/null 2>&1
+  ./Python/.venv/bin/python ./Python/creationDonnée.py >/dev/null 2>&1
+  deactivate >/dev/null 2>&1
+  rm -rf ./Python/.venv >/dev/null 2>&1
+} 
+
 creationOrga(){
   echo ""
   echo -e "${BLUE}Création du compte organisateur"
   read -p "Renseignez l'email du compte organisateur : " emailOrg
   read -p "Renseignez le prénom de l'organisateur : " prenomOrg
   read -p "Renseignez le nom de l'organisateur : " nomOrg
-  read -p "Renseignez le mot de passe de l'organisateur : " mdpOrg
 
-  sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$mdpOrg', NULL)"
+  while true; do
+  read -p "Renseignez le mot de passe de l'organisateur (6 caractères minimum) : " mdpOrg
+  echo ""
+
+  if [[ ${#mdpOrg} -ge 6 ]]; then
+    break
+  else
+    echo -e "${RED}Le mot de passe doit contenir au moins 6 caractères"
+  fi
+  echo -e "${BLUE}"
+  done
+
+  hashDepart=$(php bin/console security:hash-password "$mdpOrg" --no-interaction --no-ansi 2>/dev/null)
+
+  hashOrg=$(echo "$hashDepart" | grep -Eo '\$(argon2id|2y)\$[^ ]+')
+
+  if [[ -z "$hashOrg" || "$hashOrg" != \$* ]]; then
+    echo -e "${RED}Impossible de générer le hash Symfony.${NC}"
+    echo -e "Erreur : $rawOutput"
+    return 1
+  fi
+
+  sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$hashOrg', NULL)"
   sqlQuery "$sqlOrga"
+}
+
+creaData(){
+  export DB_SERVEUR=$serveur
+  export DB_UTILISATEUR=$utilisateur
+  export DB_MDP=$mdp
+  export DB_BASE=$base
+
+
+
 }
 
 sqlCreateTable() {
