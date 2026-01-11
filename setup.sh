@@ -124,7 +124,8 @@ function installSymfony() {
   echo -e "${GREEN}Symfony CLI n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_symfony
     if [[ $install_symfony == "y" ]]; then
-      symfony new --webapp --version="7.*" symfony
+      curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | sudo -E bash
+      sudo apt install symfony-cli -y
       export PATH="$HOME/.symfony7/bin:$PATH"
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de Symfony CLI. Veuillez l'installer manuellement${NC}"
