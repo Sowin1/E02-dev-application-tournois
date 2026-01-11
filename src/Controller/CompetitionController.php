@@ -19,13 +19,38 @@ use Doctrine\ORM\EntityManagerInterface;
 final class CompetitionController extends AbstractController
 {
     #[Route('/competition', name: 'app_competition')]
-    public function index(TCOMPETITIONCPTRepository $competitionRepository, EquipeRepository $equipeRepository): Response
-    {
+    public function index(
+        Request $request,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EquipeRepository $equipeRepository
+    ): Response {
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = 6;
+        $offset = ($page - 1) * $limit;
+
+
+        $total = $competitionRepository->count([]);
+
+
+        $competitions = $competitionRepository->findBy(
+            [],
+            ['id' => 'DESC'],
+            $limit,
+            $offset
+        );
+
+        $pages = (int) ceil($total / $limit);
+
         return $this->render('competition/index.html.twig', [
-            'competitions' => $competitionRepository->getAll(),
-            'equipes' => $equipeRepository->getAll(),
+        'competitions' => $competitions,
+        'equipes' => $equipeRepository->getAll(),
+        'page' => $page,
+        'pages' => $pages,
         ]);
     }
+
+
+
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
     public function edit(int $id, TCOMPETITIONCPTRepository $repo)
     {

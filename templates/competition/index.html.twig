@@ -1,7 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Compétitions
-{% endblock %}
+{% block title %}Compétitions{% endblock %}
 
 {% block body %}
 	<div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat bg-local" style="background-image: url('{{ asset('images/blob-scene-haikei.svg') }}');">
@@ -19,7 +18,9 @@
 
 						{# CARTE COMPÉTITION #}
 						<div
-							class="rounded-2xl bg-white/90 p-6 shadow-lg ring-1 ring-black/5 backdrop-blur">
+							class=" carte opacity-0 rounded-2xl bg-white/90 p-6 shadow-lg ring-1 ring-black/5 backdrop-blur translate-x-10 transition-all duration-300 ease-in-out"
+							
+							>
 
 							{# Header #}
 							<div class="text-center">
@@ -222,10 +223,10 @@
 						{# MODAL  #}
 						<div id="members-{{ competition.id }}" tabindex="-1" aria-hidden="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
 
-							<div class="w-full max-w-md p-4">
-								<div class="bg-white rounded-2xl shadow">
+							<div class="w-full  max-w-md p-4">
+								<div class="bg-white overflow-y-auto rounded-2xl shadow max-h-[80vh]">
 
-									<div class="flex items-center justify-between p-4 border-b">
+									<div class="flex items-center justify-between  p-4 border-b">
 										<h3 class="text-lg font-semibold">Équipes inscrites</h3>
 										<button data-modal-hide="members-{{ competition.id }}">✕</button>
 									</div>
@@ -279,7 +280,149 @@
 				</div>
 
 			</div>
+
+			{#Pagination#}
+				{% if pages > 1 %}
+  <nav class="mt-8 flex items-center justify-center" aria-label="Pagination des compétitions">
+    <ul class="inline-flex mb-6 items-center gap-2 text-sm">
+
+      {# Précédent #}
+      <li>
+        <a
+          href="{{ path('app_competition', { page: page > 1 ? page - 1 : 1 }) }}"
+          class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
+                 ring-1 ring-black/10 backdrop-blur
+                 {{ page <= 1
+                    ? 'pointer-events-none opacity-40 bg-white/60 text-slate-700'
+                    : 'bg-white/80 text-slate-800 hover:bg-white hover:text-slate-900' }}"
+          aria-disabled="{{ page <= 1 ? 'true' : 'false' }}"
+        >
+          <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          Précédent
+        </a>
+      </li>
+
+      {# Fenêtre de pages (max 5) #}
+      {% set start = page - 2 %}
+      {% set end = page + 2 %}
+
+      {% if start < 1 %}
+        {% set end = end + (1 - start) %}
+        {% set start = 1 %}
+      {% endif %}
+
+      {% if end > pages %}
+        {% set start = start - (end - pages) %}
+        {% set end = pages %}
+      {% endif %}
+
+      {% if start < 1 %}{% set start = 1 %}{% endif %}
+
+      {# Première page#}
+      {% if start > 1 %}
+        <li>
+          <a
+            href="{{ path('app_competition', { page: 1 }) }}"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
+                   bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
+          >1</a>
+        </li>
+
+        {% if start > 2 %}
+          <li class="px-1 text-slate-700/70 select-none">…</li>
+        {% endif %}
+      {% endif %}
+
+      {# Pages #}
+      {% for p in start..end %}
+        <li>
+          <a
+            href="{{ path('app_competition', { page: p }) }}"
+            aria-current="{{ p == page ? 'page' : 'false' }}"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
+                   {{ p == page
+                      ? 'bg-emerald-600 text-white ring-emerald-600/30 shadow-sm'
+                      : 'bg-white/70 text-slate-800 hover:bg-white' }}"
+          >
+            {{ p }}
+          </a>
+        </li>
+      {% endfor %}
+
+      {# dernière page #}
+      {% if end < pages %}
+        {% if end < pages - 1 %}
+          <li class="px-1 text-slate-700/70 select-none">…</li>
+        {% endif %}
+
+        <li>
+          <a
+            href="{{ path('app_competition', { page: pages }) }}"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
+                   bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
+          >{{ pages }}</a>
+        </li>
+      {% endif %}
+
+      {# Suivant #}
+      <li>
+        <a
+          href="{{ path('app_competition', { page: page < pages ? page + 1 : pages }) }}"
+          class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
+                 ring-1 ring-black/10 backdrop-blur
+                 {{ page >= pages
+                    ? 'pointer-events-none opacity-40 bg-white/60 text-slate-700'
+                    : 'bg-white/80 text-slate-800 hover:bg-white hover:text-slate-900' }}"
+          aria-disabled="{{ page >= pages ? 'true' : 'false' }}"
+        >
+          Suivant
+          <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+{% endif %}
 		</div>
+		
 	</div>
 
+
+	<script>
+const observateur = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove(
+          "opacity-0",
+          "-translate-x-10",
+          "translate-x-10"
+        );
+        entry.target.classList.add("opacity-100", "translate-x-0");
+      } else {
+        entry.target.classList.remove("opacity-100", "translate-x-0");
+        entry.target.classList.add("opacity-0");
+      }
+    });
+  },
+  {
+    threshold: 0.2, 
+  }
+);
+
+document.querySelectorAll(".carte").forEach((el) => {
+  observateur.observe(el);
+});
+</script>
+
 {% endblock %}
+
+
+
+
+
+

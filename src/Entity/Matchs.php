@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\MatchsRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: MatchsRepository::class)]
@@ -31,6 +32,12 @@ class Matchs
 
     #[ORM\Column(name: 'MTC_Score', length: 32)]
     private ?string $score = null;
+
+    #[ORM\Column(name: 'MTC_ForfaitEquipeA', type: Types::SMALLINT, nullable: true)]
+    private ?int $forfaitEquipeA = null;
+
+    #[ORM\Column(name: 'MTC_ForfaitEquipeB', type: Types::SMALLINT, nullable: true)]
+    private ?int $forfaitEquipeB = null;
 
 
     public function getId(): ?int
@@ -101,6 +108,30 @@ class Matchs
     public function setScore(string $score): self
     {
         $this->score = $score;
+        return $this;
+    }
+
+    public function getForfaitEquipeA(): ?int
+    {
+        return $this->forfaitEquipeA;
+    }
+
+    public function setForfaitEquipeA(?int $forfaitEquipeA): static
+    {
+        $this->forfaitEquipeA = $forfaitEquipeA;
+
+        return $this;
+    }
+
+    public function getForfaitEquipeB(): ?int
+    {
+        return $this->forfaitEquipeB;
+    }
+
+    public function setForfaitEquipeB(?int $forfaitEquipeB): static
+    {
+        $this->forfaitEquipeB = $forfaitEquipeB;
+
         return $this;
     }
 }

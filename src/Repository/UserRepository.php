@@ -58,14 +58,77 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     //        ;
     //    }
 
-    public function findOnlyUsers(): array
+    public function findOnlyUsers(int $limit, int $offset): array
     {
         return $this->createQueryBuilder('u')
-            ->andWhere('u.role != :orga')
-            ->setParameter('orga', 1)
-            ->orderBy('u.nom', 'ASC')
-            ->addOrderBy('u.prenom', 'ASC')
+            ->andWhere('u.role = :roleUser')
+            ->setParameter('roleUser', 2)
+            ->orderBy('u.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
             ->getQuery()
             ->getResult();
+    }
+
+    public function countOnlyUsers(): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.role = :roleUser')
+            ->setParameter('roleUser', 2)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function countUsersSearch(string $q, string $field): int
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.role = :role')
+            ->setParameter('role', 2);
+
+        if ($q !== '') {
+            $qLike = $q . '%';
+
+            if ($field === 'nom') {
+                $qb->andWhere('u.nom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'prenom') {
+                $qb->andWhere('u.prenom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'email') {
+                $qb->andWhere('u.email LIKE :q')->setParameter('q', $qLike);
+            } else {
+                $qb->andWhere('u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q')
+                ->setParameter('q', $qLike);
+            }
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    public function findUsersSearch(string $q, string $field, int $limit, int $offset): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.role = :role')
+            ->setParameter('role', 2)
+            ->orderBy('u.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($q !== '') {
+            $qLike = $q . '%';
+
+            if ($field === 'nom') {
+                $qb->andWhere('u.nom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'prenom') {
+                $qb->andWhere('u.prenom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'email') {
+                $qb->andWhere('u.email LIKE :q')->setParameter('q', $qLike);
+            } else {
+                $qb->andWhere('u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q')
+                ->setParameter('q', $qLike);
+            }
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }
