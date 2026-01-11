@@ -154,7 +154,7 @@ function installSql() {
   echo -e "${GREEN}SQL n'est pas installé"
     read -p "Voulez-vous l'installer ? (y/n) " install_sql
     if [[ $install_sql == "y" ]]; then
-      sudo apt install mysql-server
+      sudo apt-get install mysql-server -y
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de SQL. Veuillez l'installer manuellement${NC}"
         exit 1
