@@ -88,7 +88,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->setParameter('role', 2);
 
         if ($q !== '') {
-            $qLike = $q.'%';
+            $qLike = $q . '%';
 
             if ($field === 'nom') {
                 $qb->andWhere('u.nom LIKE :q')->setParameter('q', $qLike);
@@ -115,7 +115,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->setFirstResult($offset);
 
         if ($q !== '') {
-            $qLike = $q.'%';
+            $qLike = $q . '%';
 
             if ($field === 'nom') {
                 $qb->andWhere('u.nom LIKE :q')->setParameter('q', $qLike);
