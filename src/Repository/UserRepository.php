@@ -58,14 +58,25 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     //        ;
     //    }
 
-    public function findOnlyUsers(): array
+    public function findOnlyUsers(int $limit, int $offset): array
     {
         return $this->createQueryBuilder('u')
-            ->andWhere('u.role != :orga')
-            ->setParameter('orga', 1)
-            ->orderBy('u.nom', 'ASC')
-            ->addOrderBy('u.prenom', 'ASC')
+            ->andWhere('u.role = :roleUser')
+            ->setParameter('roleUser', 2)
+            ->orderBy('u.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
             ->getQuery()
             ->getResult();
+    }
+
+    public function countOnlyUsers(): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.role = :roleUser')
+            ->setParameter('roleUser', 2)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 }
