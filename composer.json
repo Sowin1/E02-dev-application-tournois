@@ -99,6 +99,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^2.18",
         "doctrine/orm": "^3.6",
+        "friendsofphp/php-cs-fixer": "*",
         "phpunit/phpunit": "^12.5",
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/browser-kit": "7.4.*",
