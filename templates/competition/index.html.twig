@@ -249,6 +249,11 @@
 														{{ equipe.nom }}
 														<img class="w-11 h-11 rounded-base rounded-full bg-white/80 p-1" src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{  equipe.nom  }}" alt="Avatar de {{  equipe.nom }}" loading="lazy"/>
 													</div>
+													{% set membres = equipe.membresArray %}
+
+													{% for membre in membres %}
+														{{ membre.prenom }} {{ membre.nom }} ({{ membre.email }})
+													{% endfor %}
 
 												{% endif %}
 											{% endfor %}

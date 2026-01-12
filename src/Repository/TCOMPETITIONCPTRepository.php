@@ -109,4 +109,25 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         return array_values($data);
     }
+    public function getMembresByEquipe($equipeId)
+    {
+        $conn = $this->getEntityManager()->getConnection();
+
+        $sql = '
+        SELECT e.membre
+        FROM equipe e
+        WHERE e.id = :id
+        ';
+
+        $stmt = $conn->prepare($sql);
+        $result = $stmt->executeQuery([
+            'id' => $equipeId
+        ])->fetchAssociative();
+
+        if (!$result || empty($result['membre'])) {
+            return [];
+        }
+
+        return json_decode($result['membre'], true) ?? [];
+    }
 }

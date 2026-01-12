@@ -28,9 +28,7 @@ final class CompetitionController extends AbstractController
         $limit = 6;
         $offset = ($page - 1) * $limit;
 
-
         $total = $competitionRepository->count([]);
-
 
         $competitions = $competitionRepository->findBy(
             [],
@@ -41,11 +39,19 @@ final class CompetitionController extends AbstractController
 
         $pages = (int) ceil($total / $limit);
 
+
+        $equipes = $equipeRepository->getAll();
+
+        foreach ($equipes as $equipe) {
+            $membres = json_decode($equipe->getMembres(), true);
+            $equipe->membresArray = $membres ?? [];
+        }
+
         return $this->render('competition/index.html.twig', [
-        'competitions' => $competitions,
-        'equipes' => $equipeRepository->getAll(),
-        'page' => $page,
-        'pages' => $pages,
+            'competitions' => $competitions,
+            'equipes' => $equipes,
+            'page' => $page,
+            'pages' => $pages,
         ]);
     }
 
