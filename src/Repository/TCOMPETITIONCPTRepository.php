@@ -109,25 +109,32 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         return array_values($data);
     }
-    public function getMembresByEquipe($equipeId)
+
+    public function countCompetitionsByName(string $q): int
     {
-        $conn = $this->getEntityManager()->getConnection();
+        $qb = $this->createQueryBuilder('c')
+            ->select('COUNT(c.id)');
 
-        $sql = '
-        SELECT e.membre
-        FROM equipe e
-        WHERE e.id = :id
-        ';
-
-        $stmt = $conn->prepare($sql);
-        $result = $stmt->executeQuery([
-            'id' => $equipeId
-        ])->fetchAssociative();
-
-        if (!$result || empty($result['membre'])) {
-            return [];
+        if ($q !== '') {
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q . '%');
         }
 
-        return json_decode($result['membre'], true) ?? [];
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    public function findCompetitionsByName(string $q, int $limit, int $offset): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->orderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($q !== '') {
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q . '%');
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }

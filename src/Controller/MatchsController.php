@@ -20,23 +20,44 @@ final class MatchsController extends AbstractController
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
+
         foreach ($matchs as $m) {
             if ($m['statusA'] != 1 || $m['statusB'] != 1) {
                 continue;
             }
-            if ($m['scoreA'] > $m['scoreB']) {
-                $pointsA = 100;
-                $pointsB = 0;
-            } elseif ($m['scoreA'] < $m['scoreB']) {
-                $pointsA = 0;
+
+            $pointsA = 0;
+            $pointsB = 0;
+
+            if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
+                $pointsA = -30;
                 $pointsB = 100;
-            } else {
-                $pointsA = 30;
-                $pointsB = 30;
+            } else if ($m['forfaitEquipeB'] == 1 && $m['forfaitEquipeA'] == 0) {
+                $pointsB = -30;
+                $pointsA = 100;
+            } else if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
+                $pointsA = 0;
+                $pointsB = 0;
+            } else if ($m['statusMatchId'] == 3) {
+                if ($m['scoreA'] > $m['scoreB']) {
+                    $pointsA = 100;
+                    $pointsB = 0;
+                } elseif ($m['scoreA'] < $m['scoreB']) {
+                    $pointsA = 0;
+                    $pointsB = 100;
+                } else {
+                    $pointsA = 30;
+                    $pointsB = 30;
+                }
             }
-            $classement[$m['equipeA']] = ($classement[$m['equipeA']] ?? 0) + $pointsA;
-            $classement[$m['equipeB']] = ($classement[$m['equipeB']] ?? 0) + $pointsB;
+
+            $nomEquipeA = $m['equipeA'];
+            $nomEquipeB = $m['equipeB'];
+
+            $classement[$nomEquipeA] = ($classement[$nomEquipeA] ?? 0) + $pointsA;
+            $classement[$nomEquipeB] = ($classement[$nomEquipeB] ?? 0) + $pointsB;
         }
+
         arsort($classement);
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
@@ -44,7 +65,6 @@ final class MatchsController extends AbstractController
             'classement' => $classement,
         ]);
     }
-
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
     public function genererMatchsAleatoires(
@@ -168,6 +188,22 @@ final class MatchsController extends AbstractController
         $match->setForfaitEquipeB(1);
         $em->flush();
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{id}/terminer', name: 'app_match_terminer', methods: ['POST'])]
+    public function terminerMatch(int $id, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(Matchs::class)->find($id);
+
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+
+        $match->setStatusMatchId(3);
+        $em->flush();
+
+        return $this->redirectToRoute('app_matchs', [
             'competitionId' => $match->getCompetitionId()
         ]);
     }

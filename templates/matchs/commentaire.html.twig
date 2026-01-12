@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Commentaire des matchs{% endblock %}
+{% block title %}Commentaire des matchs
+{% endblock %}
 
 {% block body %}
 	<h1 class="text-2xl font-bold mb-6">Modifier les commentaires de matchs</h1>
@@ -17,19 +18,21 @@
 				</thead>
 				<tbody>
 					{% for match in matchs %}
-						<tr>
-							<td>{{ match.equipeA }}</td>
-							<td>{{ match.equipeB }}</td>
-							<td>
-								<form method="post" action="{{ path('app_comm_maj', { id: match.id }) }}">
-									<input type="text" name="commentaire" value="{{ match.commentaire }}"></td>
-							</td>
-							<td>
-								<button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
-									Mettre à jour
-								</button>
-							</td>
-						</tr>
+						{% if match.statusA == 1 and match.statusB == 1 %}
+							<tr>
+								<td>{{ match.equipeA }}</td>
+								<td>{{ match.equipeB }}</td>
+								<td>
+									<form method="post" action="{{ path('app_comm_maj', { id: match.id }) }}">
+										<input type="text" name="commentaire" value="{{ match.commentaire }}"></td>
+								</td>
+								<td>
+									<button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+										Mettre à jour
+									</button>
+								</td>
+							</tr>
+						{% endif %}
 					</form>
 				</tbody>
 			</td>
