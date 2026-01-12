@@ -89,9 +89,9 @@ function toutEnUn() {
 
   configSQL
   creaData
+  installDep
   sqlRemplissage
   creationOrga
-  installDep
 }
 
 # Installe les dépendances relatif au projet
@@ -171,7 +171,7 @@ function instalPython(){
   echo -e "${GREEN}Python n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_python
     if [[ $install_python == "y" ]]; then
-      sudo apt install python3
+      sudo apt-get install -y python3 python3-venv python3-pip
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de Python. Veuillez l'installer manuellement${NC}"
         exit 1
