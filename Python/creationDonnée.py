@@ -476,7 +476,12 @@ for i in range(400):
         for i in range(4):
             prenom=random.choice(prenoms)
             nom=random.choice(noms_famille)
+<<<<<<< Updated upstream
             membre.append(str([prenom+"@"+random.choice(domaines),prenom,nom]))
+=======
+            domaine=random.choice(domaines)
+            membre.append({"email": prenom.lower() + "@" + domaine, "prenom": prenom, "nom": nom})
+>>>>>>> Stashed changes
 
     cursor.execute("SELECT * FROM `T_UTILISATEUR_UTL` WHERE ROL_Id = 2")
     listeUser = cursor.fetchall()
