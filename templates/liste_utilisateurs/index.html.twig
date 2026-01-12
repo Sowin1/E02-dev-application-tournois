@@ -9,6 +9,8 @@
   <div class="min-h-screen w-screen bg-black/30">
     <div class="mx-auto max-w-6xl px-6 py-12">
 
+    {% if is_granted('ROLE_ORGANISATEUR') %}
+
       <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="text-3xl font-bold text-white">Utilisateurs</h1>
@@ -240,6 +242,13 @@
     
   </div>
 </div>
+
+{% else %}
+  <div class="rounded-2xl bg-white/85 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
+    <p class="text-lg font-semibold text-slate-900">⛔ Accès réservé aux organisateurs</p>
+    <p class="mt-2 text-sm text-slate-600">Connecte-toi avec un compte organisateur.</p>
+  </div>
+{% endif %}
 
 <script>
 const observateur  = new IntersectionObserver((entries) => {
