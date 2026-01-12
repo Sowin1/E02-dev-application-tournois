@@ -70,6 +70,7 @@ class ReinitialisationMotDePasseController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         MailerInterface $mailer
     ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ORGANISATEUR');
         $user = $userRepository->find($id);
 
         if (!$user) {
