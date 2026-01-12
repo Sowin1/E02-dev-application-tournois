@@ -117,35 +117,35 @@ final class MatchsController extends AbstractController
         ]);
     }
 
-   #[Route('/matchs/{competitionId}/commentaire', name: 'app_matchs_comm', methods: ['GET'])]
-public function commentaires(
-    int $competitionId,
-    Request $request,
-    MatchsRepository $rep
-): Response {
-    $page = max(1, $request->query->getInt('page', 1));
-    $limit = 6;
-    $offset = ($page - 1) * $limit;
-
-    $total = $rep->countByCompetition($competitionId);
-    $pages = (int) ceil($total / $limit);
-
-    // sécurité si page trop grande
-    if ($pages > 0 && $page > $pages) {
-        $page = $pages;
+    #[Route('/matchs/{competitionId}/commentaire', name: 'app_matchs_comm', methods: ['GET'])]
+    public function commentaires(
+        int $competitionId,
+        Request $request,
+        MatchsRepository $rep
+    ): Response {
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = 6;
         $offset = ($page - 1) * $limit;
-    }
 
-    $matchs = $rep->trouveEquipesParCompetitionPagine($competitionId, $limit, $offset);
+        $total = $rep->countByCompetition($competitionId);
+        $pages = (int) ceil($total / $limit);
 
-    return $this->render('matchs/commentaire.html.twig', [
+        // sécurité si page trop grande
+        if ($pages > 0 && $page > $pages) {
+            $page = $pages;
+            $offset = ($page - 1) * $limit;
+        }
+
+        $matchs = $rep->trouveEquipesParCompetitionPagine($competitionId, $limit, $offset);
+
+        return $this->render('matchs/commentaire.html.twig', [
         'matchs' => $matchs,
         'competitionId' => $competitionId,
         'page' => $page,
         'pages' => $pages,
         'total' => $total,
-    ]);
-}
+        ]);
+    }
 
     #[Route('/matchs/{id}/commentaire/maj', name: 'app_comm_maj', methods: ['POST'])]
     public function majSCommentaires(int $id, Request $request, EntityManagerInterface $em): Response
@@ -162,11 +162,9 @@ public function commentaires(
             $em->flush();
         }
 
-       return $this->redirectToRoute('app_matchs_comm', [
+        return $this->redirectToRoute('app_matchs_comm', [
         'competitionId' => $match->getCompetitionId()
-    ]);
-
-
+        ]);
     }
     #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
     public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
