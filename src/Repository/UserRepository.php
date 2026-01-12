@@ -131,4 +131,56 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 
         return $qb->getQuery()->getResult();
     }
+
+    public function countOrganisateursSearch(string $q, string $field): int
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->andWhere('u.role = :role')
+            ->setParameter('role', 1);
+
+        if ($q !== '') {
+            $qLike = $q . '%';
+
+            if ($field === 'nom') {
+                $qb->andWhere('u.nom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'prenom') {
+                $qb->andWhere('u.prenom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'email') {
+                $qb->andWhere('u.email LIKE :q')->setParameter('q', $qLike);
+            } else {
+                $qb->andWhere('u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q')
+                ->setParameter('q', $qLike);
+            }
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    public function findOrganisateursSearch(string $q, string $field, int $limit, int $offset): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.role = :role')
+            ->setParameter('role', 1)
+            ->orderBy('u.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($q !== '') {
+            $qLike = $q . '%';
+
+            if ($field === 'nom') {
+                $qb->andWhere('u.nom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'prenom') {
+                $qb->andWhere('u.prenom LIKE :q')->setParameter('q', $qLike);
+            } elseif ($field === 'email') {
+                $qb->andWhere('u.email LIKE :q')->setParameter('q', $qLike);
+            } else {
+                $qb->andWhere('u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q')
+                ->setParameter('q', $qLike);
+            }
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
