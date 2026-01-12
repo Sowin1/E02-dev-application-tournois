@@ -287,7 +287,10 @@
 													{% set membres = equipe.membresArray %}
 
 													{% for membre in membres %}
-														{{ membre.prenom }} {{ membre.nom }} ({{ membre.email }})
+														{% set m = membre|trim('[]')|split(', ') %}
+														<div class="text-sm text-slate-700">
+															{{ m[1] ?? '' }} {{ m[2] ?? '' }} ({{ m[0] ?? '' }})
+														</div>
 													{% endfor %}
 
 												{% endif %}
