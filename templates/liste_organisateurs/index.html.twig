@@ -4,7 +4,7 @@
 
 {% block body %}
 <div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat bg-local"
-     style="background-image: url('{{ asset('images/blob-scatter-haikei.svg') }}');">
+     style="background-image: url('{{ asset('images/symbol-scatter-haikei.svg') }}');">
 
   <div class="min-h-screen w-screen bg-black/30">
     <div class="mx-auto max-w-6xl px-6 py-12">
@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <form method="get" action="{{ path('app_liste_utilisateurs') }}" class="max-w-2xl mx-auto mb-6">
+      <form method="get" action="{{ path('app_liste_organisateurs') }}" class="max-w-2xl mx-auto mb-6">
         <div class="flex shadow-xs rounded-xl overflow-hidden">
           <label for="field" class="sr-only">Champ</label>
           <select
@@ -73,8 +73,8 @@
       </form>
 
       <div class="space-y-4">
-        {% for u in utilisateurs %}
-          <div class="utilisateur rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur opacity-0 translate-x-10 transition-all duration-300 ease-in-out">
+        {% for u in organisateurs %}
+          <div class="organisateur rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur opacity-0 translate-x-10 transition-all duration-300 ease-in-out">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
               <div class="flex items-center gap-4">
@@ -95,32 +95,11 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-3">
-                <form method="post" action="{{ path('app_liste_utilisateurs', { id: u.id }) }}">
-                  <button
-                    type="submit"
-                    class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white
-                           hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
-                  >
-                    Incarner
-                  </button>
-                </form>
-                <form method="post" action="{{ path('app_liste_utilisateurs', { id: u.id }) }}">
-                  <button
-                      type="submit"
-                      class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white
-                            hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
-                    >
-                      Rendre Organisateur
-                    </button>
-                </form>
-              </div>
-
             </div>
           </div>
         {% else %}
           <div class="rounded-2xl bg-white/90 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
-            <p class="text-lg font-semibold text-slate-900">Aucun utilisateur</p>
+            <p class="text-lg font-semibold text-slate-900">Aucun organisateur</p>
             <p class="mt-2 text-sm text-slate-600">La liste est vide pour le moment.</p>
           </div>
         {% endfor %}
@@ -129,12 +108,12 @@
     </div>
 
     {% if pages > 1 %}
-  <nav class="mt-8 flex items-center justify-center" aria-label="Pagination des utilisateurs">
+  <nav class="mt-8 flex items-center justify-center" aria-label="Pagination des organisateurs">
     <ul class="inline-flex mb-6 items-center gap-2 text-sm">
 
       <li>
         <a
-          href="{{ path('app_liste_utilisateurs', { page: page > 1 ? page - 1 : 1 }) }}"
+          href="{{ path('app_liste_organisateurs', { page: page > 1 ? page - 1 : 1 }) }}"
           class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
                  ring-1 ring-black/10 backdrop-blur
                  {{ page <= 1
@@ -167,7 +146,7 @@
       {% if start > 1 %}
         <li>
           <a
-            href="{{ path('app_liste_utilisateurs', { page: 1 }) }}"
+            href="{{ path('app_liste_organisateurs', { page: 1 }) }}"
             class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
                    bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
           >1</a>
@@ -181,7 +160,7 @@
       {% for p in start..end %}
         <li>
           <a
-            href="{{ path('app_liste_utilisateurs', { page: p, q: q, field: field }) }}"
+            href="{{ path('app_liste_organisateurs', { page: p, q: q, field: field }) }}"
             aria-current="{{ p == page ? 'page' : 'false' }}"
             class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
                    {{ p == page
@@ -200,7 +179,7 @@
 
         <li>
           <a
-            href="{{ path('app_liste_utilisateurs', { page: pages }) }}"
+            href="{{ path('app_liste_organisateurs', { page: pages }) }}"
             class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
                    bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
           >{{ pages }}</a>
@@ -209,7 +188,7 @@
 
       <li>
         <a
-          href="{{ path('app_liste_utilisateurs', { page: page < pages ? page + 1 : pages }) }}"
+          href="{{ path('app_liste_organisateurs', { page: page < pages ? page + 1 : pages }) }}"
           class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
                  ring-1 ring-black/10 backdrop-blur
                  {{ page >= pages
@@ -248,7 +227,7 @@ entries.forEach((entry) => {
     });
 } , {threshold : 0.9});
 
-const utilisateur = document.querySelectorAll(".utilisateur");
-utilisateur.forEach(el =>{observateur.observe(el)});
+const organisateur = document.querySelectorAll(".organisateur");
+organisateur.forEach(el =>{observateur.observe(el)});
 </script>
 {% endblock %}

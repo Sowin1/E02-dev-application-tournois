@@ -41,18 +41,23 @@ final class CompetitionController extends AbstractController
 
         $competitions = $competitionRepository->findCompetitionsByName($q, $limit, $offset);
 
+        $equipes = $equipeRepository->getAll();
+
+        foreach ($equipes as $equipe) {
+            $membres = json_decode($equipe->getMembres(), true);
+            $equipe->membresArray = $membres ?? [];
+        }
+
         return $this->render('competition/index.html.twig', [
-        'competitions' => $competitions,
-        'equipes' => $equipeRepository->getAll(),
-        'total' => $total,
-        'page' => $page,
-        'pages' => $pages,
-        'q' => $q,
-        'field' => $field,
+            'competitions' => $competitions,
+            'equipes' => $equipeRepository->getAll(),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'q' => $q,
+            'field' => $field,
         ]);
     }
-
-
 
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
     public function edit(int $id, TCOMPETITIONCPTRepository $repo)

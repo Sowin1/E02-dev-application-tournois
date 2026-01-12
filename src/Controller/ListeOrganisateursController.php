@@ -8,9 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
 
-class ListeUtilisateursController extends AbstractController
+class ListeOrganisateursController extends AbstractController
 {
-    #[Route('/utilisateurs', name: 'app_liste_utilisateurs')]
+    #[Route('/organisateurs', name: 'app_liste_organisateurs')]
     public function index(Request $request, UserRepository $userRepository): Response
     {
         $q = trim($request->query->get('q', ''));
