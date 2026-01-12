@@ -42,7 +42,7 @@ class ListeUtilisateursController extends AbstractController
         ]);
     }
 
-    #[Route('/utilisateurs/{id}/rendre-organisateur', name: 'app_rendre_organisateur', methods: ['POST'])]
+    #[Route('/utilisateurs/{id<\d+>}/rendre-organisateur', name: 'app_rendre_organisateur', methods: ['POST'])]
     public function rendreOrganisateur(int $id, EntityManagerInterface $em, Request $request): Response
     {
         if (!$this->isCsrfTokenValid('promote_user_'.$id, $request->request->get('_token'))) {
@@ -51,7 +51,7 @@ class ListeUtilisateursController extends AbstractController
 
         $user = $em->getRepository(User::class)->find($id);
         if (!$user) {
-            throw $this->createNotFoundException();
+            throw $this->createNotFoundException('Utilisateur introuvable (id='.$id.')');
         }
 
         $user->setRole(1);
@@ -59,4 +59,5 @@ class ListeUtilisateursController extends AbstractController
 
         return $this->redirectToRoute('app_liste_utilisateurs', $request->query->all());
     }
+
 }

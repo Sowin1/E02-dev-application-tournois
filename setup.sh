@@ -13,6 +13,7 @@ base=""
 chaine=""
 scriptCreationBdChemin="./Windisgn/V6.SQL"
 
+# Function qui gére l'interaction avec les utilisateurs
 function interaction(){
   echo -e "${BLUE}---------------------"
   echo  " Initialisation du projet"
@@ -45,7 +46,7 @@ function interaction(){
     ;;
   esac
 }
-
+# Interaction secondaire pour la partie développement
 function modeDev(){
   echo -e "${PURPLE}\n---------------------"
   echo  " Partie développeur"
@@ -66,7 +67,7 @@ function modeDev(){
   esac
 }
 
-
+# Methode qui appele en cascade d'autre méthode. Cherche également si les diffèrents langages sont présente
 function toutEnUn() {
   echo ""
   echo -e "${GREEN}Procédure d'installation"
@@ -93,6 +94,7 @@ function toutEnUn() {
   installDep
 }
 
+# Installe les dépendances relatif au projet
 function installDep(){
   echo -e "\n${GREEN}Installation des dépendances du projet"
   echo -e "------------------------${NC}\n"
