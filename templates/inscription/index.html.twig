@@ -133,32 +133,6 @@
           {{ form_errors(FormulaireInscription.motDePasse) }}
         </div>
 
-        <ul class="select-none grid w-full gap-4 mb-6">
-          <li>
-            <input type="checkbox" id="organisateur-option" name="organisateur" value="1" class="hidden peer">
-            <label for="organisateur-option"
-              class="inline-flex items-center justify-between w-full p-4 sm:p-5
-                     bg-white/30 text-black border border-black/20 rounded-xl cursor-pointer
-                     hover:bg-white/40 peer-checked:bg-white/60 peer-checked:border-[#07b98e]
-                     peer-checked:ring-2 peer-checked:ring-[#07b98e]/40 transition">
-              <div class="block">
-                <svg class="mb-2 w-7 h-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 2l2.8 6.2L22 9l-5 4.6L18.6 21 12 17.6 5.4 21 7 13.6 2 9l7.2-.8L12 2z"
-                        stroke="currentColor" stroke-width="1.5" fill="currentColor" opacity="0.9"/>
-                </svg>
-                <div class="w-full font-semibold mb-1">Organisateur</div>
-                <div class="w-full text-sm text-black/70">Créer et gérer des tournois.</div>
-              </div>
-
-              <svg class="w-6 h-6 opacity-0 peer-checked:opacity-100 transition"
-                   viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M20 6L9 17l-5-5" stroke="#07b98e" stroke-width="2"
-                      stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </label>
-          </li>
-        </ul>
-
         <button
           type="submit"
           class="w-full text-white bg-[#07b98e] hover:bg-[#059e79] focus:ring-4 focus:ring-white/40 font-medium rounded-xl text-sm px-4 py-3 focus:outline-none transition"
