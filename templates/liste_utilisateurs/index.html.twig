@@ -99,12 +99,13 @@
 
               <div class="flex items-center gap-3">
               <button >
-              <a href="{{ path('app_orga_reinitialiser_motdepasse_pour_utilisateur', { id: u.id }) }}"
-                      class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white
-                      hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition"
-                      onclick="return confirm('Voulez-vous vraiment envoyer un email de réinitialisation à cet utilisateur ?')">
-                      Réinitialiser le mot de passe
-                    </a>
+              <a href="{{ path('app_organisateur_reinitialiser_motdepasse', { id: u.id }) }}"
+              class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white
+              hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition"
+              onclick="return confirm('Voulez-vous vraiment envoyer un email de réinitialisation à cet utilisateur ?')">
+              Réinitialiser le mot de passe
+              </a>
+
                   </button>
                 <form method="post" action="{{ path('app_liste_utilisateurs', { id: u.id }) }}">
                   <button
