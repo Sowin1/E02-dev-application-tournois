@@ -24,6 +24,9 @@ final class CompetitionController extends AbstractController
         TCOMPETITIONCPTRepository $competitionRepository,
         EquipeRepository $equipeRepository
     ): Response {
+        $q = trim($request->query->get('q', ''));
+        $field = $request->query->get('field', 'all');
+
         $page = max(1, $request->query->getInt('page', 1));
         $limit = 6;
         $offset = ($page - 1) * $limit;
@@ -50,9 +53,12 @@ final class CompetitionController extends AbstractController
 
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitions,
-            'equipes' => $equipes,
+            'equipes' => $equipeRepository->getAll(),
+            'total' => $total,
             'page' => $page,
             'pages' => $pages,
+            'q' => $q,
+            'field' => $field,
         ]);
     }
 
