@@ -477,7 +477,7 @@ for i in range(400):
             prenom=random.choice(prenoms)
             nom=random.choice(noms_famille)
             domaine=random.choice(domaines)
-            membre.append({"email": prenom + "@" + domaine, "prenom": prenom, "nom": nom})
+            membre.append({"'email'": prenom + "@" + domaine, "'prenom'": prenom, "'nom'": nom})
 
     cursor.execute("SELECT * FROM `T_UTILISATEUR_UTL` WHERE ROL_Id = 2")
     listeUser = cursor.fetchall()
