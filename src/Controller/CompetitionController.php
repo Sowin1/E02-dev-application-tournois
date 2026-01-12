@@ -97,12 +97,11 @@ final class CompetitionController extends AbstractController
             throw new \InvalidArgumentException('Format de date invalide');
         }
 
-        try{
+        try {
                 $em->flush();
-            }
-            catch (\Exception $e) {
-                echo 'Caught exception: ',  $e->getMessage(), "\n";
-            }
+        } catch (\Exception $e) {
+            echo 'Caught exception: ',  $e->getMessage(), "\n";
+        }
 
         return $this->redirectToRoute('app_competition');
     }

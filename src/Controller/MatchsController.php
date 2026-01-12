@@ -97,13 +97,12 @@ final class MatchsController extends AbstractController
         foreach ($anciensMatchs as $match) {
             $em->remove($match);
         }
-        try{
+        try {
                 $em->flush();
-            }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             echo 'Caught exception: ',  $e->getMessage(), "\n";
         }
-        
+
 
         for ($i = 0; $i < count($equipes); $i++) {
             for ($j = $i + 1; $j < count($equipes); $j++) {
@@ -120,13 +119,12 @@ final class MatchsController extends AbstractController
                 $em->persist($match);
             }
         }
-        try{
+        try {
                 $em->flush();
-            }
-            catch (\Exception $e) {
-                echo 'Caught exception: ',  $e->getMessage(), "\n";
-            }
-        
+        } catch (\Exception $e) {
+            echo 'Caught exception: ',  $e->getMessage(), "\n";
+        }
+
 
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $competitionId
@@ -156,13 +154,11 @@ final class MatchsController extends AbstractController
 
         if ($scoreEquipeA != null && $scoreEquipeB != null) {
             $match->setScore($scoreEquipeA . '-' . $scoreEquipeB);
-            try{
+            try {
                 $em->flush();
-            }
-            catch (\Exception $e) {
+            } catch (\Exception $e) {
                 echo 'Caught exception: ',  $e->getMessage(), "\n";
             }
-            
         }
 
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
@@ -198,12 +194,11 @@ final class MatchsController extends AbstractController
         $nouveauCommentaire = $request->request->get('commentaire');
         if ($nouveauCommentaire) {
             $match->setCommentaire(commentaire: $nouveauCommentaire);
-            try{
+            try {
                 $em->flush();
+            } catch (\Exception $e) {
+                echo 'Caught exception: ',  $e->getMessage(), "\n";
             }
-        catch (\Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
-        }
         }
 
         return $this->redirectToRoute('app_matchs_comm', [
@@ -218,12 +213,10 @@ final class MatchsController extends AbstractController
             throw $this->createNotFoundException('Match introuvable');
         }
         $match->setForfaitEquipeA(1);
-        try{
+        try {
                 $em->flush();
-            }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             echo 'Caught exception: ',  $e->getMessage(), "\n";
-            
         }
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
@@ -237,10 +230,9 @@ final class MatchsController extends AbstractController
             throw $this->createNotFoundException('Match introuvable');
         }
         $match->setForfaitEquipeB(1);
-        try{
+        try {
                 $em->flush();
-            }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             echo 'Caught exception: ',  $e->getMessage(), "\n";
         }
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
@@ -257,10 +249,9 @@ final class MatchsController extends AbstractController
         }
 
         $match->setStatusMatchId(3);
-        try{
+        try {
                 $em->flush();
-            }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             echo 'Caught exception: ',  $e->getMessage(), "\n";
         }
 
