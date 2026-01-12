@@ -64,9 +64,11 @@ final class MatchsController extends AbstractController
         }
 
         foreach ($classement as $equipe => &$data) {
-            $data['moyenne'] = $data['matchs'] > 0
-                ? round($data['points'] / $data['matchs'], 2)
-                : 0;
+            if ($data['matchs'] > 0) {
+                $data['moyenne'] = round($data['points'] / $data['matchs'], 2);
+            } else {
+                $data['moyenne'] = 0;
+            }
         }
 
         arsort($classement);
