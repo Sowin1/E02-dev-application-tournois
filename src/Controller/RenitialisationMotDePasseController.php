@@ -21,7 +21,7 @@ use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
 #[Route('/renitialisation_motdepasse')]
-class ResetPasswordController extends AbstractController
+class RenitialisationMotDePasseController extends AbstractController
 {
     use ResetPasswordControllerTrait;
 
