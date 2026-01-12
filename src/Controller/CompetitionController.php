@@ -43,36 +43,21 @@ final class CompetitionController extends AbstractController
 
         $equipes = $equipeRepository->getAll();
 
-        $equipesAvecMembres = [];
-
         foreach ($equipes as $equipe) {
-            $membresJson = $equipe->getMembres();
-
-            // bidouille : mettre des guillemets autour des valeurs (simple pour tester)
-            $membresJson = preg_replace('/"(\w+)": (\w+)/', '"$1": "$2"', $membresJson);
-
-            $membresArray = json_decode($membresJson, true);
-
-            // si JSON mal formé ou un seul membre
-            if ($membresArray && isset($membresArray['prenom'])) {
-                $membresArray = [$membresArray];
-            }
-
-            $equipesAvecMembres[] = [
-                'equipe' => $equipe,
-                'membres' => $membresArray ?? [],
-            ];
+            $membres = json_decode($equipe->getMembres(), true);
+            $equipe->membresArray = $membres ?? [];
         }
 
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitions,
-            'equipes' => $equipesAvecMembres,
+            'equipes' => $equipeRepository->getAll(),
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
             'q' => $q,
             'field' => $field,
         ]);
+
     }
 
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
