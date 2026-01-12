@@ -43,8 +43,8 @@ class MatchsRepository extends ServiceEntityRepository
 
 
     public function trouveEquipesParCompetitionPagine(int $competitionId, int $limit, int $offset): array
-{
-    $matchs = $this->createQueryBuilder('m')
+    {
+        $matchs = $this->createQueryBuilder('m')
         ->select('m.id, m.score, m.commentaire, m.forfaitEquipeA, m.forfaitEquipeB, m.statusMatchId,
                  ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB')
         ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
@@ -57,14 +57,14 @@ class MatchsRepository extends ServiceEntityRepository
         ->getQuery()
         ->getArrayResult();
 
-    foreach ($matchs as &$m) {
-        [$scoreA, $scoreB] = explode('-', $m['score']);
-        $m['scoreA'] = (int) $scoreA;
-        $m['scoreB'] = (int) $scoreB;
-    }
+        foreach ($matchs as &$m) {
+            [$scoreA, $scoreB] = explode('-', $m['score']);
+            $m['scoreA'] = (int) $scoreA;
+            $m['scoreB'] = (int) $scoreB;
+        }
 
-    return $matchs;
-}
+        return $matchs;
+    }
 
     public function countByCompetition(int $competitionId): int
     {
