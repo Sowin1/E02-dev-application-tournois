@@ -117,7 +117,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q.'%');
+            ->setParameter('q', $q . '%');
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -132,7 +132,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q.'%');
+            ->setParameter('q', $q . '%');
         }
 
         return $qb->getQuery()->getResult();
