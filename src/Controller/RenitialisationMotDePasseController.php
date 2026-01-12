@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Controller;
+
 use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Form\ChangePasswordFormType;
@@ -130,11 +131,11 @@ class RenitialisationMotDePasseController extends AbstractController
         ]);
     }
 
-#[Route('/organisateur/reinitialiser_motdepasse_utilisateur/{id}', name: 'app_orga_reinitialiser_motdepasse_pour_utilisateur')]
+    #[Route('/organisateur/reinitialiser_motdepasse_utilisateur/{id}', name: 'app_orga_reinitialiser_motdepasse_pour_utilisateur')]
     public function resetForUser(
         int $id, // On récupère l'ID sous forme d'entier
-        UserRepository $userRepository, 
-        MailerInterface $mailer, 
+        UserRepository $userRepository,
+        MailerInterface $mailer,
         TranslatorInterface $translator
     ): Response {
         // Chargement manuel depuis le repository
@@ -142,14 +143,14 @@ class RenitialisationMotDePasseController extends AbstractController
 
         if (!$user) {
             $this->addFlash('reset_password_error', "L'utilisateur avec l'ID $id n'a pas été trouvé.");
-            return $this->redirectToRoute('app_requete_motdepasse_oublie'); 
+            return $this->redirectToRoute('app_requete_motdepasse_oublie');
         }
 
         try {
             $resetToken = $this->resetPasswordHelper->generateResetToken($user);
         } catch (ResetPasswordExceptionInterface $e) {
             $this->addFlash('reset_password_error', $translator->trans($e->getReason(), [], 'ResetPasswordBundle'));
-            return $this->redirectToRoute('app_requete_motdepasse_oublie'); 
+            return $this->redirectToRoute('app_requete_motdepasse_oublie');
         }
 
         $email = (new TemplatedEmail())
@@ -165,7 +166,7 @@ class RenitialisationMotDePasseController extends AbstractController
 
         return $this->redirectToRoute('app_requete_motdepasse_oublie');
     }
-    
+
     private function processSendingPasswordResetEmail(string $emailFormData, MailerInterface $mailer, TranslatorInterface $translator): RedirectResponse
     {
         $user = $this->entityManager->getRepository(User::class)->findOneBy([
