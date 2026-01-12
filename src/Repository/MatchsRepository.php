@@ -25,6 +25,7 @@ class MatchsRepository extends ServiceEntityRepository
         ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
         ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
         ->where('m.competitionId = :cid')
+        ->andWhere('m.statusMatchId != 2')
         ->setParameter('cid', $competitionId)
         ->orderBy('m.id', 'DESC')
         ->getQuery()
