@@ -119,7 +119,7 @@ class RenitialisationMotDePasseController extends AbstractController
             // Encode(hash) the plain password, and set it.
             $user->setMotDePasse($passwordHasher->hashPassword($user, $plainPassword));
             $this->entityManager->flush();
-
+            
             // The session is cleaned up after the password has been changed.
             $this->cleanSessionAfterReset();
 

@@ -26,7 +26,12 @@ final class InscriptionController extends AbstractController
             $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
             $utilisateur->setRole(2);
             $entiteManager->persist($utilisateur);
-            $entiteManager->flush();
+            try{
+                $entiteManager->flush();
+            }
+            catch (\Exception $e) {
+                echo 'Caught exception: ',  $e->getMessage(), "\n";
+            }
             return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [

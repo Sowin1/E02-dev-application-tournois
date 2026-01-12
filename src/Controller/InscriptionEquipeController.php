@@ -38,8 +38,14 @@ final class InscriptionEquipeController extends AbstractController
             $equipe->setMembres($jsonMembres);
 
             $entityManager->persist($equipe);
-            $entityManager->flush();
+            try{
+                $entityManager->flush();
+            }
+            catch (\Exception $e) {
+                echo 'Caught exception: ',  $e->getMessage(), "\n";
+            }
 
+            
             $this->addFlash('success', 'Équipe inscrite avec succès !');
             return $this->redirectToRoute('app_inscription_equipe', ['id' => $id]);
         }
