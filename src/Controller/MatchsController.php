@@ -21,6 +21,9 @@ final class MatchsController extends AbstractController
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
         foreach ($matchs as $m) {
+            if ($m['statusA'] != 1 || $m['statusB'] != 1) {
+                continue;
+            }
             if ($m['scoreA'] > $m['scoreB']) {
                 $pointsA = 100;
                 $pointsB = 0;
@@ -31,18 +34,17 @@ final class MatchsController extends AbstractController
                 $pointsA = 30;
                 $pointsB = 30;
             }
-
             $classement[$m['equipeA']] = ($classement[$m['equipeA']] ?? 0) + $pointsA;
             $classement[$m['equipeB']] = ($classement[$m['equipeB']] ?? 0) + $pointsB;
         }
-
-
+        arsort($classement);
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
             'classement' => $classement,
         ]);
     }
+
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
     public function genererMatchsAleatoires(
@@ -70,6 +72,8 @@ final class MatchsController extends AbstractController
                 $match->setEquipeAId($equipeA->getId());
                 $match->setEquipeBId($equipeB->getId());
                 $match->setCompetitionId($competitionId);
+                $match->setForfaitEquipeA(0);
+                $match->setForfaitEquipeB(0);
                 $match->setScore('0-0');
                 $match->setCommentaire('');
                 $em->persist($match);
@@ -104,7 +108,7 @@ final class MatchsController extends AbstractController
         $scoreEquipeB = $request->request->get('scoreB', 0);
 
         if ($scoreEquipeA != null && $scoreEquipeB != null) {
-            $match->setScore($scoreEquipeA . ' - ' . $scoreEquipeB);
+            $match->setScore($scoreEquipeA . '-' . $scoreEquipeB);
             $em->flush();
         }
 
@@ -137,6 +141,32 @@ final class MatchsController extends AbstractController
             $em->flush();
         }
 
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
+    public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $match->setForfaitEquipeA(1);
+        $em->flush();
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
+    public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $match->setForfaitEquipeB(1);
+        $em->flush();
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
         ]);

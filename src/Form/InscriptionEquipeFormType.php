@@ -22,7 +22,6 @@ class InscriptionEquipeFormType extends AbstractType
             ->add('nom')
             ->add('etablissement')
             ->add('membres', TextType::class, [
-                'mapped' => false,
                 'required' => false,
             ]);
     }

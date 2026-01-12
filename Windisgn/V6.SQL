@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS T_EQUIPE_EQP
    SEQ_Id BIGINT(4) NOT NULL  ,
    EQP_Nom CHAR(64) NOT NULL  ,
    EQP_DateCreation DATETIME NOT NULL  ,
-   EQP_Etablissement CHAR(32) NOT NULL  ,
+   EQP_Etablissement CHAR(64) NOT NULL  ,
    EQP_Membres JSON NULL  ,
    EQP_Id INTEGER(4) NOT NULL AUTO_INCREMENT 
    , PRIMARY KEY (EQP_Id) 
@@ -98,7 +98,9 @@ CREATE TABLE IF NOT EXISTS T_MATCH_MTC
    STM_Id BIGINT(4) NOT NULL  ,
    CPT_Id BIGINT(4) NOT NULL  ,
    MTC_Commentaire CHAR(32) NULL  ,
-   MTC_Score CHAR(32) NULL  
+   MTC_Score CHAR(32) NULL,
+   MTC_ForfaitEquipeA  tinyint(1) not null,
+   MTC_ForfaitEquipeB  tinyint(1) not null
    , PRIMARY KEY (MTC_Id) 
  ) 
  comment = "";
@@ -205,3 +207,8 @@ CREATE OR REPLACE TRIGGER `SuppressionUtilisateur` BEFORE DELETE ON T_UTILISATEU
     DELETE FROM T_EQUIPE_EQP WHERE T_EQUIPE_EQP.UTL_Id = OLD.UTL_Id;
     DELETE FROM T_COMPETITION_CPT WHERE T_COMPETITION_CPT.UTL_Id = OLD.UTL_Id;
 END$$
+
+INSERT INTO `T_ROLE_ROL` (`ROL_Id`, `ROL_Nom`) VALUES (NULL, 'Organisateur'), (NULL, 'Utilisateur');
+INSERT INTO `T_STATUTEQUIPE_SEQ` (`SEQ_Id`, `SEQ_Etat`) VALUES (NULL, 'Acceptee'), (NULL, 'En attente'),(NULL, 'Refusée');
+INSERT INTO `T_STATUTSMATCH_STM` (`STM_Id`, `STM_Nom`) VALUES (NULL, 'A venir'), (NULL, 'Annule');
+INSERT INTO `T_STATUTSMATCH_STM` (`STM_Id`, `STM_Nom`) VALUES (NULL, 'Termine');
