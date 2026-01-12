@@ -113,14 +113,16 @@
                     Incarner
                   </button>
                 </form>
-                <form method="post" action="{{ path('app_liste_utilisateurs', { id: u.id }) }}">
+                <form method="post" action="{{ path('app_rendre_organisateur', { id: u.id, q: q, field: field, page: page }) }}">
+                  <input type="hidden" name="_token" value="{{ csrf_token('promote_user_' ~ u.id) }}">
                   <button
-                      type="submit"
-                      class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white
-                            hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
-                    >
-                      Rendre Organisateur
-                    </button>
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white
+                          hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
+                    onclick="return confirm('Rendre cet utilisateur organisateur ?')"
+                  >
+                    Rendre Organisateur
+                  </button>
                 </form>
               </div>
 
