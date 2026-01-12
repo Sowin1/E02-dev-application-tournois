@@ -68,7 +68,6 @@ Executer la commande </strong>
 
 Tout le projet suit la convention de codage Symfony [PSR-12](https://www.php-fig.org/psr/psr-12/) :
 
-<strong>Indentation : </strong>Utilisation de 4 espaces (pas de tabulations).
 
 <strong>Structure : </strong> Une ligne vide après la déclaration du namespace et après le bloc des use.
 
