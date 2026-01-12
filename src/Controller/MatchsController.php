@@ -141,9 +141,11 @@ final class MatchsController extends AbstractController
             $em->flush();
         }
 
-        return $this->redirectToRoute(route: 'app_matchs', parameters: [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+       return $this->redirectToRoute('app_matchs_comm', [
+        'competitionId' => $match->getCompetitionId()
+    ]);
+
+    
     }
     #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
     public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
