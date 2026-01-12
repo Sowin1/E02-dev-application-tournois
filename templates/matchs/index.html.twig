@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Matchs{% endblock %}
+{% block title %}Matchs
+{% endblock %}
 
 {% block body %}
 	<div class="rounded bg-white px-10 py-8 text-center shadow">
@@ -24,6 +25,11 @@
 								Forfait
 							</a>
 						{% endif %}
+						<form method="post" action="{{ path('app_match_terminer', { id: match.id }) }}">
+							<button class="px-3 py-1 bg-blue-500 text-white rounded">
+								Terminer
+							</button>
+						</form>
 					{% endif %}
 					| Score :
 					{{ match.score }}

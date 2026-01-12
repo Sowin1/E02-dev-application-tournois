@@ -86,7 +86,7 @@ function toutEnUn() {
   fi
 
   configSQL
-  sqlRemplissage
+  #sqlRemplissage
   creationOrga
 }
 
