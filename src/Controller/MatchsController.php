@@ -157,8 +157,7 @@ final class MatchsController extends AbstractController
         MatchsRepository $rep
     ): Response {
 
-
-        $matchs = $rep->trouveEquipesParCompetitionPagine($competitionId);
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
 
         return $this->render('matchs/commentaire.html.twig', [
             'matchs' => $matchs,

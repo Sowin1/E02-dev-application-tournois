@@ -207,7 +207,7 @@
 
   {% endfor %}
 
-  {% if pages > 1 %}
+ {#{% if pages > 1 %}
   <nav class="mt-8 w-screen flex items-center justify-center" aria-label="Pagination des commentaires">
     <ul class="inline-flex mb-6 items-center gap-2 text-sm">
 
@@ -243,7 +243,7 @@
       {% if start < 1 %}{% set start = 1 %}{% endif %}
 
       {# Première page #}
-      {% if start > 1 %}
+{#}      {% if start > 1 %}
         <li>
           <a
             href="{{ path('app_matchs_comm', { competitionId: competitionId, page: 1 }) }}"
@@ -302,7 +302,7 @@
 
     </ul>
   </nav>
-{% endif %}
+{% endif %}#}
 
 
 
