@@ -28,24 +28,21 @@ final class CompetitionController extends AbstractController
         $field = $request->query->get('field', 'all');
 
         $page = max(1, $request->query->getInt('page', 1));
-        $limit = 6;
+        $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        $total = $competitionRepository->count([]);
-
-        $competitions = $competitionRepository->findBy(
-            [],
-            ['id' => 'DESC'],
-            $limit,
-            $offset
-        );
-
+        $total = $competitionRepository->countCompetitionsByName($q);
         $pages = (int) ceil($total / $limit);
 
-        // 👇 RÉCUPÉRATION DES ÉQUIPES
+        if ($pages > 0 && $page > $pages) {
+            $page = $pages;
+            $offset = ($page - 1) * $limit;
+        }
+
+        $competitions = $competitionRepository->findCompetitionsByName($q, $limit, $offset);
+
         $equipes = $equipeRepository->getAll();
 
-        // 👇 DÉCODAGE JSON DES MEMBRES
         foreach ($equipes as $equipe) {
             $membres = json_decode($equipe->getMembres(), true);
             $equipe->membresArray = $membres ?? [];
@@ -61,8 +58,6 @@ final class CompetitionController extends AbstractController
             'field' => $field,
         ]);
     }
-
-
 
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
     public function edit(int $id, TCOMPETITIONCPTRepository $repo)
