@@ -19,26 +19,32 @@ final class MatchsController extends AbstractController
     public function tousLesMatchs(int $competitionId, MatchsRepository $rep): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
+
         $classement = [];
 
         foreach ($matchs as $m) {
+
             if ($m['statusA'] != 1 || $m['statusB'] != 1) {
                 continue;
             }
 
-            $pointsA = 0;
-            $pointsB = 0;
+            $classement[$m['equipeA']] ??= ['points' => 0, 'matchs' => 0];
+            $classement[$m['equipeB']] ??= ['points' => 0, 'matchs' => 0];
+
+            if ($m['statusMatchId'] != 3) {
+                continue;
+            }
 
             if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
                 $pointsA = -30;
                 $pointsB = 100;
-            } else if ($m['forfaitEquipeB'] == 1 && $m['forfaitEquipeA'] == 0) {
-                $pointsB = -30;
+            } elseif ($m['forfaitEquipeB'] == 1 && $m['forfaitEquipeA'] == 0) {
                 $pointsA = 100;
-            } else if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
+                $pointsB = -30;
+            } elseif ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
                 $pointsA = 0;
                 $pointsB = 0;
-            } else if ($m['statusMatchId'] == 3) {
+            } else {
                 if ($m['scoreA'] > $m['scoreB']) {
                     $pointsA = 100;
                     $pointsB = 0;
@@ -51,20 +57,28 @@ final class MatchsController extends AbstractController
                 }
             }
 
-            $nomEquipeA = $m['equipeA'];
-            $nomEquipeB = $m['equipeB'];
+            $classement[$m['equipeA']]['points'] += $pointsA;
+            $classement[$m['equipeA']]['matchs']++;
 
-            $classement[$nomEquipeA] = ($classement[$nomEquipeA] ?? 0) + $pointsA;
-            $classement[$nomEquipeB] = ($classement[$nomEquipeB] ?? 0) + $pointsB;
+            $classement[$m['equipeB']]['points'] += $pointsB;
+            $classement[$m['equipeB']]['matchs']++;
+        }
+
+        foreach ($classement as $equipe => &$data) {
+            $data['moyenne'] = $data['matchs'] > 0
+                ? round($data['points'] / $data['matchs'], 2)
+                : 0;
         }
 
         arsort($classement);
+
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
             'classement' => $classement,
         ]);
     }
+
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
     public function genererMatchsAleatoires(
