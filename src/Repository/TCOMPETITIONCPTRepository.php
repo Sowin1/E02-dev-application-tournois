@@ -110,30 +110,20 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
         return array_values($data);
     }
 
-    public function countCompetitionsSearch(string $q, string $field): int
+    public function countCompetitionsByName(string $q): int
     {
         $qb = $this->createQueryBuilder('c')
             ->select('COUNT(c.id)');
 
         if ($q !== '') {
-            $qLike = $q . '%';
-
-            if ($field === 'nom') {
-                $qb->andWhere('c.nom LIKE :q')->setParameter('q', $qLike);
-            } elseif ($field === 'lieu') {
-                $qb->andWhere('c.lieu LIKE :q')->setParameter('q', $qLike);
-            } elseif ($field === 'description') {
-                $qb->andWhere('c.description LIKE :q')->setParameter('q', $qLike);
-            } else {
-                $qb->andWhere('c.nom LIKE :q OR c.lieu LIKE :q OR c.description LIKE :q')
-                ->setParameter('q', $qLike);
-            }
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q.'%');
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
-    public function findCompetitionsSearch(string $q, string $field, int $limit, int $offset): array
+    public function findCompetitionsByName(string $q, int $limit, int $offset): array
     {
         $qb = $this->createQueryBuilder('c')
             ->orderBy('c.id', 'DESC')
@@ -141,18 +131,8 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             ->setFirstResult($offset);
 
         if ($q !== '') {
-            $qLike = $q . '%';
-
-            if ($field === 'nom') {
-                $qb->andWhere('c.nom LIKE :q')->setParameter('q', $qLike);
-            } elseif ($field === 'lieu') {
-                $qb->andWhere('c.lieu LIKE :q')->setParameter('q', $qLike);
-            } elseif ($field === 'description') {
-                $qb->andWhere('c.description LIKE :q')->setParameter('q', $qLike);
-            } else {
-                $qb->andWhere('c.nom LIKE :q OR c.lieu LIKE :q OR c.description LIKE :q')
-                ->setParameter('q', $qLike);
-            }
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q.'%');
         }
 
         return $qb->getQuery()->getResult();

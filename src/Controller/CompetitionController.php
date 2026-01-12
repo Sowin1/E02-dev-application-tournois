@@ -31,7 +31,7 @@ final class CompetitionController extends AbstractController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        $total = $competitionRepository->countCompetitionsSearch($q, $field);
+        $total = $competitionRepository->countCompetitionsByName($q);
         $pages = (int) ceil($total / $limit);
 
         if ($pages > 0 && $page > $pages) {
@@ -39,7 +39,7 @@ final class CompetitionController extends AbstractController
             $offset = ($page - 1) * $limit;
         }
 
-        $competitions = $competitionRepository->findCompetitionsSearch($q, $field, $limit, $offset);
+        $competitions = $competitionRepository->findCompetitionsByName($q, $limit, $offset);
 
         return $this->render('competition/index.html.twig', [
         'competitions' => $competitions,
