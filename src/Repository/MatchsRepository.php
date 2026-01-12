@@ -21,7 +21,8 @@ class MatchsRepository extends ServiceEntityRepository
     public function trouveEquipesParCompetition(int $competitionId): array
     {
         $matchs = $this->createQueryBuilder('m')
-        ->select('m.id, m.score, m.commentaire, m.statusMatchId, m.forfaitEquipeA, m.forfaitEquipeB, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB')
+        ->select('m.id, m.score, m.commentaire, m.statusMatchId, m.forfaitEquipeA, m.forfaitEquipeB, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB, 
+        ea.dateCreation AS dateA, eb.dateCreation AS dateB')
         ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
         ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
         ->where('m.competitionId = :cid')
@@ -47,7 +48,7 @@ class MatchsRepository extends ServiceEntityRepository
     {
         $matchs = $this->createQueryBuilder('m')
         ->select('m.id, m.score, m.commentaire, m.forfaitEquipeA, m.forfaitEquipeB, m.statusMatchId,
-                 ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB')
+                 ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB, ea.dateCreation AS dateA, eb.dateCreation AS dateB')
         ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
         ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
         ->where('m.competitionId = :cid')
