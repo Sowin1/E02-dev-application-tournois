@@ -62,7 +62,6 @@ final class MatchsController extends AbstractController
             } elseif ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
                 $pointsA = -30;
                 $pointsB = -30;
-
             } else {
                 $scoreA = $m['scoreA'];
                 $scoreB = $m['scoreB'];
