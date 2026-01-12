@@ -80,16 +80,20 @@ class ReinitialisationMotDePasseController extends AbstractController
         $temporaryPassword = bin2hex(random_bytes(4));
         $user->setMotDePasse($passwordHasher->hashPassword($user, $temporaryPassword));
         $this->entityManager->flush();
+        $organisateur = $this->getUser();
+
 
         $emailMessage = (new TemplatedEmail())
-        ->from(new Address($_ENV['MAILER_FROM'], 'Robot Clash'))
-        ->to($user->getEmail())
-        ->subject('Réinitialisation de votre mot de passe')
-        ->htmlTemplate('reinitialisation_motdepasse/email.html.twig')
-        ->context([
-            'temporaryPassword' => $temporaryPassword,
-            'user' => $user,
-        ]);
+            ->from(new Address($_ENV['MAILER_FROM'], 'Robot Clash'))
+            ->to($user->getEmail())
+            ->subject('Réinitialisation de votre mot de passe')
+            ->htmlTemplate('reinitialisation_motdepasse/email.html.twig')
+            ->context([
+                'temporaryPassword' => $temporaryPassword,
+                'user' => $user,
+                'organisateur' => $organisateur,
+
+            ]);
         $mailer->send($emailMessage);
 
         $this->addFlash('success', 'Email de réinitialisation envoyé à ' . $user->getEmail());
