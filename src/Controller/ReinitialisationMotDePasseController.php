@@ -43,7 +43,7 @@ class ReinitialisationMotDePasseController extends AbstractController
                 $this->entityManager->flush();
 
                 $emailMessage = (new TemplatedEmail())
-                    ->from(new Address('test@test.fr', 'Robot Clash'))
+                    ->from(new Address($_ENV['MAILER_FROM'], 'Robot Clash'))
                     ->to($user->getEmail())
                     ->subject('Réinitialisation de votre mot de passe')
                     ->htmlTemplate('reinitialisation_motdepasse/email_temp.html.twig')
@@ -82,7 +82,7 @@ class ReinitialisationMotDePasseController extends AbstractController
         $this->entityManager->flush();
 
         $emailMessage = (new TemplatedEmail())
-        ->from(new Address('test@test.fr', 'Robot Clash'))
+        ->from(new Address($_ENV['MAILER_FROM'], 'Robot Clash'))
         ->to($user->getEmail())
         ->subject('Réinitialisation de votre mot de passe')
         ->htmlTemplate('reinitialisation_motdepasse/email.html.twig')

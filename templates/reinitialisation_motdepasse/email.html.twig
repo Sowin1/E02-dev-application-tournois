@@ -1,9 +1,8 @@
-<h1>Hi!</h1>
+<h1>Bonjour {{ user.getPrenom() }} {{ user.getNom() }},</h1>
+<h3>Votre mot de passe à étè réinitialiser par un organisateur</h3>
+<hr>
+<p>Votre mot de passe temporaire :</p>
 
-<p>To reset your password, please visit the following link</p>
+<h2><strong>{{ temporaryPassword }}</strong></h2>
 
-<a href="{{ url('app_reset_password', {token: resetToken.token}) }}">{{ url('app_reset_password', {token: resetToken.token}) }}</a>
-
-<p>This link will expire in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>
-
-<p>Cheers!</p>
+<p>Veuillez le changer après votre connexion</p>
