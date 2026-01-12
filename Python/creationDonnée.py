@@ -16,8 +16,6 @@ conn = pymysql.connect(**config)
 cursor =conn.cursor()
 cursor.execute("DELETE FROM T_EQUIPE_EQP")
 cursor.execute(" DELETE FROM T_COMPETITION_CPT")
-cursor.execute(" DELETE FROM T_UTILISATEUR_UTL")
-
 noms_equipes = [
     "Nano Dragons", "Logic Aigles", "Techno Loups", "Or Aigles", "Magnetic Aigles",
     "Urbain Etoiles", "Furtif Pythons", "Cosmic Robots", "Giga Vikings", "Acier Loups",
@@ -401,6 +399,7 @@ adresses = [
     "8 Boulevard de Strasbourg, 31000 Toulouse",
     "15 Avenue de Lavaur, 31500 Toulouse"
 ]
+id_Organisateur = ""
 def creationUtilisateurs():
     
     listeMail=[]
