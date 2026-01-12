@@ -109,6 +109,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         };
     }
 
+    public function getRolesTexte(): string
+    {
+        return match ($this->role) {
+            1 => 'Organisateur',
+            default => 'Utilisateur',
+        };
+    }
+
     public function getPassword(): ?string
     {
         return $this->mot_de_passe;
