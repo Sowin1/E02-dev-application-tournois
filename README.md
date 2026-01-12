@@ -14,22 +14,27 @@
 
 </div>
 
+## Configuration initiale
+
+> [!WARNING]
+> La base de donnée doit être sur MariaDB
+
 ## Installation du projet
 <strong>Clonner le projet</strong> 
 ```
 git@gitlab-ce.iut.u-bordeaux.fr:timeunier/dev-application-tournois.git
 ```
 
-<strong>Ouvrez un terminal dans le dosier du projet `/dev-application-tournois`
+<strong>Ouvrez un terminal dans le dossier du projet `/dev-application-tournois`
 <br/>
 Executer la commande </strong> 
 ```
 ./setup.sh
 ```
- <strong>Selectionné </strong> <i> Initialisation des dépendances</i>
+<strong>Selectioné avec `1` l'option "Tout en un" puis suivait les indications. Cela installera tous les éléments nécessaires</strong>
 
- / BD : TODO
-
+> [!DANGER]
+> Certaines actions peuvent nécessiter un accès en tant que super-utilisateur (sudo)
 ---
 
 ## Lancer le projet en mode développeur
@@ -40,7 +45,7 @@ Executer la commande </strong>
 ```
 ./setup.sh
 ```
- <strong>Selectionné </strong> <i>Executer le projet en mode dev</i>
+ <strong>Selectionné <i>Executer le projet en mode dev</i> avec le numéro `3`</strong>
 
  ---
 

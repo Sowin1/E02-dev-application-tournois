@@ -6,10 +6,10 @@ from lorem_text import lorem
 import os
 import pymysql
 config = {
-    'host': 'info-titania',
-    'user': 'etu_kderobillard',
-    'password': 'Xh3mQrXN',
-    'database':'etu_kderobillard',
+    'host': os.getenv('DB_SERVEUR'),
+    'user': os.getenv('DB_UTILISATEUR'),
+    'password': os.getenv('DB_MDP'),
+    'database': os.getenv('DB_BASE'),
     'cursorclass': pymysql.cursors.DictCursor
 }
 conn = pymysql.connect(**config)
