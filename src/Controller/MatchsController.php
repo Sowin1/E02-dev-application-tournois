@@ -156,27 +156,14 @@ final class MatchsController extends AbstractController
         Request $request,
         MatchsRepository $rep
     ): Response {
-        $page = max(1, $request->query->getInt('page', 1));
-        $limit = 6;
-        $offset = ($page - 1) * $limit;
 
-        $total = $rep->countByCompetition($competitionId);
-        $pages = (int) ceil($total / $limit);
 
-        // sécurité si page trop grande
-        if ($pages > 0 && $page > $pages) {
-            $page = $pages;
-            $offset = ($page - 1) * $limit;
-        }
-
-        $matchs = $rep->trouveEquipesParCompetitionPagine($competitionId, $limit, $offset);
+        $matchs = $rep->trouveEquipesParCompetitionPagine($competitionId);
 
         return $this->render('matchs/commentaire.html.twig', [
-        'matchs' => $matchs,
-        'competitionId' => $competitionId,
-        'page' => $page,
-        'pages' => $pages,
-        'total' => $total,
+            'matchs' => $matchs,
+            'competitionId' => $competitionId,
+
         ]);
     }
 
@@ -196,7 +183,7 @@ final class MatchsController extends AbstractController
         }
 
         return $this->redirectToRoute('app_matchs_comm', [
-        'competitionId' => $match->getCompetitionId()
+            'competitionId' => $match->getCompetitionId()
         ]);
     }
     #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
