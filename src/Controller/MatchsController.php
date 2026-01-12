@@ -23,7 +23,6 @@ final class MatchsController extends AbstractController
         $classement = [];
 
         foreach ($matchs as $m) {
-
             if ($m['statusA'] != 1 || $m['statusB'] != 1) {
                 continue;
             }
