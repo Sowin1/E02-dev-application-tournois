@@ -3,11 +3,13 @@ from hashlib import sha256
 import pymysql
 import datetime
 from lorem_text import lorem
+import os
+import pymysql
 config = {
-    'host': 'info-titania',
-    'user': 'etu_mdavy',
-    'password': '8Bx8S3KA',
-    'database': 'etu_mdavy',
+    'host': os.getenv('DB_HOST'),
+    'user': os.getenv('DB_USER'),
+    'password': os.getenv('DB_PASSWORD'),
+    'database': os.getenv('DB_NAME'),
     'cursorclass': pymysql.cursors.DictCursor
 }
 conn = pymysql.connect(**config)
@@ -15,7 +17,15 @@ cursor =conn.cursor()
 cursor.execute("DELETE FROM T_EQUIPE_EQP")
 cursor.execute(" DELETE FROM T_COMPETITION_CPT")
 cursor.execute(" DELETE FROM T_UTILISATEUR_UTL")
-
+cursor.execute("DELETE FROM T_STATUTEQUIPE_SEQ")
+cursor.execute(" DELETE FROM T_STATUTSMATCH_STM")
+cursor.execute(" DELETE FROM T_ROLE_ROL")
+cursor.execute("""
+INSERT INTO `T_ROLE_ROL` (`ROL_Id`, `ROL_Nom`) VALUES (NULL, 'Organisateur'), (NULL, 'Utilisateur');
+INSERT INTO `T_STATUTEQUIPE_SEQ` (`SEQ_Id`, `SEQ_Etat`) VALUES (NULL, 'Acceptee'), (NULL, 'En attente'),(NULL, 'Refusée');
+INSERT INTO `T_STATUTSMATCH_STM` (`STM_Id`, `STM_Nom`) VALUES (NULL, 'A venir'), (NULL, 'Annule');
+INSERT INTO `T_STATUTSMATCH_STM` (`STM_Id`, `STM_Nom`) VALUES (NULL, 'Termine');
+""")
 noms_equipes = [
     "Nano Dragons", "Logic Aigles", "Techno Loups", "Or Aigles", "Magnetic Aigles",
     "Urbain Etoiles", "Furtif Pythons", "Cosmic Robots", "Giga Vikings", "Acier Loups",
