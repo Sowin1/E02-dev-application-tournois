@@ -19,40 +19,36 @@ final class MatchsController extends AbstractController
     public function tousLesMatchs(int $competitionId, MatchsRepository $rep): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
-
         $classement = [];
         $pointsA = 0;
         $pointsB = 0;
-
         foreach ($matchs as $m) {
             if ($m['statusA'] != 1 || $m['statusB'] != 1) {
                 continue;
             }
-
             if (!isset($classement[$m['equipeA']])) {
                 $classement[$m['equipeA']] = [
                     'points' => 0,
                     'matchs' => 0,
                     'bp' => 0,
                     'bc' => 0,
-                    'diff' => 0
+                    'diff' => 0,
+                    'dateCreation' => $m['dateA']
                 ];
             }
-
             if (!isset($classement[$m['equipeB']])) {
                 $classement[$m['equipeB']] = [
                     'points' => 0,
                     'matchs' => 0,
                     'bp' => 0,
                     'bc' => 0,
-                    'diff' => 0
+                    'diff' => 0,
+                    'dateCreation' => $m['dateB']
                 ];
             }
-
             if ($m['statusMatchId'] != 3) {
                 continue;
             }
-
             if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
                 $pointsA = -30;
                 $classement[$m['equipeB']]['matchs']--;
@@ -65,13 +61,10 @@ final class MatchsController extends AbstractController
             } else {
                 $scoreA = $m['scoreA'];
                 $scoreB = $m['scoreB'];
-
                 $classement[$m['equipeA']]['bp'] += $scoreA;
                 $classement[$m['equipeA']]['bc'] += $scoreB;
-
                 $classement[$m['equipeB']]['bp'] += $scoreB;
                 $classement[$m['equipeB']]['bc'] += $scoreA;
-
                 if ($m['scoreA'] > $m['scoreB']) {
                     $pointsA = 100;
                     $pointsB = 0;
@@ -86,16 +79,11 @@ final class MatchsController extends AbstractController
 
             $classement[$m['equipeA']]['points'] += $pointsA;
             $classement[$m['equipeA']]['matchs']++;
-
             $classement[$m['equipeB']]['points'] += $pointsB;
             $classement[$m['equipeB']]['matchs']++;
         }
-
-        foreach ($classement as &$c) {
-            $c['diff'] = $c['bp'] - $c['bc'];
-        }
-
         foreach ($classement as $equipe => &$data) {
+            $data['diff'] = $data['bp'] - $data['bc'];
             if ($data['matchs'] > 0) {
                 $data['moyenne'] = round($data['points'] / $data['matchs'], 2);
             } else {
@@ -103,7 +91,33 @@ final class MatchsController extends AbstractController
             }
         }
 
-        arsort($classement);
+        uasort($classement, function ($a, $b) {
+            if ($a['points'] > $b['points']) {
+                return -1;
+            }
+            if ($a['points'] < $b['points']) {
+                return 1;
+            }
+            if ($a['diff'] > $b['diff']) {
+                return -1;
+            }
+            if ($a['diff'] < $b['diff']) {
+                return 1;
+            }
+            if ($a['bp'] > $b['bp']) {
+                return -1;
+            }
+            if ($a['bp'] < $b['bp']) {
+                return 1;
+            }
+            if ($a['dateCreation'] < $b['dateCreation']) {
+                return -1;
+            }
+            if ($a['dateCreation'] > $b['dateCreation']) {
+                return 1;
+            }
+            return 0;
+        });
 
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
