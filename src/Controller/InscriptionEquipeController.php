@@ -48,4 +48,14 @@ final class InscriptionEquipeController extends AbstractController
             'FormulaireInscriptionEquipe' => $formulaire->createView(),
         ]);
     }
+    #[Route('/mesEquipes/{id}', name: 'app_utilisateur_equipe', methods: ['GET', 'POST'])]
+    public function getMesEquipes(Request $request, EntityManagerInterface $entityManager, $id): Response
+    {
+        $equipes = $entityManager
+            ->getRepository(Equipe::class)
+            ->findByUserId($id);
+        return $this->render('inscription_equipe/mesEquipes.html.twig', [
+            'equipes' => $equipes
+        ]);
+    }
 }
