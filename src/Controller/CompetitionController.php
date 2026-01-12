@@ -57,7 +57,6 @@ final class CompetitionController extends AbstractController
             'q' => $q,
             'field' => $field,
         ]);
-
     }
 
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
