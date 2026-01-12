@@ -75,7 +75,7 @@
 						<ul class="p-2 text-sm font-medium" aria-labelledby="user-menu-button">
 							{% if is_granted('ROLE_USER') %}
 								<li>
-									<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+									<a href="{{ path('app_utilisateur_equipe', {id : app.user.id}) }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 										Mes équipes
 									</a>
 								</li>
