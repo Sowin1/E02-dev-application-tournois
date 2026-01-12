@@ -20,7 +20,7 @@ use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
-#[Route('/renitialisation-motdepasse')]
+#[Route('/renitialisation_motdepasse')]
 class ResetPasswordController extends AbstractController
 {
     use ResetPasswordControllerTrait;
@@ -34,7 +34,7 @@ class ResetPasswordController extends AbstractController
     /**
      * Display & process form to request a password reset.
      */
-    #[Route('', name: 'app_requete_motdepasse_oublié')]
+    #[Route('', name: 'app_requete_motdepasse_oublie')]
     public function request(Request $request, MailerInterface $mailer, TranslatorInterface $translator): Response
     {
         $form = $this->createForm(ResetPasswordRequestFormType::class);
@@ -64,7 +64,7 @@ class ResetPasswordController extends AbstractController
             $resetToken = $this->resetPasswordHelper->generateFakeResetToken();
         }
 
-        return $this->render('reset_password/check_email.html.twig', [
+        return $this->render('renitialisation_motdepasse/check_email.html.twig', [
             'resetToken' => $resetToken,
         ]);
     }
@@ -123,7 +123,7 @@ class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('app_connexion');
         }
 
-        return $this->render('reset_password/reset.html.twig', [
+        return $this->render('renitialisation_motdepasse/reset.html.twig', [
             'resetForm' => $form,
         ]);
     }
@@ -159,7 +159,7 @@ class ResetPasswordController extends AbstractController
             ->from(new Address('test@test.fr', 'Robot Clash'))
             ->to((string) $user->getEmail())
             ->subject('Your password reset request')
-            ->htmlTemplate('reset_password/email.html.twig')
+            ->htmlTemplate('renitialisation_motdepasse/email.html.twig')
             ->context([
                 'resetToken' => $resetToken,
             ])
