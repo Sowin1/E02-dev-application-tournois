@@ -44,13 +44,17 @@
 				<tr>
 					<th>Équipe</th>
 					<th>Points</th>
+					<th>Nombre de matchs joués</th>
 				</tr>
-				{% for equipe, points in classement %}
-					<tr>
-						<td>{{ equipe }}</td>
-						<td>{{ points }}</td>
-					</tr>
-				{% endfor %}
+				<tbody>
+					{% for equipe, data in classement %}
+						<tr>
+							<td>{{ equipe }}</td>
+							<td>{{ data.moyenne }}</td>
+							<td>{{ data.matchs }}</td>
+						</tr>
+					{% endfor %}
+				</tbody>
 			</table>
 
 
