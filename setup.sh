@@ -88,6 +88,7 @@ function toutEnUn() {
   configSQL
   sqlRemplissage
   creationOrga
+  installDep
 }
 
 function installDep(){
