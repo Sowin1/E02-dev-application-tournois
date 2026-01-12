@@ -87,8 +87,12 @@ function toutEnUn() {
   fi
 
   configSQL
+<<<<<<< HEAD
+  #sqlRemplissage
+=======
   creaData
   sqlRemplissage
+>>>>>>> origin
   creationOrga
   installDep
 }
