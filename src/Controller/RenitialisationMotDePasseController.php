@@ -175,6 +175,7 @@ class RenitialisationMotDePasseController extends AbstractController
         TranslatorInterface $translator
     ): Response {
         $user = $userRepository->find($id);
+        $user = $userRepository->find($id);
         if (!$user) {
             $this->addFlash('reset_password_error', "L'utilisateur avec l'ID $id n'a pas été trouvé.");
             return $this->redirectToRoute('app_requete_motdepasse_oublie');
