@@ -21,14 +21,33 @@ final class MatchsController extends AbstractController
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
 
         $classement = [];
+        $pointsA = 0;
+        $pointsB = 0;
 
         foreach ($matchs as $m) {
             if ($m['statusA'] != 1 || $m['statusB'] != 1) {
                 continue;
             }
 
-            $classement[$m['equipeA']] ??= ['points' => 0, 'matchs' => 0];
-            $classement[$m['equipeB']] ??= ['points' => 0, 'matchs' => 0];
+            if (!isset($classement[$m['equipeA']])) {
+                $classement[$m['equipeA']] = [
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0
+                ];
+            }
+
+            if (!isset($classement[$m['equipeB']])) {
+                $classement[$m['equipeB']] = [
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0
+                ];
+            }
 
             if ($m['statusMatchId'] != 3) {
                 continue;
@@ -36,14 +55,23 @@ final class MatchsController extends AbstractController
 
             if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
                 $pointsA = -30;
-                $pointsB = 100;
+                $classement[$m['equipeB']]['matchs']--;
             } elseif ($m['forfaitEquipeB'] == 1 && $m['forfaitEquipeA'] == 0) {
-                $pointsA = 100;
                 $pointsB = -30;
+                $classement[$m['equipeA']]['matchs']--;
             } elseif ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
-                $pointsA = 0;
-                $pointsB = 0;
+                $pointsA = -30;
+                $pointsB = -30;
             } else {
+                $scoreA = $m['scoreA'];
+                $scoreB = $m['scoreB'];
+
+                $classement[$m['equipeA']]['bp'] += $scoreA;
+                $classement[$m['equipeA']]['bc'] += $scoreB;
+
+                $classement[$m['equipeB']]['bp'] += $scoreB;
+                $classement[$m['equipeB']]['bc'] += $scoreA;
+
                 if ($m['scoreA'] > $m['scoreB']) {
                     $pointsA = 100;
                     $pointsB = 0;
@@ -61,6 +89,10 @@ final class MatchsController extends AbstractController
 
             $classement[$m['equipeB']]['points'] += $pointsB;
             $classement[$m['equipeB']]['matchs']++;
+        }
+
+        foreach ($classement as &$c) {
+            $c['diff'] = $c['bp'] - $c['bc'];
         }
 
         foreach ($classement as $equipe => &$data) {
@@ -223,6 +255,23 @@ final class MatchsController extends AbstractController
         }
 
         $match->setStatusMatchId(3);
+        $em->flush();
+
+        return $this->redirectToRoute('app_matchs', [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+
+    #[Route('/matchs/{id}/supprimer', name: 'app_match_supprimer', methods: ['POST'])]
+    public function supprimerMatch(int $id, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(Matchs::class)->find($id);
+
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+
+        $match->setStatusMatchId(2);
         $em->flush();
 
         return $this->redirectToRoute('app_matchs', [

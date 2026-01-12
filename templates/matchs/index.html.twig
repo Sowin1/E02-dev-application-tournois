@@ -30,6 +30,11 @@
 								Terminer
 							</button>
 						</form>
+						<form method="post" action="{{ path('app_match_supprimer', { id: match.id }) }}">
+							<button class="px-3 py-1 bg-blue-500 text-white rounded">
+								Supprimer la rencontre
+							</button>
+						</form>
 					{% endif %}
 					| Score :
 					{{ match.score }}
@@ -45,6 +50,7 @@
 					<th>Équipe</th>
 					<th>Points</th>
 					<th>Nombre de matchs joués</th>
+					<th>Différence de buts marqués vs buts encaissés</th>
 				</tr>
 				<tbody>
 					{% for equipe, data in classement %}
@@ -52,6 +58,7 @@
 							<td>{{ equipe }}</td>
 							<td>{{ data.moyenne }}</td>
 							<td>{{ data.matchs }}</td>
+							<td>{{ data.diff }}</td>
 						</tr>
 					{% endfor %}
 				</tbody>
