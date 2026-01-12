@@ -168,45 +168,7 @@ class RenitialisationMotDePasseController extends AbstractController
     }
 
     #[Route('/organisateur/reinitialiser_motdepasse_utilisateur/{id}', name: 'app_orga_reinitialiser_motdepasse_pour_utilisateur')]
-    public function resetForUser(
-        int $id, // On récupère l'ID sous forme d'entier
-        UserRepository $userRepository,
-        MailerInterface $mailer,
-        TranslatorInterface $translator
-    ): Response {
-        // Chargement manuel depuis le repository
-        $user = $userRepository->find($id);
-
-        if (!$user) {
-            $this->addFlash('reset_password_error', "L'utilisateur avec l'ID $id n'a pas été trouvé.");
-            return $this->redirectToRoute('app_requete_motdepasse_oublie');
-        }
-
-        try {
-            $resetToken = $this->resetPasswordHelper->generateResetToken($user);
-        } catch (ResetPasswordExceptionInterface $e) {
-            $this->addFlash('reset_password_error', $translator->trans($e->getReason(), [], 'ResetPasswordBundle'));
-            return $this->redirectToRoute('app_requete_motdepasse_oublie');
-        }
-
-        $email = (new TemplatedEmail())
-            ->from(new Address('test@test.fr', 'Robot Clash'))
-            ->to((string) $user->getEmail())
-            ->subject('Réinitialisation de votre mot de passe')
-            ->htmlTemplate('renitialisation_motdepasse/email.html.twig')
-            ->context(['resetToken' => $resetToken]);
-
-        $mailer->send($email);
-
-        $this->addFlash('success', 'Email envoyé avec succès à ' . $user->getEmail());
-
-        return $this->redirectToRoute('app_requete_motdepasse_oublie');
-    }
-
-<<<<<<< Updated upstream
-=======
-    #[Route('/organisateur/reinitialiser_motdepasse_utilisateur/{id}', name: 'app_orga_reinitialiser_motdepasse_pour_utilisateur')]
-    public function resetForUser(
+    public function reinitialiserUtilisateur(
         int $id, // On récupère l'ID sous forme d'entier
         UserRepository $userRepository,
         MailerInterface $mailer,
@@ -239,7 +201,6 @@ $user = $userRepository->find($id);
         return $this->redirectToRoute('app_requete_motdepasse_oublie');
     }
 
->>>>>>> Stashed changes
     private function processSendingPasswordResetEmail(string $emailFormData, MailerInterface $mailer, TranslatorInterface $translator): RedirectResponse
     {
         $user = $this->entityManager->getRepository(User::class)->findOneBy([
