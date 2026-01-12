@@ -4,37 +4,35 @@
 {% endblock %}
 
 {% block body %}
-	<h1 class="text-2xl font-bold mb-6">Modifier les scores</h1>
+<h1 class="text-2xl font-bold mb-6">Modifier les scores</h1>
 
-	{% if is_granted('ROLE_ORGANISATEUR') %}
-		<div>
-			<table>
-				<thead>
-					<tr>
-						<th>Équipe A</th>
-						<th>Équipe B</th>
-						<th>Score</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-				<tbody>
-					{% for match in matchs %}
+{% if is_granted('ROLE_ORGANISATEUR') %}
+	<div>
+		<table>
+			<thead>
+				<tr>
+					<th>Équipe A</th>
+					<th>Équipe B</th>
+					<th>Score</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for match in matchs %}
+					{% if match.statusA == 1 and match.statusB == 1 %}
 						<tr>
-							<td>{{ match.equipeA.nom }}</td>
-							<td>{{ match.equipeB.nom }}</td>
+							<td>{{ match.equipeA }}</td>
+							<td>{{ match.equipeB }}</td>
 							<td>
-								<form method="post" action="{{ path('app_score_maj', { id: match.id }) }}">
-									<input type="text" name="score" value="{{ match.score }}"></td>
-							</td>
-							<td>
-								<button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
-									Mettre à jour
-								</button>
+								<form action="{{ path('app_score_maj', {'id': match.id}) }}" method="POST">
+									<input type="number" name="scoreA" value="{{ match.scoreA }}">
+									<input type="number" name="scoreB" value="{{ match.scoreB }}">
+									<button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Mettre à jour</button>
+								</form>
 							</td>
 						</tr>
-					</form>
+					</tbody>
 				</tbody>
-			</td>
-		</tr>
-	{% endfor %}
-</tbody></table></div>{% else %}<p class="text-red-500">⛔ Accès réservé aux organisateurs</p>{% endif %}{% endblock %}
+			</tbody>
+		</td>
+	</tr>
+{% endif %}{% endfor %}</form></tbody></table></div>{% else %}<p class="text-red-500">⛔ Accès réservé aux organisateurs</p>{% endif %}{% endblock %}

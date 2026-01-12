@@ -4,39 +4,49 @@ namespace App\Controller;
 
 use App\Entity\Matchs;
 use App\Entity\Equipe;
+use App\Repository\MatchsRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use PhpParser\Node\Stmt\Else_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+use App\Repository\MatchRepository;
 
 final class MatchsController extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
-    public function tousLesMatchs(
-        int $competitionId,
-        EntityManagerInterface $em
-    ): Response {
-        $matchs = $em->getRepository(Matchs::class)->findBy([
-            'competitionId' => $competitionId,
-        ]);
-        $matchsAvecNoms = [];
-        foreach ($matchs as $match) {
-            $matchsAvecNoms[] = [
-                'id' => $match->getId(),
-                'equipeA' => $em->getRepository(Equipe::class)->find($match->getEquipeAId()),
-                'equipeB' => $em->getRepository(Equipe::class)->find($match->getEquipeBId()),
-                'score' => $match->getScore(),
-                'commentaire' => $match->getCommentaire(),
-            ];
+    public function tousLesMatchs(int $competitionId, MatchsRepository $rep): Response
+    {
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $classement = [];
+        foreach ($matchs as $m) {
+            if ($m['statusA'] != 1 || $m['statusB'] != 1) {
+                continue;
+            }
+            if ($m['scoreA'] > $m['scoreB']) {
+                $pointsA = 100;
+                $pointsB = 0;
+            } elseif ($m['scoreA'] < $m['scoreB']) {
+                $pointsA = 0;
+                $pointsB = 100;
+            } else {
+                $pointsA = 30;
+                $pointsB = 30;
+            }
+            $classement[$m['equipeA']] = ($classement[$m['equipeA']] ?? 0) + $pointsA;
+            $classement[$m['equipeB']] = ($classement[$m['equipeB']] ?? 0) + $pointsB;
         }
-
+        arsort($classement);
         return $this->render('matchs/index.html.twig', [
-            'matchs' => $matchsAvecNoms,
+            'matchs' => $matchs,
             'competitionId' => $competitionId,
+            'classement' => $classement,
         ]);
     }
 
+
+    #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
     public function genererMatchsAleatoires(
         int $competitionId,
         EntityManagerInterface $em
@@ -62,9 +72,10 @@ final class MatchsController extends AbstractController
                 $match->setEquipeAId($equipeA->getId());
                 $match->setEquipeBId($equipeB->getId());
                 $match->setCompetitionId($competitionId);
+                $match->setForfaitEquipeA(0);
+                $match->setForfaitEquipeB(0);
                 $match->setScore('0-0');
                 $match->setCommentaire('');
-
                 $em->persist($match);
             }
         }
@@ -76,22 +87,10 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/matchs/{competitionId}/scores', name: 'app_matchs_scores')]
-    public function scores(int $competitionId, EntityManagerInterface $em): Response
+    public function scores(int $competitionId, MatchsRepository $rep): Response
     {
-        $matchs = $em->getRepository(Matchs::class)->findBy(['competitionId' => $competitionId]);
-        $matchsAvecNoms = [];
-        foreach ($matchs as $match) {
-            $matchsAvecNoms[] = [
-                'id' => $match->getId(),
-                'equipeA' => $em->getRepository(Equipe::class)->find($match->getEquipeAId()),
-                'equipeB' => $em->getRepository(Equipe::class)->find($match->getEquipeBId()),
-                'score' => $match->getScore(),
-                'commentaire' => $match->getCommentaire(),
-            ];
-        }
-
         return $this->render(view: 'matchs/score.html.twig', parameters: [
-            'matchs' => $matchsAvecNoms,
+            'matchs' => $rep->trouveEquipesParCompetition($competitionId),
             'competitionId' => $competitionId
         ]);
     }
@@ -105,9 +104,11 @@ final class MatchsController extends AbstractController
             throw $this->createNotFoundException('Match introuvable');
         }
 
-        $nouveauScore = $request->request->get('score');
-        if ($nouveauScore) {
-            $match->setScore(score: $nouveauScore);
+        $scoreEquipeA = $request->request->get('scoreA', 0);
+        $scoreEquipeB = $request->request->get('scoreB', 0);
+
+        if ($scoreEquipeA != null && $scoreEquipeB != null) {
+            $match->setScore($scoreEquipeA . '-' . $scoreEquipeB);
             $em->flush();
         }
 
@@ -117,22 +118,10 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/matchs/{competitionId}/commentaire', name: 'app_matchs_comm')]
-    public function commentaires(int $competitionId, EntityManagerInterface $em): Response
+    public function commentaires(int $competitionId, MatchsRepository $rep): Response
     {
-        $matchs = $em->getRepository(Matchs::class)->findBy(['competitionId' => $competitionId]);
-        $matchsAvecNoms = [];
-        foreach ($matchs as $match) {
-            $matchsAvecNoms[] = [
-                'id' => $match->getId(),
-                'equipeA' => $em->getRepository(Equipe::class)->find($match->getEquipeAId()),
-                'equipeB' => $em->getRepository(Equipe::class)->find($match->getEquipeBId()),
-                'score' => $match->getScore(),
-                'commentaire' => $match->getCommentaire(),
-            ];
-        }
-
         return $this->render(view: 'matchs/commentaire.html.twig', parameters: [
-            'matchs' => $matchsAvecNoms,
+            'matchs' => $rep->trouveEquipesParCompetition($competitionId),
             'competitionId' => $competitionId
         ]);
     }
@@ -152,6 +141,32 @@ final class MatchsController extends AbstractController
             $em->flush();
         }
 
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
+    public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $match->setForfaitEquipeA(1);
+        $em->flush();
+        return $this->redirectToRoute(route: 'app_matchs', parameters: [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
+    public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
+    {
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $match->setForfaitEquipeB(1);
+        $em->flush();
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
         ]);

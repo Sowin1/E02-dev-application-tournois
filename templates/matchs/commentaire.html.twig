@@ -1,7 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Scores des matchs
-{% endblock %}
+{% block title %}Commentaire des matchs{% endblock %}
 
 {% block body %}
 	<h1 class="text-2xl font-bold mb-6">Modifier les commentaires de matchs</h1>
@@ -19,8 +18,8 @@
 				<tbody>
 					{% for match in matchs %}
 						<tr>
-							<td>{{ match.equipeA.nom }}</td>
-							<td>{{ match.equipeB.nom }}</td>
+							<td>{{ match.equipeA }}</td>
+							<td>{{ match.equipeB }}</td>
 							<td>
 								<form method="post" action="{{ path('app_comm_maj', { id: match.id }) }}">
 									<input type="text" name="commentaire" value="{{ match.commentaire }}"></td>

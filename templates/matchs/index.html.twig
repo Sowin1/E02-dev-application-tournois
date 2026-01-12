@@ -1,33 +1,64 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello MatchsController!
-{% endblock %}
+{% block title %}Matchs{% endblock %}
 
 {% block body %}
 	<div class="rounded bg-white px-10 py-8 text-center shadow">
 		<div class="space-y-2">
 			{% for match in matchs %}
-				Équipe
-				{{ match.equipeA.nom }}
-				vs
-				{{ match.equipeB.nom }}
-				| Score :
-				{{ match.score }}
-        | Commentaire :
-				{{ match.commentaire }}
-				<br>
+				{% if match.statusA == 1 and match.statusB == 1 %}
+					Équipe
+					{{ match.equipeA }}
+					{% if is_granted('ROLE_ORGANISATEUR') %}
+						{% if match.forfaitEquipeA == 0 %}
+							->
+							<a href="{{ path('app_equipe_forfaitA', { id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+								Forfait
+							</a>
+						{% endif %}
+						vs
+						{{ match.equipeB }}
+						{% if match.forfaitEquipeB == 0 %}
+							->
+							<a href="{{ path('app_equipe_forfaitB', { id: match.id }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+								Forfait
+							</a>
+						{% endif %}
+					{% endif %}
+					| Score :
+					{{ match.score }}
+					| Commentaire :
+					{{ match.commentaire }}
+					<br>
+				{% endif %}
 			{% endfor %}
+
+			<h2>Classement</h2>
+			<table>
+				<tr>
+					<th>Équipe</th>
+					<th>Points</th>
+				</tr>
+				{% for equipe, points in classement %}
+					<tr>
+						<td>{{ equipe }}</td>
+						<td>{{ points }}</td>
+					</tr>
+				{% endfor %}
+			</table>
+
+
 			{% if is_granted('ROLE_ORGANISATEUR') %}
-				<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}"
-        class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+				<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
 					Modifier les scores
 				</a>
-        <a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}"
-        class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+				<a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
 					Modifier les commentaires du match
+				</a>
+				<a href="{{ path('app_matchs_generer', { competitionId: competitionId }) }}" class="rounded bg-emerald-500 px-6 py-2 text-sm font-medium text-black hover:opacity-90">
+					Générer les matchs
 				</a>
 			</div>
 		</div>
 	{% endif %}
-
 {% endblock %}
