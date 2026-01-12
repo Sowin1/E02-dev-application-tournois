@@ -18,17 +18,15 @@ class MatchsRepository extends ServiceEntityRepository
         parent::__construct($registry, Matchs::class);
     }
 
-    public function trouveEquipesParCompetitionPagine(int $competitionId, int $limit, int $offset): array
+    public function trouveEquipesParCompetition(int $competitionId): array
     {
         $matchs = $this->createQueryBuilder('m')
-        ->select('m.id, m.score, m.commentaire, m.forfaitEquipeA, m.forfaitEquipeB, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB')
+        ->select('m.id, m.score, m.commentaire, m.statusMatchId, m.forfaitEquipeA, m.forfaitEquipeB, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB')
         ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
         ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
         ->where('m.competitionId = :cid')
         ->setParameter('cid', $competitionId)
         ->orderBy('m.id', 'DESC')
-        ->setFirstResult($offset)
-        ->setMaxResults($limit)
         ->getQuery()
         ->getArrayResult();
 
@@ -42,8 +40,6 @@ class MatchsRepository extends ServiceEntityRepository
 
         return $matchs;
     }
-
-
 
     public function countByCompetition(int $competitionId): int
     {
