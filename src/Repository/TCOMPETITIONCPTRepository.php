@@ -109,4 +109,32 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         return array_values($data);
     }
+
+    public function countCompetitionsByName(string $q): int
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->select('COUNT(c.id)');
+
+        if ($q !== '') {
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q . '%');
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    public function findCompetitionsByName(string $q, int $limit, int $offset): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->orderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($q !== '') {
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q . '%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

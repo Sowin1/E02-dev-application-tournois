@@ -24,32 +24,40 @@ final class CompetitionController extends AbstractController
         TCOMPETITIONCPTRepository $competitionRepository,
         EquipeRepository $equipeRepository
     ): Response {
+        $q = trim($request->query->get('q', ''));
+        $field = $request->query->get('field', 'all');
+
         $page = max(1, $request->query->getInt('page', 1));
-        $limit = 6;
+        $limit = 10;
         $offset = ($page - 1) * $limit;
 
-
-        $total = $competitionRepository->count([]);
-
-
-        $competitions = $competitionRepository->findBy(
-            [],
-            ['id' => 'DESC'],
-            $limit,
-            $offset
-        );
-
+        $total = $competitionRepository->countCompetitionsByName($q);
         $pages = (int) ceil($total / $limit);
 
+        if ($pages > 0 && $page > $pages) {
+            $page = $pages;
+            $offset = ($page - 1) * $limit;
+        }
+
+        $competitions = $competitionRepository->findCompetitionsByName($q, $limit, $offset);
+
+        $equipes = $equipeRepository->getAll();
+
+        foreach ($equipes as $equipe) {
+            $membres = json_decode($equipe->getMembres(), true);
+            $equipe->membresArray = $membres ?? [];
+        }
+
         return $this->render('competition/index.html.twig', [
-        'competitions' => $competitions,
-        'equipes' => $equipeRepository->getAll(),
-        'page' => $page,
-        'pages' => $pages,
+            'competitions' => $competitions,
+            'equipes' => $equipeRepository->getAll(),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'q' => $q,
+            'field' => $field,
         ]);
     }
-
-
 
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
     public function edit(int $id, TCOMPETITIONCPTRepository $repo)

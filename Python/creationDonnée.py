@@ -6,18 +6,16 @@ from lorem_text import lorem
 import os
 import pymysql
 config = {
-    'host': os.getenv('DB_HOST'),
-    'user': os.getenv('DB_USER'),
-    'password': os.getenv('DB_PASSWORD'),
-    'database': os.getenv('DB_NAME'),
+    'host': os.getenv('DB_SERVEUR'),
+    'user': os.getenv('DB_UTILISATEUR'),
+    'password': os.getenv('DB_MDP'),
+    'database': os.getenv('DB_BASE'),
     'cursorclass': pymysql.cursors.DictCursor
 }
 conn = pymysql.connect(**config)
 cursor =conn.cursor()
 cursor.execute("DELETE FROM T_EQUIPE_EQP")
 cursor.execute(" DELETE FROM T_COMPETITION_CPT")
-cursor.execute(" DELETE FROM T_UTILISATEUR_UTL")
-
 noms_equipes = [
     "Nano Dragons", "Logic Aigles", "Techno Loups", "Or Aigles", "Magnetic Aigles",
     "Urbain Etoiles", "Furtif Pythons", "Cosmic Robots", "Giga Vikings", "Acier Loups",
@@ -401,6 +399,7 @@ adresses = [
     "8 Boulevard de Strasbourg, 31000 Toulouse",
     "15 Avenue de Lavaur, 31500 Toulouse"
 ]
+id_Organisateur = ""
 def creationUtilisateurs():
     
     listeMail=[]
@@ -477,7 +476,8 @@ for i in range(400):
         for i in range(4):
             prenom=random.choice(prenoms)
             nom=random.choice(noms_famille)
-            membre.append(str([prenom+"@"+random.choice(domaines),prenom,nom]))
+            domaine=random.choice(domaines)
+            membre.append({"'email'": prenom + "@" + domaine, "'prenom'": prenom, "'nom'": nom})
 
     cursor.execute("SELECT * FROM `T_UTILISATEUR_UTL` WHERE ROL_Id = 2")
     listeUser = cursor.fetchall()

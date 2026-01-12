@@ -5,6 +5,7 @@ PURPLE='\033[1;35m'
 YELLOW='\033[1;33m'
 NC=$'\033[0m'
 
+
 utilisateur=""
 mdp=""
 serveur=""
@@ -86,8 +87,10 @@ function toutEnUn() {
   fi
 
   configSQL
+  creaData
   sqlRemplissage
   creationOrga
+  installDep
 }
 
 function installDep(){
@@ -259,13 +262,13 @@ sqlInit() {
 
 sqlRemplissage(){
   echo -e "${BLUE} Remplissage de la base de donnée en cours...${NC}"
-  rm -rf ./Python/.venv >/dev/null 2>&1
-  python3 -m venv ./Python/.venv >/dev/null 2>&1
-  source ./Python/.venv/bin/activate >/dev/null 2>&1
-  ./Python/.venv/bin/pip install pymysql lorem-text >/dev/null 2>&1
-  ./Python/.venv/bin/python ./Python/creationDonnée.py >/dev/null 2>&1
-  deactivate >/dev/null 2>&1
-  rm -rf ./Python/.venv >/dev/null 2>&1
+  rm -rf ./Python/.venv 
+  python3 -m venv ./Python/.venv 
+  source ./Python/.venv/bin/activate 
+  ./Python/.venv/bin/pip install pymysql lorem-text 
+  ./Python/.venv/bin/python ./Python/creationDonnée.py 
+  deactivate 
+  rm -rf ./Python/.venv
 } 
 
 creationOrga(){
