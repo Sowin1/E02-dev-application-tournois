@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -443,16 +444,18 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
-    public function exportICAL(int $competitionId,MatchsRepository $rep){
+    public function exportICAL(int $competitionId,MatchsRepository $rep, EntityManager $em){
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $equipes = $em->getRepository(Equipe::class)
+            ->findBy(['competitionId' => $competitionId]);
         foreach ($matchs as $match => $value) {
-        $date_debut = $match.;
+        $date_debut = $match->horaire;
         [$anneDeb, $moisDeb,$jourEtAutreDeb] = explode('-', string: $date_debut);
         [$jourDeb,$tempsDeb] = explode(" ",$jourEtAutreDeb);
         [$heureDeb,$minutesDeb,$secondesDeb] = explode(":",$tempsDeb);
-        $date_fin = "2026-01-13 20:36:51";
+        $date_fin = $match->horaire;
         [$anneFin, $moisFin,$jourEtAutreFin] = explode('-', string: $date_fin);
         [$jourFin,$tempsFin] = explode(" ",$jourEtAutreFin);
         [$heureFin,$minutesFin,$secondesFin] = explode(":",$tempsFin);
