@@ -392,5 +392,4 @@ final class MatchsController extends AbstractController
         $em->flush();
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
-
 }
