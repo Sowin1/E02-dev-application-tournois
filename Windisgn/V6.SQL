@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS T_MATCH_MTC
    MTC_Score CHAR(32) NULL,
    MTC_ForfaitEquipeA  tinyint(1) not null,
    MTC_ForfaitEquipeB  tinyint(1) not null,
-   MTC_Horaire DATETIME NOT NULL
+   MTC_Horaire DATETIME NULL
    , PRIMARY KEY (MTC_Id) 
  ) 
  comment = "";
