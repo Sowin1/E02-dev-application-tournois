@@ -16,7 +16,8 @@ use Symfony\Component\HttpFoundation\Request;
 final class MatchsController extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
-    public function tousLesMatchs(int $competitionId, MatchsRepository $rep): Response
+
+    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository,): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
@@ -119,10 +120,13 @@ final class MatchsController extends AbstractController
             return 0;
         });
 
+        $competitionRepo = $competitionRepository->findOneById($competitionId);
+
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
             'classement' => $classement,
+            'competition' => $competitionRepo
         ]);
     }
 
