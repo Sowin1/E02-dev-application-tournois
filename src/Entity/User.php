@@ -20,7 +20,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $prenom = null;
 
 
-    #[ORM\Id]
     #[ORM\Column(name: 'UTL_Mail', length: 180)]
     private ?string $email = null;
 
@@ -32,6 +31,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'ROL_Id')]
     private int $role = 1;
 
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     #[ORM\Column(name: 'UTL_Id')]
     private ?int $id = null;
 
@@ -105,6 +106,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return match ($this->role) {
             1 => ['ROLE_ORGANISATEUR'],
             default => ['ROLE_USER'],
+        };
+    }
+
+    public function getRolesTexte(): string
+    {
+        return match ($this->role) {
+            1 => 'Organisateur',
+            default => 'Utilisateur',
         };
     }
 

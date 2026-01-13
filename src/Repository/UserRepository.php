@@ -183,4 +183,13 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 
         return $qb->getQuery()->getResult();
     }
+    public function findEquipeByUserId(int $userId): array
+    {
+        return $this->createQueryBuilder('e')
+            ->join('e.users', 'u')
+            ->where('u.id = :id')
+            ->setParameter('id', $userId)
+            ->getQuery()
+            ->getResult();
+    }
 }

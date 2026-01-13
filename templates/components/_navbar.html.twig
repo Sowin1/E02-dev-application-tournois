@@ -75,7 +75,7 @@
 						<ul class="p-2 text-sm font-medium" aria-labelledby="user-menu-button">
 							{% if is_granted('ROLE_USER') %}
 								<li>
-									<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+									<a href="{{ path('app_utilisateur_equipe', {id : app.user.id}) }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 										Mes équipes
 									</a>
 								</li>
@@ -212,7 +212,7 @@
 				{% if app.user %}
 					<div class="rounded-2xl bg-white/10 backdrop-blur">
 						<div class="px-4 pt-4 pb-2 flex items-center gap-3">
-							<img class="w-10 h-10 rounded-full bg-white/60" src="https://robohash.org/{{ app.user.email }}?set=set1&size=100x100" alt="Avatar robot">
+							<img class="w-10 h-10 rounded-full bg-white/60" src="https://api.dicebear.com/9.x/thumbs/svg?seed={{app.user.email}}" alt="Avatar">
 							<div>
 								<div class="text-white font-extrabold leading-tight">
 									{{ app.user.prenom }}
@@ -225,7 +225,7 @@
 
 						<div class="px-2 pb-3 space-y-1">
 							{% if is_granted('ROLE_USER') %}
-								<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+								<a href="{{ path('app_utilisateur_equipe', { id : app.user.id }) }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 								<span class="font-semibold text-white">Mes équipes</span>
 								<span class="text-xs text-white/70">→</span>
 								</a>

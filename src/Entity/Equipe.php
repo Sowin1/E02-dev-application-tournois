@@ -35,7 +35,6 @@ class Equipe
     #[ORM\Column(name: 'EQP_Membres', nullable: true)]
     private ?string $membres = null;
 
-
     public function getId(): ?int
     {
         return $this->id;
