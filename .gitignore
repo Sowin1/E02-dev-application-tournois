@@ -92,3 +92,5 @@ pnpm-debug.log*
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+composer.phar
