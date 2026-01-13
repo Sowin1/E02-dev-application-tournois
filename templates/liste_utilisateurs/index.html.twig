@@ -9,6 +9,8 @@
   <div class="min-h-screen w-screen bg-black/30">
     <div class="mx-auto max-w-6xl px-6 py-12">
 
+    {% if is_granted('ROLE_ORGANISATEUR') %}
+
       <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="text-3xl font-bold text-white">Utilisateurs</h1>
@@ -97,12 +99,12 @@
 
               <div class="flex items-center gap-3">
               <button >
-              <a href="{{ path('app_orga_reinitialiser_motdepasse_pour_utilisateur', { id: u.id }) }}"
-                      class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white
-                      hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition"
-                      onclick="return confirm('Voulez-vous vraiment envoyer un email de réinitialisation à cet utilisateur ?')">
-                      Réinitialiser le mot de passe
-                    </a>
+              <a href="{{ path('app_orga_reinitialiser_motdepasse', { id: u.id }) }}"
+              class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition"
+              onclick="return confirm('Voulez-vous vraiment envoyer un email de réinitialisation à cet utilisateur ?')">
+              Réinitialiser le mot de passe
+              </a>
+
                   </button>
                 <form method="post" action="{{ path('app_liste_utilisateurs', { id: u.id }) }}">
                   <button
@@ -113,14 +115,16 @@
                     Incarner
                   </button>
                 </form>
-                <form method="post" action="{{ path('app_liste_utilisateurs', { id: u.id }) }}">
+                <form method="post" action="{{ path('app_rendre_organisateur', { id: u.id, q: q, field: field, page: page }) }}">
+                  <input type="hidden" name="_token" value="{{ csrf_token('promote_user_' ~ u.id) }}">
                   <button
-                      type="submit"
-                      class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white
-                            hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
-                    >
-                      Rendre Organisateur
-                    </button>
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white
+                          hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
+                    onclick="return confirm('Rendre cet utilisateur organisateur ?')"
+                  >
+                    Rendre Organisateur
+                  </button>
                 </form>
               </div>
 
@@ -238,6 +242,13 @@
     
   </div>
 </div>
+
+{% else %}
+  <div class="rounded-2xl bg-white/85 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
+    <p class="text-lg font-semibold text-slate-900">⛔ Accès réservé aux organisateurs</p>
+    <p class="mt-2 text-sm text-slate-600">Connecte-toi avec un compte organisateur.</p>
+  </div>
+{% endif %}
 
 <script>
 const observateur  = new IntersectionObserver((entries) => {
