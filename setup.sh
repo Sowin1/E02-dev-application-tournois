@@ -76,7 +76,7 @@ function modeDev(){
   esac
 }
 
-# Methode qui appele en cascade d'autre méthode. Cherche également si les diffèrents langages sont présente
+# Methode qui appele en cascade d'autre méthode. Cherche également si les diffèrents langages sont présent
 function toutEnUn() {
   echo ""
   echo -e "${GREEN}Procédure d'installation"
@@ -112,15 +112,18 @@ function installDep(){
 
 }
 
+# Build tailwind et qui execute ensuite le serveur symfony
 function dev() {
     php bin/console tailwind:build --watch &
     symfony serve
 }
 
+# Applique la convention de codage PSR2 au projet
 function PSR12(){
     vendor/bin/phpcbf --standard=PSR12 src/
 }
 
+# Installe php sur la machine de l'utilisateur
 function installPhp() {
   echo -e "${GREEN}PHP n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_php
@@ -133,6 +136,7 @@ function installPhp() {
     fi
 }
 
+# Installe Symfony sur la machine de l'utilisateur
 function installSymfony() {
   echo -e "${GREEN}Symfony CLI n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_symfony
@@ -147,6 +151,7 @@ function installSymfony() {
     fi
 }
 
+# Installe Composer en local dans le projet de l'utilisateur
 function installComposer() {
     echo -e "${GREEN}Installation de Composer"
     curl -sS https://getcomposer.org/installer -o composer-setup.php
@@ -157,14 +162,16 @@ function installComposer() {
     php composer.phar install
 } 
 
+# Installe TailWind et le construit pour le projet
 function installTailwind(){
    echo -e "${GREEN}Installation et construction de Tailwind ${NC}"
    php bin/console tailwind:init
    bin/console tailwind:build
 }
 
+# Installe MySQL sur la machine de l'utilisateur
 function installSql() {
-  echo -e "${GREEN}SQL n'est pas installé"
+  echo -e "${GREEN}MYSQL n'est pas installé"
     read -p "Voulez-vous l'installer ? (y/n) " install_sql
     if [[ $install_sql == "y" ]]; then
       sudo apt-get install mysql-server -y
@@ -175,6 +182,7 @@ function installSql() {
     fi
 }
 
+# Installe Python sur la machine de l'utilisateur
 function instalPython(){
   echo -e "${GREEN}Python n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_python
@@ -187,9 +195,9 @@ function instalPython(){
     fi
 
 }
-
+# Interaction avec l'utilisateur. Choix de la méthode de configuration de la base de données
 function configSQL(){
-  echo -e "${BLUE}Nous allons maintenant configurer votre base de donnée"
+  echo -e "${BLUE}Nous allons maintenant configurer votre base de données"
   echo -e "Comment souhaitez-vous proceder ?"
   echo -e "1) Via une chaine de connexion Symfony/Doctrine"
   echo -e "2) En renseignant vos informations"
@@ -209,6 +217,7 @@ esac
 
 }
 
+# Récupére la chaine de connexion fournit par l'utilisateur et la split dans des variables pour l’usage ultérieur dans le script
 function sqlChaineConnexion {
   read -r -p $'\nRenseignez votre chaine de connexion : ' chaine
   local chaineP="${chaine#mysql://}"
@@ -221,6 +230,7 @@ function sqlChaineConnexion {
   sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
 }
 
+# Récupère les différentes informations une par une suivant le choix de l'utilisateur
 function sqlReiseignement(){
   read -p $'\nRenseignez votre nom utilisateur : ' utilisateur
   read -p "Renseignez le nom de la base à utiliser : " base
@@ -229,6 +239,11 @@ function sqlReiseignement(){
   sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
 }
 
+#  Initialise la base de données pour le projet
+#  @param string $1 Nom de l'utilisateur MySQL
+#  @param string $2 Mot de passe MySQL
+#  @param string $3 Serveur MySQL (ex: localhost)
+#  @param string $4 Nom de la base de données
 sqlInit() {
   utilisateur="$1"
   mdp="$2"
@@ -270,6 +285,7 @@ sqlInit() {
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
 
+# Remplis la base de données en appelant le script Python ./Python/creationDonnée.py
 sqlRemplissage(){
   echo -e "${BLUE} Remplissage de la base de donnée en cours...${NC}"
   rm -rf ./Python/.venv 
@@ -281,6 +297,7 @@ sqlRemplissage(){
   rm -rf ./Python/.venv
 } 
 
+# Supprimme les données de test de la base de données le script Python ./Python/suppressionDonnes.py 
 sqlSuppression(){
   creaData
   echo -e "${BLUE} Suppression des données de test de la base de donnée en cours...${NC}"
@@ -295,6 +312,7 @@ sqlSuppression(){
   echo -e "${GREEN} Suppression des données de test réussie"
 } 
 
+# Interaction avec l'utilisateur pour créer le premier compte organisateur
 creationOrga(){
   echo ""
   echo -e "${BLUE}Création du compte organisateur"
@@ -327,7 +345,7 @@ creationOrga(){
   sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$hashOrg', NULL)"
   sqlQuery "$sqlOrga"
 }
-
+#  Extrait les informations de connexion à la base depuis le fichier .env.local et les exporte en variables d'environnement
 creaData() {
     if [ -f .env.local ]; then
         chaine=$(grep '^DATABASE_URL=' .env.local | cut -d'"' -f2)
@@ -346,12 +364,15 @@ creaData() {
         exit 1
     fi
 }
-
+# Créer la table dans la base de données en se basant sur les logins récupérés précédemment
+#  @param string $1 Requête MySQL
 sqlCreateTable() {
   local query="$1"
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"
 }
 
+# Méthode permettant de faire des requêtes à la base de données
+#  @param string $1 Requête MySQL
 sqlQuery() {
   local query="$1"
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" -e "$query"
