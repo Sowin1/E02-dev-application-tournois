@@ -137,4 +137,19 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id){
+        $qb = $this->createQueryBuilder('c')
+            ->orderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($q !== '') {
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q . '%');
+        }
+        $qb->andWhere('c.idUTL = :id')
+            ->setParameter('id', $id . '%');
+
+        return $qb->getQuery()->getResult();
+    }
 }
