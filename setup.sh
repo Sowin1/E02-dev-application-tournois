@@ -1,3 +1,4 @@
+
 BLUE='\033[1;34m'
 GREEN='\033[1;32m'
 RED='\033[1;31m'
@@ -22,7 +23,8 @@ function interaction(){
   echo " 1) Tout en Un"
   echo " 2) Initialisation des dépendances"
   echo " 3) Executer le projet en mode dev"
-  echo -e "${PURPLE} 4) Partie développeur"
+  echo " 4) Suppression des données de test"
+  echo -e "${PURPLE} 5) Partie développeur"
   echo -e "${BLUE}"
 
   read -p "Entrez un numéro : " choice
@@ -38,7 +40,10 @@ function interaction(){
     dev      
     ;;
   4)
-    modeDev      
+    sqlSuppression      
+    ;;
+  5)
+    modeDev
     ;;
   *)
     echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
@@ -53,12 +58,16 @@ function modeDev(){
   echo -e "---------------------"
   echo ""
   echo " 1) Formater le code au format PSR-12"
+  echo " 2) Vider le cache de développement"
   echo ""
   read -p "Entrez un numéro : " choiceDev
 
   case $choiceDev in
   1)
     PSR12  
+    ;;
+  2)
+    php bin/console cache:clear 
     ;;
   *)
     echo -e "${RED}Vous avez saisi un numéro non géré : $choiceDev${NC}"
@@ -67,7 +76,7 @@ function modeDev(){
   esac
 }
 
-# Methode qui appele en cascade d'autre méthode. Cherche également si les diffèrents langages sont présente
+# Methode qui appele en cascade d'autre méthode. Cherche également si les diffèrents langages sont présent
 function toutEnUn() {
   echo ""
   echo -e "${GREEN}Procédure d'installation"
@@ -89,9 +98,9 @@ function toutEnUn() {
 
   configSQL
   creaData
+  installDep
   sqlRemplissage
   creationOrga
-  installDep
 }
 
 # Installe les dépendances relatif au projet
@@ -101,18 +110,20 @@ function installDep(){
   installComposer
   installTailwind
 
-  exec 2>/dev/null
 }
 
+# Build tailwind et qui execute ensuite le serveur symfony
 function dev() {
     php bin/console tailwind:build --watch &
     symfony serve
 }
 
+# Applique la convention de codage PSR2 au projet
 function PSR12(){
     vendor/bin/phpcbf --standard=PSR12 src/
 }
 
+# Installe php sur la machine de l'utilisateur
 function installPhp() {
   echo -e "${GREEN}PHP n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_php
@@ -125,6 +136,7 @@ function installPhp() {
     fi
 }
 
+# Installe Symfony sur la machine de l'utilisateur
 function installSymfony() {
   echo -e "${GREEN}Symfony CLI n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_symfony
@@ -139,9 +151,10 @@ function installSymfony() {
     fi
 }
 
+# Installe Composer en local dans le projet de l'utilisateur
 function installComposer() {
     echo -e "${GREEN}Installation de Composer"
-    php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+    curl -sS https://getcomposer.org/installer -o composer-setup.php
     php -r "if (hash_file('sha384', 'composer-setup.php') === 'dac665fdc30fdd8ec78b38b9800061b4150413ff2e3b6f88543c636f7cd84f6db9189d43a81e5503cda447da73c7e5b6') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); exit(1); }"
     php composer-setup.php
     php -r "unlink('composer-setup.php');"
@@ -149,14 +162,16 @@ function installComposer() {
     php composer.phar install
 } 
 
+# Installe TailWind et le construit pour le projet
 function installTailwind(){
    echo -e "${GREEN}Installation et construction de Tailwind ${NC}"
    php bin/console tailwind:init
    bin/console tailwind:build
 }
 
+# Installe MySQL sur la machine de l'utilisateur
 function installSql() {
-  echo -e "${GREEN}SQL n'est pas installé"
+  echo -e "${GREEN}MYSQL n'est pas installé"
     read -p "Voulez-vous l'installer ? (y/n) " install_sql
     if [[ $install_sql == "y" ]]; then
       sudo apt-get install mysql-server -y
@@ -167,11 +182,12 @@ function installSql() {
     fi
 }
 
+# Installe Python sur la machine de l'utilisateur
 function instalPython(){
   echo -e "${GREEN}Python n'est pas installé. "
     read -p "Voulez-vous l'installer ? (y/n) " install_python
     if [[ $install_python == "y" ]]; then
-      sudo apt install python3
+      sudo apt-get install -y python3 python3-venv python3-pip
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de Python. Veuillez l'installer manuellement${NC}"
         exit 1
@@ -179,9 +195,9 @@ function instalPython(){
     fi
 
 }
-
+# Interaction avec l'utilisateur. Choix de la méthode de configuration de la base de données
 function configSQL(){
-  echo -e "${BLUE}Nous allons maintenant configurer votre base de donnée"
+  echo -e "${BLUE}Nous allons maintenant configurer votre base de données"
   echo -e "Comment souhaitez-vous proceder ?"
   echo -e "1) Via une chaine de connexion Symfony/Doctrine"
   echo -e "2) En renseignant vos informations"
@@ -201,6 +217,7 @@ esac
 
 }
 
+# Récupére la chaine de connexion fournit par l'utilisateur et la split dans des variables pour l’usage ultérieur dans le script
 function sqlChaineConnexion {
   read -r -p $'\nRenseignez votre chaine de connexion : ' chaine
   local chaineP="${chaine#mysql://}"
@@ -213,6 +230,7 @@ function sqlChaineConnexion {
   sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
 }
 
+# Récupère les différentes informations une par une suivant le choix de l'utilisateur
 function sqlReiseignement(){
   read -p $'\nRenseignez votre nom utilisateur : ' utilisateur
   read -p "Renseignez le nom de la base à utiliser : " base
@@ -221,6 +239,11 @@ function sqlReiseignement(){
   sqlInit "$utilisateur" "$mdp" "$serveur" "$base"
 }
 
+#  Initialise la base de données pour le projet
+#  @param string $1 Nom de l'utilisateur MySQL
+#  @param string $2 Mot de passe MySQL
+#  @param string $3 Serveur MySQL (ex: localhost)
+#  @param string $4 Nom de la base de données
 sqlInit() {
   utilisateur="$1"
   mdp="$2"
@@ -262,6 +285,7 @@ sqlInit() {
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" < "$scriptCreationBdChemin"
 }
 
+# Remplis la base de données en appelant le script Python ./Python/creationDonnée.py
 sqlRemplissage(){
   echo -e "${BLUE} Remplissage de la base de donnée en cours...${NC}"
   rm -rf ./Python/.venv 
@@ -273,6 +297,22 @@ sqlRemplissage(){
   rm -rf ./Python/.venv
 } 
 
+# Supprimme les données de test de la base de données le script Python ./Python/suppressionDonnes.py 
+sqlSuppression(){
+  creaData
+  echo -e "${BLUE} Suppression des données de test de la base de donnée en cours...${NC}"
+  rm -rf ./Python/.venv 
+  python3 -m venv ./Python/.venv 
+  source ./Python/.venv/bin/activate 
+  ./Python/.venv/bin/pip install pymysql lorem-text 
+  ./Python/.venv/bin/python ./Python/suppressionDonnes.py 
+  deactivate 
+  rm -rf ./Python/.venv
+
+  echo -e "${GREEN} Suppression des données de test réussie"
+} 
+
+# Interaction avec l'utilisateur pour créer le premier compte organisateur
 creationOrga(){
   echo ""
   echo -e "${BLUE}Création du compte organisateur"
@@ -292,7 +332,7 @@ creationOrga(){
   echo -e "${BLUE}"
   done
 
-  hashDepart=$(php bin/console security:hash-password "$mdpOrg" --no-interaction --no-ansi 2>/dev/null)
+  hashDepart=$(php bin/console security:hash-password "$mdpOrg" --no-interaction --no-ansi ) 
 
   hashOrg=$(echo "$hashDepart" | grep -Eo '\$(argon2id|2y)\$[^ ]+')
 
@@ -305,22 +345,34 @@ creationOrga(){
   sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$hashOrg', NULL)"
   sqlQuery "$sqlOrga"
 }
+#  Extrait les informations de connexion à la base depuis le fichier .env.local et les exporte en variables d'environnement
+creaData() {
+    if [ -f .env.local ]; then
+        chaine=$(grep '^DATABASE_URL=' .env.local | cut -d'"' -f2)
 
-creaData(){
-  export DB_SERVEUR=$serveur
-  export DB_UTILISATEUR=$utilisateur
-  export DB_MDP=$mdp
-  export DB_BASE=$base
+        local chaineP="${chaine#mysql://}"
+        DB_UTILISATEUR="${chaineP%%:*}"
+        reste="${chaineP#*:}"
+        DB_MDP="${reste%%@*}"
+        reste="${reste#*@}"
+        DB_SERVEUR="${reste%%/*}"
+        DB_BASE="${reste##*/}"
 
-
-
+        export DB_SERVEUR DB_UTILISATEUR DB_MDP DB_BASE
+    else
+        echo -e "${RED}.env.local introuvable !${NC}"
+        exit 1
+    fi
 }
-
+# Créer la table dans la base de données en se basant sur les logins récupérés précédemment
+#  @param string $1 Requête MySQL
 sqlCreateTable() {
   local query="$1"
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" -e "CREATE DATABASE \`$base\`;"
 }
 
+# Méthode permettant de faire des requêtes à la base de données
+#  @param string $1 Requête MySQL
 sqlQuery() {
   local query="$1"
   mysql -u "$utilisateur" -p"$mdp" -h "$serveur" "$base" -e "$query"
