@@ -100,10 +100,9 @@ class ReinitialisationMotDePasseController extends AbstractController
         return $this->redirectToRoute('app_liste_utilisateurs');
     }
 
-
-    #[Route('/check-email', name: 'app_check_email')]
-    public function checkEmail(): Response
-    {
-        return $this->render('reinitialisation_motdepasse/check_email.html.twig');
-    }
+#[Route('/check-email', name: 'app_check_email')]
+public function checkEmail(): Response
+{
+    return $this->render('reinitialisation_motdepasse/check_email.html.twig');
+}
 }

@@ -8,6 +8,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 final class ProfilController extends AbstractController
 {
@@ -15,7 +17,8 @@ final class ProfilController extends AbstractController
     public function index(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        MailerInterface $mailer
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
@@ -26,38 +29,47 @@ final class ProfilController extends AbstractController
 
         if ($request->isMethod('POST')) {
             $formType = $request->request->get('form_type');
-
             if ($formType === 'motdepasse') {
                 $motDePasseActuel = $request->request->get('mot_de_passe_actuel');
                 $nouveauMotDePasse = $request->request->get('nouveau_mot_de_passe');
 
                 if ($passwordHasher->isPasswordValid($this->getUser(), $motDePasseActuel)) {
-                    $this->getUser()->setMotDePasse(
+                    $this->getUser()->setPassword(
                         $passwordHasher->hashPassword($this->getUser(), $nouveauMotDePasse)
                     );
                     $entityManager->flush();
-                    $successPassword = true;
+                    $succesMdp = true;
                 } else {
-                    $errorPassword = 'Mot de passe actuel incorrect';
+                    $erreurMdp = 'Mot de passe actuel incorrect';
                 }
+
             } elseif ($formType === 'email') {
                 $nouvelEmail = $request->request->get('nouvel_email');
+
                 if (filter_var($nouvelEmail, FILTER_VALIDATE_EMAIL)) {
                     $this->getUser()->setEmail($nouvelEmail);
                     $entityManager->flush();
-                    $successEmail = true;
+
+                    $email = (new Email())
+                        ->from('no-reply@tonsite.fr')
+                        ->to($nouvelEmail)
+                        ->subject('Email modifié')
+                        ->text('Ton email a bien été modifié.');
+
+                    $mailer->send($email);
+
+                    $succesEmail = true;
                 } else {
-                    $errorEmail = 'Email invalide';
+                    $erreurEmail = 'Email invalide';
                 }
-            } else {
             }
         }
 
         return $this->render('profil/index.html.twig', [
-        'succesMdp' => $succesMdp,
-        'erreurMdp' => $erreurMdp,
-        'succesEmail' => $succesEmail,
-        'erreurEmail' => $erreurEmail,
+            'succesMdp' => $succesMdp,
+            'erreurMdp' => $erreurMdp,
+            'succesEmail' => $succesEmail,
+            'erreurEmail' => $erreurEmail,
         ]);
     }
 }
