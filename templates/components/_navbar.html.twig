@@ -23,6 +23,17 @@
 			<img src="{{ asset('logoRobotClash.png') }}" class="h-20 w-auto scale-150" alt="Logo Robot Clash">
 		</div>
 
+		{% if is_granted('IS_IMPERSONATOR') %}
+			<form method="post" action="{{ path('app_changer_utilisateur', {'_switch_user': '_exit'}) }}">
+			<button
+				type="submit"
+				class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white
+					hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition"
+			>
+				Revenir à mon compte
+			</button>
+			</form>
+		{% endif %}
 
 		<div class="hidden md:flex flex-1 items-center justify-end gap-6">
 
@@ -187,6 +198,18 @@
 						<path stroke="currentColor" stroke-width="2" d="m9 5 7 7-7 7"/>
 					</svg>
 				</a>
+
+				{% if is_granted('IS_IMPERSONATOR') %}
+					<form method="post" action="{{ path('app_changer_utilisateur', {'_switch_user': '_exit'}) }}">
+					<button
+						type="submit"
+						class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white
+							hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition"
+					>
+						Revenir à mon compte
+					</button>
+					</form>
+				{% endif %}
 
 				{% if is_granted('ROLE_USER') %}
 					<div class="rounded-2xl bg-white/10 backdrop-blur">
