@@ -24,7 +24,7 @@
 		</div>
 
 		{% if is_granted('IS_IMPERSONATOR') %}
-			<form method="post" action="{{ path('app_liste_utilisateurs', {'_switch_user': '_exit'}) }}">
+			<form method="post" action="{{ path('app_changer_utilisateur', {'_switch_user': '_exit'}) }}">
 			<button
 				type="submit"
 				class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white
@@ -200,7 +200,7 @@
 				</a>
 
 				{% if is_granted('IS_IMPERSONATOR') %}
-					<form method="post" action="{{ path('app_liste_utilisateurs', {'_switch_user': '_exit'}) }}">
+					<form method="post" action="{{ path('app_changer_utilisateur', {'_switch_user': '_exit'}) }}">
 					<button
 						type="submit"
 						class="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white
