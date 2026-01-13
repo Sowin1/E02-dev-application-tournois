@@ -1,22 +1,54 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reset your password{% endblock %}
+{% block title %}Réinitialiser le mot de passe{% endblock %}
 
 {% block body %}
+<div class="min-h-screen w-screen bg-[#9ECFC2] flex items-center justify-center px-6">
+  <div class="w-full max-w-md rounded-2xl bg-white/90 p-8 shadow-lg ring-1 ring-black/5 backdrop-blur">
+
+ 
     {% for flash_error in app.flashes('reset_password_error') %}
-        <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+      <div class="mb-4 rounded-xl bg-red-600/15 px-4 py-3 text-sm font-medium text-red-900">
+        {{ flash_error }}
+      </div>
     {% endfor %}
-    <h1>Reset your password</h1>
 
-    {{ form_start(requestForm) }}
-        {{ form_row(requestForm.email) }}
-        <div>
-            <small>
-                Enter your email address, and we will send you a
-                link to reset your password.
-            </small>
-        </div>
+    <h1 class="mb-2 text-2xl font-bold text-slate-900 text-center">
+      Mot de passe oublié
+    </h1>
 
-        <button class="btn btn-primary">Send password reset email</button>
+    <p class="mb-6 text-sm text-slate-600 text-center">
+      Entre ton adresse email pour recevoir un lien de réinitialisation.
+    </p>
+
+    {{ form_start(requestForm, { attr: { class: 'space-y-5' } }) }}
+
+      <div>
+        {{ form_label(requestForm.email, null, {
+          label_attr: { class: 'text-xs font-semibold text-slate-700' }
+        }) }}
+
+        {{ form_widget(requestForm.email, {
+          attr: {
+            class: 'mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900
+                     focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15 outline-none',
+            placeholder: 'exemple@email.com'
+          }
+        }) }}
+
+        {{ form_errors(requestForm.email) }}
+      </div>
+
+      <button
+        type="submit"
+        class="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white
+               hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/30 transition"
+      >
+        Envoyer le lien
+      </button>
+
     {{ form_end(requestForm) }}
+
+  </div>
+</div>
 {% endblock %}
