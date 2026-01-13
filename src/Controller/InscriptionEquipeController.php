@@ -20,34 +20,25 @@ final class InscriptionEquipeController extends AbstractController
         $formulaire->handleRequest($request);
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
-            $user = $this->getUser();
-            if (!$user) {
-                throw new \LogicException('Vous devez être connecté.');
-            }
-
-            $jsonMembres = $formulaire->get('membres')->getData();
-
-            // 2. Le convertir en tableau PHP
-            $membresArray = json_decode($jsonMembres, true);
-
-            // 3. Hydrater l'entité
-            $equipe->setUserId($user->getId());
-            $equipe->setCompetitionId((int) $id);
-            $equipe->setSeqId(2);
-            $equipe->setDateCreation(new \DateTimeImmutable());
-            $equipe->setMembres($jsonMembres);
-
-            $entityManager->persist($equipe);
             try {
+                $user = $this->getUser();
+                if (!$user) {
+                    throw new \LogicException('Vous devez être connecté.');
+                }
+
+                $jsonMembres = $formulaire->get('membres')->getData();
+                $membresArray = json_decode($jsonMembres, true);
+                $equipe->setUserId($user->getId());
+                $equipe->setCompetitionId((int) $id);
+                $equipe->setSeqId(2);
+                $equipe->setDateCreation(new \DateTimeImmutable());
+                $equipe->setMembres($jsonMembres);
+                $entityManager->persist($equipe);
                 $entityManager->flush();
+                return $this->redirectToRoute('app_inscription_equipe', ['id' => $id]);
             } catch (\Exception $e) {
-                $this->addFlash('danger', "Impossible de s'enregister : le nom de l'equipe est deja utilisé dans cette compétition");
-                return $this->redirectToRoute(('app_default'));
+                $this->addFlash('danger', 'Ce nom est déjà réservé pour une autre équipe.');
             }
-
-
-            $this->addFlash('success', 'Équipe inscrite avec succès !');
-            return $this->redirectToRoute('app_inscription_equipe', ['id' => $id]);
         }
 
         return $this->render('inscription_equipe/index.html.twig', [
@@ -82,7 +73,13 @@ final class InscriptionEquipeController extends AbstractController
             $jsonMembres = $formulaire->get('membres')->getData();
             $equipe->setMembres($jsonMembres);
 
-            $entityManager->flush();
+            try {
+                $entityManager->flush();
+            } catch (\Exception $e) {
+                $this->addFlash('danger', "Impossible de modifier :le nom de l'equipe est deja utilisé dans cette compétition");
+                return $this->redirectToRoute(('app_default'));
+            }
+
 
             $this->addFlash('success', "Équipe modifiée avec succès !");
             return $this->redirectToRoute('app_utilisateur_equipe', ['id' => $equipe->getUserId()]);
