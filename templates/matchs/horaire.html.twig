@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des horaires{% endblock %}
+
+{% block body %}
+<div class="max-w-5xl mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-6">Gestion des créneaux horaires</h1>
+
+    {% if is_granted('ROLE_ORGANISATEUR') %}
+
+        <div class="mb-6 p-4 rounded-xl border bg-slate-50">
+            <h2 class="font-semibold mb-2">Générer les créneaux automatiquement</h2>
+            <form method="post" action="{{ path('app_horaire_generer', { competitionId: competitionId }) }}" class="flex flex-col sm:flex-row sm:items-end gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Heure de début</label>
+                    <input type="time" name="heureDebut" required class="mt-1 rounded border px-2 py-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Heure de fin</label>
+                    <input type="time" name="heureFin" required class="mt-1 rounded border px-2 py-1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Durée par match (minutes)</label>
+                    <input type="number" name="duree" min="1" value="45" required class="mt-1 rounded border px-2 py-1 w-20">
+                </div>
+                <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                    Générer
+                </button>
+            </form>
+        </div>
+
+        {% if horaireGenere %}
+            <form method="post" action="{{ path('app_horaire_sauvegarder', { competitionId: competitionId }) }}">
+        {% endif %}
+
+        <div class="space-y-4">
+            {% for match in matchs %}
+                {% if match.statusA == 1 and match.statusB == 1 %}
+                    <div class="rounded-xl border p-4 flex items-center justify-between gap-4">
+
+                        <div>
+                            <div class="font-semibold">{{ match.equipeA }} vs {{ match.equipeB }}</div>
+                            <div class="text-sm text-gray-500">Match #{{ match.id }}</div>
+                        </div>
+
+                        {% if horaireGenere and match.horaireGenere %}
+                            <input type="datetime-local" name="horaire_{{ match.id }}" value="{{ match.horaireGenere|date('Y-m-d\\TH:i') }}" required class="rounded border px-2 py-1">
+                        {% else %}
+                            <form method="post" action="{{ path('app_horaire_maj', { id: match.id }) }}" class="flex items-center gap-2">
+                                <input type="datetime-local" name="horaire" value="{{ match.horaire ? match.horaire|date('Y-m-d\\TH:i') : '' }}" required class="rounded border px-2 py-1">
+                                <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                                    Enregistrer
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if horaireGenere %}
+            <button type="submit">
+                Sauvegarder tous les horaires générés
+            </button>
+            </form>
+        {% endif %}
+        
+
+    {% else %}
+        <p class="text-red-600 font-semibold">⛔ Accès réservé aux organisateurs</p>
+    {% endif %}
+
+</div>
+{% endblock %}

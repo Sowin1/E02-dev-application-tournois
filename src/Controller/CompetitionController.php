@@ -84,21 +84,20 @@ final class CompetitionController extends AbstractController
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
         }
-
-        $competition->setNom($request->request->get('nom'));
-        $competition->setDescription($request->request->get('description'));
-        $competition->setLieu($request->request->get('lieu'));
-
         try {
+            $competition->setNom($request->request->get('nom'));
+            $competition->setDescription($request->request->get('description'));
+            $competition->setLieu($request->request->get('lieu'));
             $competition->setDateDebut(
                 new \DateTime($request->request->get('dateDebut'))
             );
+            $em->flush();
         } catch (\Exception $e) {
-            throw new \InvalidArgumentException('Format de date invalide');
+            $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
+            return $this->redirectToRoute('app_competition_edit', [
+                'id' => $id
+            ]);
         }
-
-        $em->flush();
-
         return $this->redirectToRoute('app_competition');
     }
 
@@ -122,17 +121,23 @@ final class CompetitionController extends AbstractController
         if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
             throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
-        $id = $user->getId();
-        $competition = new TCOMPETITIONCPT();
-        $competition->setNom($nom);
-        $competition->setDescription($description);
-        $competition->setLieu($lieu);
-        $competition->setDateDebut(new \DateTime($dateDebut));
-        $competition->setDateFin(new \DateTime($dateFin));
-        $competition->setUTLId($id);
 
-        $em->persist($competition);
-        $em->flush();
+        try {
+            $id = $user->getId();
+            $competition = new TCOMPETITIONCPT();
+            $competition->setNom($nom);
+            $competition->setDescription($description);
+            $competition->setLieu($lieu);
+            $competition->setDateDebut(new \DateTime($dateDebut));
+            $competition->setDateFin(new \DateTime($dateFin));
+            $competition->setUTLId($id);
+
+            $em->persist($competition);
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
+            return $this->redirectToRoute('app_competition_nouvelle');
+        }
 
         return $this->redirectToRoute('app_competition');
     }
@@ -142,14 +147,26 @@ final class CompetitionController extends AbstractController
         TCOMPETITIONCPTRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
+
         $competition = $competitionRepository->find($id);
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
 
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
         }
 
         $em->remove($competition);
-        $em->flush();
+        try {
+                $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_competition');
     }
@@ -180,9 +197,58 @@ final class CompetitionController extends AbstractController
                 $entityManager->persist($equipe);
             }
         }
-
-        $entityManager->flush();
+        try {
+                $entityManager->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_competition');
+    }
+    #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
+    public function getMesCompetitions(
+        Request $request,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EquipeRepository $equipeRepository
+    ): Response {
+        $q = trim($request->query->get('q', ''));
+        $field = $request->query->get('field', 'all');
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_connexion');
+        }
+        $id = $user->getId();
+
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = 10;
+        $offset = ($page - 1) * $limit;
+
+        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id);
+        $pages = (int) ceil($total / $limit);
+
+        if ($pages > 0 && $page > $pages) {
+            $page = $pages;
+            $offset = ($page - 1) * $limit;
+        }
+
+        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id);
+
+        $equipes = $equipeRepository->getAll();
+
+        foreach ($equipes as $equipe) {
+            $membres = json_decode($equipe->getMembres(), true);
+            $equipe->membresArray = $membres ?? [];
+        }
+
+        return $this->render('competition/mesCompetitions.html.twig', [
+            'competitions' => $competitions,
+            'equipes' => $equipeRepository->getAll(),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'q' => $q,
+            'field' => $field,
+        ]);
     }
 }

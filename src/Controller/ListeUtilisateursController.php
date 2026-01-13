@@ -55,7 +55,12 @@ class ListeUtilisateursController extends AbstractController
         }
 
         $user->setRole(1);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Une erreur est survenue lors du changement de role");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_liste_utilisateurs', $request->query->all());
     }

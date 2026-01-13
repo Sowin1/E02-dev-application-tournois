@@ -40,7 +40,12 @@ class ReinitialisationMotDePasseController extends AbstractController
             if ($user) {
                 $temporaryPassword = bin2hex(random_bytes(4)); // 8 caractères
                 $user->setMotDePasse($passwordHasher->hashPassword($user, $temporaryPassword));
-                $this->entityManager->flush();
+                try {
+                        $this->entityManager->flush();
+                } catch (\Exception $e) {
+                    $this->addFlash('danger', "Une erreur est survenue");
+                    return $this->redirectToRoute(('app_default'));
+                }
 
                 $emailMessage = (new TemplatedEmail())
                     ->from(new Address($_ENV['MAILER_FROM'], 'Robot Clash'))
@@ -79,7 +84,13 @@ class ReinitialisationMotDePasseController extends AbstractController
         }
         $temporaryPassword = bin2hex(random_bytes(4));
         $user->setMotDePasse($passwordHasher->hashPassword($user, $temporaryPassword));
-        $this->entityManager->flush();
+
+        try {
+                       $this->entityManager->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Une erreur est survenue");
+            return $this->redirectToRoute(('app_default'));
+        }
         $organisateur = $this->getUser();
 
 
@@ -99,7 +110,6 @@ class ReinitialisationMotDePasseController extends AbstractController
         $this->addFlash('success', 'Email de réinitialisation envoyé à ' . $user->getEmail());
         return $this->redirectToRoute('app_liste_utilisateurs');
     }
-
 
     #[Route('/check-email', name: 'app_check_email')]
     public function checkEmail(): Response
