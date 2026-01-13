@@ -151,7 +151,8 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
-    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id){
+    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id)
+    {
         $qb = $this->createQueryBuilder('c')
             ->orderBy('c.id', 'DESC')
             ->setMaxResults($limit)

@@ -237,5 +237,4 @@ final class CompetitionController extends AbstractController
             'field' => $field,
         ]);
     }
-
 }
