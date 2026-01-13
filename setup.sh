@@ -101,6 +101,10 @@ function toutEnUn() {
   installDep
   sqlRemplissage
   creationOrga
+  read -p "Voulez-vous ajouter le serveur SMTP ? (y/n) " server_smtp
+    if [[ $server_smtp == "y" ]]; then
+      smtpEmail
+    fi
 }
 
 # Installe les dépendances relatif au projet
@@ -364,6 +368,27 @@ creaData() {
         exit 1
     fi
 }
+
+smtpEmail(){
+  echo -e "${BLUE}Configuration SMTP pour l'envoi des emails"
+  read -p "Renseignez le serveur SMTP (ex: smtp.gmail.com) :" smtpServeur
+  read -p "Renseignez l'email d'envoi :" emailDe
+
+  ecritureSMTP "$smtpServeur" "$emailDe"
+}
+
+ecritureSMTP(){
+  configurationSMTP="$1"
+  envoyeurEmail="$2"
+  fichierEnv="${3:-.env.local}" 
+
+  sed -i '/^MAILER_DSN=/d' "$fichierEnv"
+  sed -i '/^MAILER_FROM=/d' "$fichierEnv"
+
+  echo "MAILER_DSN=$configurationSMTP" >> "$fichierEnv"
+  echo "MAILER_FROM=\"$envoyeurEmail\"" >> "$fichierEnv"
+}
+
 # Créer la table dans la base de données en se basant sur les logins récupérés précédemment
 #  @param string $1 Requête MySQL
 sqlCreateTable() {
