@@ -130,12 +130,6 @@ final class MatchsController extends AbstractController
         int $competitionId,
         EntityManagerInterface $em
     ): Response {
-        $user = $this->getUser();
-        if ($user == null) {
-            return $this->redirectToRoute('app_competition');
-        } elseif ($user->getId() != 1) {
-            return $this->redirectToRoute('app_competition');
-        }
         $equipes = $em->getRepository(Equipe::class)
             ->findBy(['competitionId' => $competitionId]);
 
@@ -147,13 +141,7 @@ final class MatchsController extends AbstractController
         foreach ($anciensMatchs as $match) {
             $em->remove($match);
         }
-        try {
-            $em->flush();
-        } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de generer les match");
-            return $this->redirectToRoute(('app_default'));
-        }
-
+        $em->flush();
 
         for ($i = 0; $i < count($equipes); $i++) {
             for ($j = $i + 1; $j < count($equipes); $j++) {
@@ -171,12 +159,10 @@ final class MatchsController extends AbstractController
             }
         }
         try {
-                $em->flush();
-        } catch (\Exception $e) {
-            $this->addFlash('danger', "Une erreur est survenue lors de la generation des matchs");
-            return $this->redirectToRoute(('app_default'));
+            $em->flush();
+        } catch (Exception $e) {
+            $this->addFlash('danger', 'Génération des matchs impossible');
         }
-
 
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $competitionId
