@@ -9,6 +9,7 @@
 		<div class="min-h-screen w-screen bg-black/20">
 			<div class="mx-auto max-w-6xl px-6 py-12">
 
+				{% if not mode_associee|default(false) %}
 				<div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
 					<div>
 					<h1 class="text-3xl font-bold text-white">Compétitions</h1>
@@ -21,7 +22,15 @@
 					Total : {{ total }}
 					</div>
 				</div>
+				{% else %}
+				<div class="mb-10 flex justify-center">
+					<div>
+					<h1 class="text-3xl font-bold text-white text-center">Compétition Associée</h1>
+					</div>
+				</div>
+				{% endif %}
 
+				{% if not mode_associee|default(false) %}
 				<form method="get" action="{{ path('app_competition') }}" class="max-w-2xl mx-auto mb-6">
 					<div class="flex shadow-xs rounded-xl overflow-hidden">
 
@@ -57,8 +66,11 @@
 					</button>
 					</div>
 				</form>
+				{% endif %}
 
-				<div class="grid grid-cols-1 gap-10 md:grid-cols-2">
+				<div class="{{ mode_associee|default(false) ? 'flex justify-center' : '' }}">
+				  <div class="{{ mode_associee|default(false) ? 'w-full max-w-2xl' : '' }}">
+					<div class="grid grid-cols-1 gap-10 {{ mode_associee|default(false) ? '' : 'md:grid-cols-2' }}">
 					{% for competition in competitions %}
 
 						<div
@@ -119,10 +131,9 @@
 								</div>
 							</div>
 
-							<div
-								class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+							<div class="mt-5 grid grid-cols-1 gap-4 {{ mode_associee|default(false) ? 'sm:grid-cols-2 sm:justify-items-center' : 'sm:grid-cols-3' }}">
 
-								<div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
+								<div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white w-full {{ mode_associee|default(false) ? 'max-w-xs' : '' }}">
 									<div class="text-sm font-semibold">Voir les équipes</div>
 									<div class="text-xs text-white/80">Équipes inscrites</div>
 
@@ -131,7 +142,7 @@
 									</button>
 								</div>
 
-								<div class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+								<div class="rounded-2xl bg-white p-4 ring-1 ring-slate-200 w-full {{ mode_associee|default(false) ? 'max-w-xs' : '' }}">
 									<div class="text-sm font-semibold text-slate-900">Matchs</div>
 									<div class="text-xs text-slate-500">Voir la liste</div>
 									<a href="{{ path('app_matchs', { competitionId: competition.id }) }}" class="mt-4 inline-flex w-full justify-center rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-slate-200">
@@ -139,7 +150,7 @@
 									</a>
 								</div>
 
-								{% if not  is_granted('ROLE_ORGANISATEUR') %}
+								{% if (not mode_associee|default(false)) and (not is_granted('ROLE_ORGANISATEUR')) %}
 									<div class="rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 p-4 text-white">
 										<div class="text-sm font-semibold">Inscription</div>
 										<div class="text-xs text-white/80">Ajouter une équipe</div>
@@ -317,6 +328,9 @@
 						</div>
 					{% endfor %}
 				</div>
+			  </div>
+			  </div>
+
 
 			</div>
 

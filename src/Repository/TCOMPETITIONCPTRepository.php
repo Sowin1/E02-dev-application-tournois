@@ -167,4 +167,14 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    public function findCompetitionByEquipe(int $equipeId)
+    {
+        return $this->createQueryBuilder('c')
+            ->join('c.equipes', 'e')   
+            ->where('e.id = :equipeId')
+            ->setParameter('equipeId', $equipeId)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }
