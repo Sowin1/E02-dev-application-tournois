@@ -13,6 +13,7 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use App\Entity\Equipe;
 
 class InscriptionEquipeFormType extends AbstractType
 {
@@ -27,7 +28,7 @@ class InscriptionEquipeFormType extends AbstractType
     }
 
 
-    public function configurerOptions(OptionsResolver $resolver): void
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
            'data_class' => Equipe::class,

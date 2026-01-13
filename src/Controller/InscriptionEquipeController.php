@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 final class InscriptionEquipeController extends AbstractController
 {
@@ -54,6 +54,7 @@ final class InscriptionEquipeController extends AbstractController
             'FormulaireInscriptionEquipe' => $formulaire->createView(),
         ]);
     }
+    
     #[Route('/mesEquipes/{id}', name: 'app_utilisateur_equipe', methods: ['GET', 'POST'])]
     public function getMesEquipes(Request $request, EntityManagerInterface $entityManager, $id): Response
     {
@@ -62,6 +63,33 @@ final class InscriptionEquipeController extends AbstractController
             ->findByUserId($id);
         return $this->render('inscription_equipe/mesEquipes.html.twig', [
             'equipes' => $equipes
+        ]);
+    }
+
+    #[Route('/equipe/{id}/modifier', name: 'app_equipe_modifier', methods: ['GET', 'POST'])]
+    public function modifier(Request $request, EntityManagerInterface $entityManager, int $id): Response
+    {
+        $equipe = $entityManager->getRepository(Equipe::class)->find($id);
+
+        if (!$equipe) {
+            throw $this->createNotFoundException("Équipe introuvable");
+        }
+
+        $formulaire = $this->createForm(InscriptionEquipeFormType::class, $equipe);
+        $formulaire->handleRequest($request);
+
+        if ($formulaire->isSubmitted() && $formulaire->isValid()) {
+            $jsonMembres = $formulaire->get('membres')->getData();
+            $equipe->setMembres($jsonMembres);
+
+            $entityManager->flush();
+
+            $this->addFlash('success', "Équipe modifiée avec succès !");
+            return $this->redirectToRoute('app_utilisateur_equipe', ['id' => $equipe->getUserId()]);
+        }
+
+        return $this->render('inscription_equipe/modifier.html.twig', [
+            'FormulaireInscriptionEquipe' => $formulaire->createView(),
         ]);
     }
 }
