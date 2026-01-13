@@ -130,6 +130,12 @@ final class MatchsController extends AbstractController
         int $competitionId,
         EntityManagerInterface $em
     ): Response {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $equipes = $em->getRepository(Equipe::class)
             ->findBy(['competitionId' => $competitionId]);
 
@@ -253,6 +259,12 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
     public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
@@ -270,6 +282,12 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
     public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
