@@ -420,14 +420,13 @@ final class MatchsController extends AbstractController
         }
         $nouvelHoraire = $request->request->get('horaire');
         if ($nouvelHoraire) {
-            $date = new \DateTime($nouvelHoraire);
-            $match->setHoraire($date);
-            $em->persist($match);
             try {
+                $date = new \DateTime($nouvelHoraire);
+                $match->setHoraire($date);
+                $em->persist($match);
                 $em->flush();
             } catch (\Exception $e) {
-                $this->addFlash('danger', "Impossible de modifer l'horaire");
-                return $this->redirectToRoute(('app_default'));
+                $this->addFlash('danger', 'Impossible de sauvegarder : un autre match est déjà prévu à cette heure précise.');
             }
         }
         return $this->redirectToRoute('app_matchs', [
@@ -457,8 +456,7 @@ final class MatchsController extends AbstractController
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de sauvegarder l'horaire");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', '2 matchs ne peuvent pas avoir exactement la même heure.');
         }
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
