@@ -207,7 +207,8 @@ final class CompetitionController extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
-    public function getMesCompetitions(Request $request,TCOMPETITIONCPTRepository $competitionRepository,EquipeRepository $equipeRepository): Response {
+    public function getMesCompetitions(Request $request, TCOMPETITIONCPTRepository $competitionRepository, EquipeRepository $equipeRepository): Response
+    {
         $q = trim($request->query->get('q', ''));
         $field = $request->query->get('field', 'all');
         $user = $this->getUser();
@@ -249,14 +250,15 @@ final class CompetitionController extends AbstractController
     }
 
     #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
-    public function getCompetitionAssociee(int $equipeId,EntityManagerInterface $em,TCOMPETITIONCPTRepository $competitionRepo,EquipeRepository $equipeRepo): Response {
+    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, TCOMPETITIONCPTRepository $competitionRepo, EquipeRepository $equipeRepo): Response
+    {
         $equipe = $em->getRepository(Equipe::class)->find($equipeId);
         if (!$equipe) {
             throw $this->createNotFoundException('Équipe introuvable');
         }
 
-        $competitionId = $equipe->getCompetitionId(); 
-        $competition = $competitionRepo->findOneById($competitionId); 
+        $competitionId = $equipe->getCompetitionId();
+        $competition = $competitionRepo->findOneById($competitionId);
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
         }
