@@ -133,7 +133,7 @@ final class MatchsController extends AbstractController
         $user = $this->getUser();
         if ($user == null) {
             return $this->redirectToRoute('app_competition');
-        } elseif ($user->getId() != 1) {
+        } elseif ($user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
         }
         $equipes = $em->getRepository(Equipe::class)
@@ -265,7 +265,7 @@ final class MatchsController extends AbstractController
         $user = $this->getUser();
         if ($user == null) {
             return $this->redirectToRoute('app_competition');
-        } elseif ($user->getId() != 1) {
+        } elseif ($user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
         }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
@@ -289,7 +289,7 @@ final class MatchsController extends AbstractController
         $user = $this->getUser();
         if ($user == null) {
             return $this->redirectToRoute('app_competition');
-        } elseif ($user->getId() != 1) {
+        } elseif ($user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
         }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);

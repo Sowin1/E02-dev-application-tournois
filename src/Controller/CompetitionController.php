@@ -152,7 +152,7 @@ final class CompetitionController extends AbstractController
         $user = $this->getUser();
         if ($user == null) {
             return $this->redirectToRoute('app_competition');
-        } elseif ($user->getId() != 1) {
+        } elseif ($user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
         }
 
