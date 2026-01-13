@@ -58,12 +58,16 @@ function modeDev(){
   echo -e "---------------------"
   echo ""
   echo " 1) Formater le code au format PSR-12"
+  echo " 2) Vider le cache de développement"
   echo ""
   read -p "Entrez un numéro : " choiceDev
 
   case $choiceDev in
   1)
     PSR12  
+    ;;
+  2)
+    php bin/console cache:clear 
     ;;
   *)
     echo -e "${RED}Vous avez saisi un numéro non géré : $choiceDev${NC}"
