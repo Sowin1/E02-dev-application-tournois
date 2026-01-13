@@ -90,11 +90,9 @@ class TCOMPETITIONCPT
     }
     public function __tostring()
     {
-        // Format the dates safely, default to empty string if null
         $debut = $this->dateDebut?->format('Y-m-d') ?? '';
         $fin   = $this->dateFin?->format('Y-m-d') ?? '';
 
-        // Build a string representation of your entity
         return sprintf(
             '%s (%s - %s) at %s',
             $this->nom ?? '',

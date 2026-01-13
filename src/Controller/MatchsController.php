@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Repository\EquipeRepository;
+use App\Repository\TCOMPETITIONCPTRepository;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
@@ -456,6 +458,8 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{competitionId}/parametres', name: 'app_matchs_parametres')]
     public function parametresBracket(
         int $competitionId,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EquipeRepository $equipeRepository,
         EntityManagerInterface $em
     ): Response {
         $user = $this->getUser();
@@ -465,15 +469,17 @@ final class MatchsController extends AbstractController
             return $this->redirectToRoute('app_competition');
         }
 
-
+        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         try {
             $em->flush();
         } catch (Exception $e) {
             $this->addFlash('danger', 'Impossible de modifier les paramètres du match');
         }
 
-        return $this->redirectToRoute('app_matchs', [
-            'competitionId' => $competitionId
+        return $this->render('matchs/parametres.html.twig', [
+            'competition' => $competitionRepo,
+            'nbEquipes' => $nbEquipes,
         ]);
     }
 }
