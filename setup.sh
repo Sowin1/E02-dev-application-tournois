@@ -368,7 +368,7 @@ creaData() {
         exit 1
     fi
 }
-
+# Interaction avec l'utilisateur pour la configuration SMTP
 smtpEmail(){
   echo -e "${BLUE}Configuration SMTP pour l'envoi des emails"
   read -p "Renseignez le serveur SMTP (ex: smtp.gmail.com) :" smtpServeur
@@ -376,7 +376,7 @@ smtpEmail(){
 
   ecritureSMTP "$smtpServeur" "$emailDe"
 }
-
+# Ecrit les informations du SMTP dans .env.local
 ecritureSMTP(){
   configurationSMTP="$1"
   envoyeurEmail="$2"
