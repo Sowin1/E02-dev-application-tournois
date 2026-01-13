@@ -339,6 +339,12 @@
 								</a>
 							{% endif %}
 
+							<form method="post" action="{{ path('app_profil') }}">
+								<button type="submit" class="w-full text-left flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+									<span class="font-semibold text-white">Profil</span>
+									<span class="text-xs text-white/70">→</span>
+								</button>
+
 							<form method="post" action="{{ path('app_deconnexion') }}">
 								<button type="submit" class="w-full text-left flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-red-500/20 transition">
 									<span class="font-semibold text-white">Logout</span>
