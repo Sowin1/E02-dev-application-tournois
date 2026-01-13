@@ -84,26 +84,20 @@ final class CompetitionController extends AbstractController
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
         }
-
-        $competition->setNom($request->request->get('nom'));
-        $competition->setDescription($request->request->get('description'));
-        $competition->setLieu($request->request->get('lieu'));
-
         try {
+            $competition->setNom($request->request->get('nom'));
+            $competition->setDescription($request->request->get('description'));
+            $competition->setLieu($request->request->get('lieu'));
             $competition->setDateDebut(
                 new \DateTime($request->request->get('dateDebut'))
             );
+            $em->flush();
         } catch (\Exception $e) {
-            throw new \InvalidArgumentException('Format de date invalide');
+            $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
+            return $this->redirectToRoute('app_competition_edit', [
+                'id' => $id
+            ]);
         }
-
-        try {
-                $em->flush();
-        } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
-            return $this->redirectToRoute(('app_default'));
-        }
-
         return $this->redirectToRoute('app_competition');
     }
 
@@ -127,21 +121,22 @@ final class CompetitionController extends AbstractController
         if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
             throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
-        $id = $user->getId();
-        $competition = new TCOMPETITIONCPT();
-        $competition->setNom($nom);
-        $competition->setDescription($description);
-        $competition->setLieu($lieu);
-        $competition->setDateDebut(new \DateTime($dateDebut));
-        $competition->setDateFin(new \DateTime($dateFin));
-        $competition->setUTLId($id);
 
-        $em->persist($competition);
         try {
-                $em->flush();
+            $id = $user->getId();
+            $competition = new TCOMPETITIONCPT();
+            $competition->setNom($nom);
+            $competition->setDescription($description);
+            $competition->setLieu($lieu);
+            $competition->setDateDebut(new \DateTime($dateDebut));
+            $competition->setDateFin(new \DateTime($dateFin));
+            $competition->setUTLId($id);
+
+            $em->persist($competition);
+            $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
+            return $this->redirectToRoute('app_competition_nouvelle');
         }
 
         return $this->redirectToRoute('app_competition');
@@ -166,7 +161,12 @@ final class CompetitionController extends AbstractController
         }
 
         $em->remove($competition);
-        $em->flush();
+        try {
+                $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_competition');
     }
@@ -197,8 +197,12 @@ final class CompetitionController extends AbstractController
                 $entityManager->persist($equipe);
             }
         }
-
-        $entityManager->flush();
+        try {
+                $entityManager->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_competition');
     }

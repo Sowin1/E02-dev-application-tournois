@@ -130,12 +130,6 @@ final class MatchsController extends AbstractController
         int $competitionId,
         EntityManagerInterface $em
     ): Response {
-        $user = $this->getUser();
-        if ($user == null) {
-            return $this->redirectToRoute('app_competition');
-        } elseif ($user->getId() != 1) {
-            return $this->redirectToRoute('app_competition');
-        }
         $equipes = $em->getRepository(Equipe::class)
             ->findBy(['competitionId' => $competitionId]);
 
@@ -147,12 +141,7 @@ final class MatchsController extends AbstractController
         foreach ($anciensMatchs as $match) {
             $em->remove($match);
         }
-        try {
-                $em->flush();
-        } catch (\Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
-        }
-
+        $em->flush();
 
         for ($i = 0; $i < count($equipes); $i++) {
             for ($j = $i + 1; $j < count($equipes); $j++) {
@@ -170,12 +159,10 @@ final class MatchsController extends AbstractController
             }
         }
         try {
-                $em->flush();
-        } catch (\Exception $e) {
-            $this->addFlash('danger', "Une erreur est survenue lors de la generation des matchs");
-            return $this->redirectToRoute(('app_default'));
+            $em->flush();
+        } catch (Exception $e) {
+            $this->addFlash('danger', 'Génération des matchs impossible');
         }
-
 
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $competitionId
@@ -208,7 +195,8 @@ final class MatchsController extends AbstractController
             try {
                 $em->flush();
             } catch (\Exception $e) {
-                echo 'Caught exception: ',  $e->getMessage(), "\n";
+                $this->addFlash('danger', "Impossible de mettre à jour le score");
+                return $this->redirectToRoute(('app_default'));
             }
         }
 
@@ -248,7 +236,8 @@ final class MatchsController extends AbstractController
             try {
                 $em->flush();
             } catch (\Exception $e) {
-                echo 'Caught exception: ',  $e->getMessage(), "\n";
+                $this->addFlash('danger', "Impossible de mettre à jour les commentaires");
+                return $this->redirectToRoute(('app_default'));
             }
         }
 
@@ -271,9 +260,10 @@ final class MatchsController extends AbstractController
         }
         $match->setForfaitEquipeA(1);
         try {
-                $em->flush();
+            $em->flush();
         } catch (\Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
+            $this->addFlash('danger', "Impossible de mettre l'equipe A forfait");
+            return $this->redirectToRoute(('app_default'));
         }
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
@@ -294,9 +284,10 @@ final class MatchsController extends AbstractController
         }
         $match->setForfaitEquipeB(1);
         try {
-                $em->flush();
+            $em->flush();
         } catch (\Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
+            $this->addFlash('danger', "Impossible de mettre forfait l'équipe B");
+            return $this->redirectToRoute(('app_default'));
         }
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
@@ -313,9 +304,10 @@ final class MatchsController extends AbstractController
 
         $match->setStatusMatchId(3);
         try {
-                $em->flush();
+            $em->flush();
         } catch (\Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
+            $this->addFlash('danger', "Impossible de terminer le match");
+            return $this->redirectToRoute(('app_default'));
         }
 
         return $this->redirectToRoute('app_matchs', [
@@ -333,7 +325,12 @@ final class MatchsController extends AbstractController
         }
 
         $match->setStatusMatchId(2);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de supprimer le match");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $match->getCompetitionId()
@@ -409,10 +406,14 @@ final class MatchsController extends AbstractController
         }
         $nouvelHoraire = $request->request->get('horaire');
         if ($nouvelHoraire) {
-            $date = new \DateTime($nouvelHoraire);
-            $match->setHoraire($date);
-            $em->persist($match);
-            $em->flush();
+            try {
+                $date = new \DateTime($nouvelHoraire);
+                $match->setHoraire($date);
+                $em->persist($match);
+                $em->flush();
+            } catch (\Exception $e) {
+                $this->addFlash('danger', 'Impossible de sauvegarder : un autre match est déjà prévu à cette heure précise.');
+            }
         }
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $match->getCompetitionId()
@@ -438,7 +439,11 @@ final class MatchsController extends AbstractController
                 }
             }
         }
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', '2 matchs ne peuvent pas avoir exactement la même heure.');
+        }
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
 }
