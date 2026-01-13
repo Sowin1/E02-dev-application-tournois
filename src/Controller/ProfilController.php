@@ -42,7 +42,6 @@ final class ProfilController extends AbstractController
                 } else {
                     $erreurMdp = 'Mot de passe actuel incorrect';
                 }
-
             } elseif ($formType === 'email') {
                 $nouvelEmail = $request->request->get('nouvel_email');
 
