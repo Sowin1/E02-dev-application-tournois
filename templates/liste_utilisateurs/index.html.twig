@@ -106,11 +106,11 @@
               </a>
 
                   </button>
-                <form method="post" action="{{ path('app_liste_utilisateurs', { id: u.id }) }}">
+                <form method="post" action="{{ path('app_competition', {'_switch_user': u.email}) }}">
                   <button
                     type="submit"
                     class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white
-                           hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
+                          hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
                   >
                     Incarner
                   </button>
