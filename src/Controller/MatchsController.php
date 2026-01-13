@@ -6,12 +6,10 @@ use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use PhpParser\Node\Stmt\Else_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use App\Repository\MatchRepository;
 
 final class MatchsController extends AbstractController
 {
@@ -132,6 +130,12 @@ final class MatchsController extends AbstractController
         int $competitionId,
         EntityManagerInterface $em
     ): Response {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $equipes = $em->getRepository(Equipe::class)
             ->findBy(['competitionId' => $competitionId]);
 
@@ -255,6 +259,12 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
     public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
@@ -272,6 +282,12 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
     public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
@@ -322,5 +338,107 @@ final class MatchsController extends AbstractController
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $match->getCompetitionId()
         ]);
+    }
+
+    #[Route('/matchs/{competitionId}/horaire/generer', name: 'app_horaire_generer', methods: ['POST'])]
+    public function genererHoraire(
+        int $competitionId,
+        Request $request,
+        EntityManagerInterface $em,
+        MatchsRepository $matchsRepository
+    ): Response {
+
+        $matchs = $matchsRepository->trouveEquipesParCompetition($competitionId);
+        $heureDebut = $request->request->get('heureDebut');
+        $heureFin = $request->request->get('heureFin');
+        $dureeSaisie = (int) $request->request->get('duree');
+        $duree = $dureeSaisie + 10;
+
+        if (!$heureDebut || !$heureFin || $duree <= 0) {
+            return $this->redirectToRoute('app_match_horaire', ['competitionId' => $competitionId]);
+        }
+
+        $dateJour = (new \DateTimeImmutable('today'))->format('Y-m-d');
+        $horaire = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureDebut . ':00');
+        $fin = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureFin . ':00');
+
+        foreach ($matchs as &$m) {
+            if ($m['statusA'] == 1 && $m['statusB'] == 1) {
+                if ($horaire > $fin) {
+                    $m['horaireGenere'] = null;
+                    continue;
+                }
+                $m['horaireGenere'] = clone $horaire;
+                $horaire->modify("+{$duree} minutes");
+            } else {
+                $m['horaireGenere'] = null;
+            }
+        }
+        return $this->render('matchs/horaire.html.twig', [
+            'matchs' => $matchs,
+            'competitionId' => $competitionId,
+            'horaireGenere' => true,
+        ]);
+    }
+
+
+    #[Route('/matchs/{competitionId}/horaire', name: 'app_match_horaire', methods: ['GET'])]
+    public function horaires(
+        int $competitionId,
+        MatchsRepository $rep
+    ): Response {
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+
+        return $this->render('matchs/horaire.html.twig', [
+            'matchs' => $matchs,
+            'competitionId' => $competitionId,
+            'horaireGenere' => false,
+        ]);
+    }
+
+    #[Route('/matchs/{id}/horaire/maj', name: 'app_horaire_maj', methods: ['POST'])]
+    public function majHoraire(
+        int $id,
+        Request $request,
+        EntityManagerInterface $em,
+        MatchsRepository $matchsRepository
+    ): Response {
+        $match = $matchsRepository->find($id);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
+        }
+        $nouvelHoraire = $request->request->get('horaire');
+        if ($nouvelHoraire) {
+            $date = new \DateTime($nouvelHoraire);
+            $match->setHoraire($date);
+            $em->persist($match);
+            $em->flush();
+        }
+        return $this->redirectToRoute('app_matchs', [
+            'competitionId' => $match->getCompetitionId()
+        ]);
+    }
+    #[Route('/matchs/{competitionId}/horaire/sauvegarder', name: 'app_horaire_sauvegarder', methods: ['POST'])]
+    public function sauvegarderHoraireGenere(
+        int $competitionId,
+        Request $request,
+        EntityManagerInterface $em,
+        MatchsRepository $matchsRepository
+    ): Response {
+
+        $matchs = $matchsRepository->trouveEquipesParCompetition($competitionId);
+
+        foreach ($matchs as $m) {
+            $horaireStr = $request->request->get('horaire_' . $m['id']);
+            if ($horaireStr) {
+                $matchEntity = $em->getRepository(Matchs::class)->find($m['id']);
+                if ($matchEntity) {
+                    $matchEntity->setHoraire(new \DateTime($horaireStr));
+                    $em->persist($matchEntity);
+                }
+            }
+        }
+        $em->flush();
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
 }

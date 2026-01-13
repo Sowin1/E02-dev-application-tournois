@@ -181,7 +181,14 @@ final class CompetitionController extends AbstractController
         TCOMPETITIONCPTRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
+
         $competition = $competitionRepository->find($id);
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
 
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
@@ -223,5 +230,50 @@ final class CompetitionController extends AbstractController
         $entityManager->flush();
 
         return $this->redirectToRoute('app_competition');
+    }
+    #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
+    public function getMesCompetitions(
+        Request $request,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EquipeRepository $equipeRepository
+    ): Response {
+        $q = trim($request->query->get('q', ''));
+        $field = $request->query->get('field', 'all');
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_connexion');
+        }
+        $id = $user->getId();
+
+        $page = max(1, $request->query->getInt('page', 1));
+        $limit = 10;
+        $offset = ($page - 1) * $limit;
+
+        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id);
+        $pages = (int) ceil($total / $limit);
+
+        if ($pages > 0 && $page > $pages) {
+            $page = $pages;
+            $offset = ($page - 1) * $limit;
+        }
+
+        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id);
+
+        $equipes = $equipeRepository->getAll();
+
+        foreach ($equipes as $equipe) {
+            $membres = json_decode($equipe->getMembres(), true);
+            $equipe->membresArray = $membres ?? [];
+        }
+
+        return $this->render('competition/mesCompetitions.html.twig', [
+            'competitions' => $competitions,
+            'equipes' => $equipeRepository->getAll(),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'q' => $q,
+            'field' => $field,
+        ]);
     }
 }
