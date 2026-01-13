@@ -130,6 +130,12 @@ final class MatchsController extends AbstractController
         int $competitionId,
         EntityManagerInterface $em
     ): Response {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $equipes = $em->getRepository(Equipe::class)
             ->findBy(['competitionId' => $competitionId]);
 
@@ -141,7 +147,13 @@ final class MatchsController extends AbstractController
         foreach ($anciensMatchs as $match) {
             $em->remove($match);
         }
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de generer les match");
+            return $this->redirectToRoute(('app_default'));
+        }
+
 
         for ($i = 0; $i < count($equipes); $i++) {
             for ($j = $i + 1; $j < count($equipes); $j++) {
@@ -158,7 +170,13 @@ final class MatchsController extends AbstractController
                 $em->persist($match);
             }
         }
-        $em->flush();
+        try {
+                $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Une erreur est survenue lors de la generation des matchs");
+            return $this->redirectToRoute(('app_default'));
+        }
+
 
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $competitionId
@@ -188,7 +206,12 @@ final class MatchsController extends AbstractController
 
         if ($scoreEquipeA != null && $scoreEquipeB != null) {
             $match->setScore($scoreEquipeA . '-' . $scoreEquipeB);
-            $em->flush();
+            try {
+                $em->flush();
+            } catch (\Exception $e) {
+                $this->addFlash('danger', "Impossible de mettre à jour le score");
+                return $this->redirectToRoute(('app_default'));
+            }
         }
 
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
@@ -224,7 +247,12 @@ final class MatchsController extends AbstractController
         $nouveauCommentaire = $request->request->get('commentaire');
         if ($nouveauCommentaire) {
             $match->setCommentaire(commentaire: $nouveauCommentaire);
-            $em->flush();
+            try {
+                $em->flush();
+            } catch (\Exception $e) {
+                $this->addFlash('danger', "Impossible de mettre à jour les commentaires");
+                return $this->redirectToRoute(('app_default'));
+            }
         }
 
         return $this->redirectToRoute('app_matchs_comm', [
@@ -234,12 +262,23 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
     public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
         }
         $match->setForfaitEquipeA(1);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de mettre l'equipe A forfait");
+            return $this->redirectToRoute(('app_default'));
+        }
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
         ]);
@@ -247,12 +286,23 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
     public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getId() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
         $match = $em->getRepository(className: Matchs::class)->find(id: $id);
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
         }
         $match->setForfaitEquipeB(1);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de mettre forfait l'équipe B");
+            return $this->redirectToRoute(('app_default'));
+        }
         return $this->redirectToRoute(route: 'app_matchs', parameters: [
             'competitionId' => $match->getCompetitionId()
         ]);
@@ -267,7 +317,12 @@ final class MatchsController extends AbstractController
         }
 
         $match->setStatusMatchId(3);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de terminer le match");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $match->getCompetitionId()
@@ -284,7 +339,12 @@ final class MatchsController extends AbstractController
         }
 
         $match->setStatusMatchId(2);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de supprimer le match");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_matchs', [
             'competitionId' => $match->getCompetitionId()

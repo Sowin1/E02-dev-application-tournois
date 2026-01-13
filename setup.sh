@@ -342,7 +342,7 @@ creationOrga(){
     return 1
   fi
 
-  sqlOrga="INSERT INTO T_UTILISATEUR_UTL VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$hashOrg', NULL)"
+  sqlOrga="INSERT INTO T_UTILISATEUR_UTL (ROL_Id, UTL_Mail, UTL_Prenom, UTL_Nom, UTL_MotDePasse,UTL_Id) VALUES (1, '$emailOrg', '$nomOrg', '$prenomOrg', '$hashOrg', NULL)"
   sqlQuery "$sqlOrga"
 }
 #  Extrait les informations de connexion à la base depuis le fichier .env.local et les exporte en variables d'environnement

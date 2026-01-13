@@ -122,6 +122,20 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
+    public function countCompetitionsByNameByOrga(string $q, int $id): int
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->select('COUNT(c.id)');
+
+        if ($q !== '') {
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q . '%');
+        }
+        $qb->andWhere('c.idUTL = :id')
+            ->setParameter('id', $id);
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
 
     public function findCompetitionsByName(string $q, int $limit, int $offset): array
     {
@@ -134,6 +148,22 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             $qb->andWhere('c.nom LIKE :q')
             ->setParameter('q', $q . '%');
         }
+
+        return $qb->getQuery()->getResult();
+    }
+    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id)
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->orderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if ($q !== '') {
+            $qb->andWhere('c.nom LIKE :q')
+            ->setParameter('q', $q . '%');
+        }
+        $qb->andWhere('c.idUTL = :id')
+            ->setParameter('id', $id);
 
         return $qb->getQuery()->getResult();
     }
