@@ -75,7 +75,7 @@
 						<ul class="p-2 text-sm font-medium" aria-labelledby="user-menu-button">
 							{% if is_granted('ROLE_USER') %}
 								<li>
-									<a href="{{ path('app_default') }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
+									<a href="{{ path('app_utilisateur_equipe', {id : app.user.id}) }}" class="block px-3 py-2 rounded-xl hover:bg-[#07b98e]/10 hover:text-[#07b98e] transition">
 										Mes équipes
 									</a>
 								</li>
@@ -225,7 +225,7 @@
 
 						<div class="px-2 pb-3 space-y-1">
 							{% if is_granted('ROLE_USER') %}
-								<a href="{{ path('app_competition') }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+								<a href="{{ path('app_utilisateur_equipe', { id : app.user.id }) }}" class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 								<span class="font-semibold text-white">Mes équipes</span>
 								<span class="text-xs text-white/70">→</span>
 								</a>
