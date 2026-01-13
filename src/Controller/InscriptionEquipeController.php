@@ -38,7 +38,13 @@ final class InscriptionEquipeController extends AbstractController
             $equipe->setMembres($jsonMembres);
 
             $entityManager->persist($equipe);
-            $entityManager->flush();
+            try {
+                $entityManager->flush();
+            } catch (\Exception $e) {
+                $this->addFlash('danger', "Impossible de s'enregister : le nom de l'equipe est deja utilisé dans cette compétition");
+                return $this->redirectToRoute(('app_default'));
+            }
+
 
             $this->addFlash('success', 'Équipe inscrite avec succès !');
             return $this->redirectToRoute('app_inscription_equipe', ['id' => $id]);

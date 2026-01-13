@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Form\FormError;
 
 final class InscriptionController extends AbstractController
 {
@@ -26,7 +27,12 @@ final class InscriptionController extends AbstractController
             $utilisateur->setMotDePasse($HasherMdpUtilisateur->hashPassword($utilisateur, $motDePasse));
             $utilisateur->setRole(2);
             $entiteManager->persist($utilisateur);
-            $entiteManager->flush();
+            try {
+                $entiteManager->flush();
+            } catch (\Exception $e) {
+                $this->addFlash('danger', "Impossible de s'enregister : l'Email est deja utilisé");
+                return $this->redirectToRoute(('app_default'));
+            }
             return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [
