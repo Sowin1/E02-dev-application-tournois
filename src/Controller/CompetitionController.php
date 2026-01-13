@@ -185,7 +185,7 @@ final class CompetitionController extends AbstractController
 
         return $this->redirectToRoute('app_competition');
     }
-    #[Route('/competition/mesCompetitions', name: 'app_competition_organisateur_competition')]
+    #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
     public function getMesCompetitions(
         Request $request,
         TCOMPETITIONCPTRepository $competitionRepository,
@@ -200,7 +200,7 @@ final class CompetitionController extends AbstractController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        $total = $competitionRepository->countCompetitionsByName($q);
+        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id);
         $pages = (int) ceil($total / $limit);
 
         if ($pages > 0 && $page > $pages) {
@@ -217,7 +217,7 @@ final class CompetitionController extends AbstractController
             $equipe->membresArray = $membres ?? [];
         }
 
-        return $this->render('competition/index.html.twig', [
+        return $this->render('competition/mesCompetitions.html.twig', [
             'competitions' => $competitions,
             'equipes' => $equipeRepository->getAll(),
             'total' => $total,

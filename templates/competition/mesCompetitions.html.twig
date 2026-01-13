@@ -22,7 +22,7 @@
 					</div>
 				</div>
 
-				<form method="get" action="{{ path('app_competition') }}" class="max-w-2xl mx-auto mb-6">
+				<form method="get" action="{{ path('app_competition_organisateur_competition') }}" class="max-w-2xl mx-auto mb-6">
 					<div class="flex shadow-xs rounded-xl overflow-hidden">
 
 					<label for="q" class="sr-only">Recherche</label>
@@ -326,7 +326,7 @@
 
 						<li>
 							<a
-							href="{{ path('app_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field }) }}"
+							href="{{ path('app_competition_organisateur_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field }) }}"
 							class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
 									ring-1 ring-black/10 backdrop-blur
 									{{ page <= 1
@@ -359,7 +359,7 @@
 						{% if start > 1 %}
 							<li>
 							<a
-								href="{{ path('app_competition', { page: 1 }) }}"
+								href="{{ path('app_competition_organisateur_competition', { page: 1 }) }}"
 								class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
 									bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
 							>1</a>
@@ -371,19 +371,23 @@
 						{% endif %}
 
 						{% for p in start..end %}
-							<li>
-							<a
-								href="{{ path('app_competition', { page: pages, q: q, field: field }) }}"
-								aria-current="{{ p == page ? 'page' : 'false' }}"
-								class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
-									{{ p == page
-										? 'bg-emerald-600 text-white ring-emerald-600/30 shadow-sm'
-										: 'bg-white/70 text-slate-800 hover:bg-white' }}"
-							>
-								{{ p }}
-							</a>
-							</li>
-						{% endfor %}
+                            <li>
+                                <a
+                                    href="{{ path('app_competition_organisateur_competition', {
+                                        page: p,
+                                        q: q,
+                                        field: field
+                                    }) }}"
+                                    aria-current="{{ p == page ? 'page' : 'false' }}"
+                                    class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
+                                        {{ p == page
+                                            ? 'bg-emerald-600 text-white ring-emerald-600/30 shadow-sm'
+                                            : 'bg-white/70 text-slate-800 hover:bg-white' }}"
+                                >
+                                    {{ p }}
+                                </a>
+                            </li>
+                        {% endfor %}
 
 						{% if end < pages %}
 							{% if end < pages - 1 %}
@@ -392,7 +396,7 @@
 
 							<li>
 							<a
-								href="{{ path('app_competition', { page: pages, q: q, field: field }) }}"
+								href="{{ path('app_competition_organisateur_competition', { page: pages, q: q, field: field }) }}"
 								class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
 									bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
 							>{{ pages }}</a>
@@ -401,7 +405,7 @@
 
 						<li>
 							<a
-							href="{{ path('app_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field }) }}"
+							href="{{ path('app_competition_organisateur_competition', { page: page < pages ? page + 1 : pages, q: q, field: field }) }}"
 							class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
 									ring-1 ring-black/10 backdrop-blur
 									{{ page >= pages
