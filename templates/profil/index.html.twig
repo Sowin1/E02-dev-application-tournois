@@ -12,6 +12,44 @@
    <img class="w-60 h-60 rounded-full object-cover bg-white/60" src="https://api.dicebear.com/9.x/thumbs/svg?seed={{ app.user.email }}" alt="Avatar">
    <h1>Profil de {{app.user.getPrenom()}} {{app.user.getNom()}}! ✅</h1>
 
+    <p>Votre adresse e-mail est : {{ app.user.getEmail() }}</p>
+
+    <h3>Votre rôle est {{ app.user.getRolesTexte() }} </h3>
+
+    
+
+    <hr>
+    <h3>Modifier le mot de passe</h3>
+    <form method="post" action="{{ path('app_profil') }}">
+    <div class="mb-3">
+        <label for="mot_de_passe_actuel">Mot de passe actuel</label>
+        <input type="password" id="mot_de_passe_actuel"
+               name="mot_de_passe_actuel"
+               class="form-control" required>
+
+        <label for="nouveau_mot_de_passe" class="mt-2">Nouveau mot de passe</label>
+        <input type="password" id="nouveau_mot_de_passe"
+               name="nouveau_mot_de_passe"
+               class="form-control" required minlength="6">
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Changer le mot de passe
+    </button>
+</form>
+    {% if success %}
+    <div class="alert alert-success mt-3">
+        Mot de passe modifié avec succès 
+    </div>
+{% endif %}
+
+{% if error %}
+    <div class="alert alert-danger mt-3">
+        {{ error }}
+    </div>
+{% endif %}
+
+
     
 </div>
 {% endblock %}
