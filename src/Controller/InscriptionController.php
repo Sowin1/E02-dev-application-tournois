@@ -12,7 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-
+use Symfony\Component\Form\FormError;
 final class InscriptionController extends AbstractController
 {
     #[Route('/inscription', name: 'app_inscription')]
@@ -29,7 +29,8 @@ final class InscriptionController extends AbstractController
             try {
                 $entiteManager->flush();
             } catch (\Exception $e) {
-                echo 'Caught exception: ',  $e->getMessage(), "\n";
+                $formulaire->addError(new FormError("Impossible de sauvegarder : une erreur technique est survenue."));
+                
             }
             return $this->redirectToRoute('app_connexion');
         }
