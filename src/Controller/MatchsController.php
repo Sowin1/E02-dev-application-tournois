@@ -452,4 +452,28 @@ final class MatchsController extends AbstractController
         }
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
+
+    #[Route('/matchs/{competitionId}/parametres', name: 'app_matchs_parametres')]
+    public function parametresBracket(
+        int $competitionId,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getRole() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
+
+
+        try {
+            $em->flush();
+        } catch (Exception $e) {
+            $this->addFlash('danger', 'Impossible de modifier les paramètres du match');
+        }
+
+        return $this->redirectToRoute('app_matchs', [
+            'competitionId' => $competitionId
+        ]);
+    }
 }
