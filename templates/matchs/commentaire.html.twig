@@ -13,7 +13,6 @@
 				<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
 					{% for match in matchs %}
-						{# CARTE MATCH #}
 						{% if match.statusA == 1 and match.statusB == 1 %}
 
 							<div class="group relative overflow-hidden rounded-2xl bg-white/90 shadow-lg ring-1 ring-black/5 backdrop-blur">
@@ -39,7 +38,6 @@
 									<div
 										class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
 
-										{# Equipe A #}
 										<div class="flex flex-col items-center text-center">
 											<img class="h-16 w-16 rounded-full bg-white ring-1 ring-black/10 p-1 shadow-sm" src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeA }}" alt="Avatar de {{ match.equipeA }}" loading="lazy"/>
 											<div class="mt-2 w-full truncate text-sm font-semibold text-slate-900">
@@ -48,7 +46,6 @@
 											<div class="text-xs text-slate-500 rounded-full bg-green-400 p-2 ">Équipe verte</div>
 										</div>
 
-										{# VS Icon #}
 										<div class="flex flex-col items-center">
 											<div class="relative">
 												<img class="h-10 w-10" src="{{ asset('images/IconBataille.png') }}" alt="Versus"/>
@@ -57,7 +54,6 @@
 											<div class="mt-1 text-xs font-semibold text-slate-700">VS</div>
 										</div>
 
-										{# Equipe B #}
 										<div class="flex flex-col items-center text-center">
 											<img class="h-16 w-16 rounded-full bg-white ring-1 ring-black/10 p-1 shadow-sm" src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeB }}" alt="Avatar de {{ match.equipeB }}" loading="lazy"/>
 											<div class="mt-2 w-full truncate text-sm font-semibold text-slate-900">
@@ -68,7 +64,6 @@
 
 									</div>
 
-									{# Séparateur #}
 									<div class="my-4 h-px w-full bg-gradient-to-r from-transparent via-slate-900/10 to-transparent"></div>
 
 
@@ -100,7 +95,6 @@
 									</div>
 
 
-									{# Séparateur #}
 									<div class="my-4 h-px w-full bg-gradient-to-r from-transparent via-slate-900/10 to-transparent"></div>
 
 
@@ -117,14 +111,12 @@
 								</div>
 							</div>
 
-							{# Corp du modal #}
 
 							<div id="comm-{{ match.id }}" tabindex="-1" aria-hidden="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
 								<div class="relative w-full max-w-lg">
 									<div
 										class="rounded-2xl bg-white shadow-xl ring-1 ring-black/5 overflow-hidden">
 
-										{# Header #}
 										<div class="flex items-start justify-between p-5 border-b">
 											<div>
 												<h3 class="text-lg font-semibold text-slate-900">Commentaire du match</h3>
