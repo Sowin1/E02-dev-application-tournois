@@ -166,7 +166,12 @@ final class CompetitionController extends AbstractController
         }
 
         $em->remove($competition);
-        $em->flush();
+        try {
+                $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_competition');
     }
@@ -197,8 +202,12 @@ final class CompetitionController extends AbstractController
                 $entityManager->persist($equipe);
             }
         }
-
-        $entityManager->flush();
+        try {
+                $entityManager->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_competition');
     }

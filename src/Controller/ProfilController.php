@@ -35,7 +35,12 @@ final class ProfilController extends AbstractController
                     $this->getUser()->setMotDePasse(
                         $passwordHasher->hashPassword($this->getUser(), $nouveauMotDePasse)
                     );
-                    $entityManager->flush();
+                    try {
+                        $entityManager->flush();
+                    } catch (\Exception $e) {
+                        $this->addFlash('danger', "Une erreur est survenue");
+                        return $this->redirectToRoute(('app_default'));
+                    }
                     $successPassword = true;
                 } else {
                     $errorPassword = 'Mot de passe actuel incorrect';
@@ -44,7 +49,12 @@ final class ProfilController extends AbstractController
                 $nouvelEmail = $request->request->get('nouvel_email');
                 if (filter_var($nouvelEmail, FILTER_VALIDATE_EMAIL)) {
                     $this->getUser()->setEmail($nouvelEmail);
-                    $entityManager->flush();
+                    try {
+                        $entityManager->flush();
+                    } catch (\Exception $e) {
+                        $this->addFlash('danger', "Une erreur est survenue");
+                        return $this->redirectToRoute(('app_default'));
+                    }
                     $successEmail = true;
                 } else {
                     $errorEmail = 'Email invalide';
