@@ -5,11 +5,28 @@
 
 
 {% block body %}
-	<div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('/images/FondEditCompetition.svg') }}');">
+	<div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('/images/FondEdit.svg') }}');">
 		<div class="min-h-screen w-screen bg-black/15">
 			<h1 class="text-2xl text-white  font-bold mb-6">Modifier les commentaires de match</h1>
 
+
 			{% if is_granted('ROLE_ORGANISATEUR') %}
+
+				{% if matchs is empty %}
+					<div class="mx-auto max-w-xl rounded-2xl bg-white/85 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
+						<div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-emerald-600/10 text-emerald-700 ring-1 ring-emerald-600/20">
+							<svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2"/>
+							</svg>
+						</div>
+						<p class="mt-4 text-lg font-semibold text-slate-900">Aucun match pour le moment</p>
+						<p class="mt-2 text-sm text-slate-600">
+							Valide les equipes et genèrent les matchs pour les voirs ici
+						</p>
+					</div>
+				{% endif %}
+
+
 				<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
 					{% for match in matchs %}
@@ -107,7 +124,7 @@
 									<div class="flex gap-2">
 
 										<button data-modal-target="comm-{{ match.id }}" data-modal-toggle="comm-{{ match.id }}" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white
-											                   hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition" type="button">
+																																												                   hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition" type="button">
 											<svg class="h-5 w-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24">
 												<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z"/>
 											</svg>
@@ -142,7 +159,7 @@
 											</label>
 
 											<textarea id="commentaire-{{ match.id }}" name="commentaire" rows="4" maxlength="32" class="mt-2 w-full rounded-2xl border-slate-200 bg-white px-4 py-3 text-sm text-slate-900
-												                 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Ex : Match serré, belle défense…">{{ match.commentaire }}</textarea>
+																																																                 shadow-sm focus:border-emerald-500 focus:ring-emerald-500" placeholder="Ex : Match serré, belle défense…">{{ match.commentaire }}</textarea>
 
 											<div class="mt-2 flex items-center justify-between">
 												<p class="text-xs text-slate-500">
@@ -159,7 +176,7 @@
 												</button>
 
 												<button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white
-														                   hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20">
+																																																								                   hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20">
 													Enregistrer
 												</button>
 											</div>
@@ -173,105 +190,116 @@
 					{% endfor %}
 
 					{#{% if pages > 1 %}
-					  <nav class="mt-8 w-screen flex items-center justify-center" aria-label="Pagination des commentaires">
-					    <ul class="inline-flex mb-6 items-center gap-2 text-sm">
-					
-					   
-					      <li>
-					        <a
-					          href="{{ path('app_matchs_comm', { competitionId: competitionId, page: page > 1 ? page - 1 : 1 }) }}"
-					          class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
-					                 ring-1 ring-black/10 backdrop-blur
-					                 {{ page <= 1
-					                    ? 'pointer-events-none opacity-40 bg-white/60 text-slate-700'
-					                    : 'bg-white/80 text-slate-800 hover:bg-white hover:text-slate-900' }}"
-					        >
-					          <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-					          </svg>
-					          Précédent
-					        </a>
-					      </li>
-					
-					     
-					      {% set start = page - 2 %}
-					      {% set end = page + 2 %}
-					
-					      {% if start < 1 %}
-					        {% set end = end + (1 - start) %}
-					        {% set start = 1 %}
-					      {% endif %}
-					      {% if end > pages %}
-					        {% set start = start - (end - pages) %}
-					        {% set end = pages %}
-					      {% endif %}
-					      {% if start < 1 %}{% set start = 1 %}{% endif %}
-					
-					      {# Première page #}
+																				  <nav class="mt-8 w-screen flex items-center justify-center" aria-label="Pagination des commentaires">
+																				    <ul class="inline-flex mb-6 items-center gap-2 text-sm">
+																				
+																				   
+																				      <li>
+																				        <a
+																				          href="{{ path('app_matchs_comm', { competitionId: competitionId, page: page > 1 ? page - 1 : 1 }) }}"
+																				          class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
+																				                 ring-1 ring-black/10 backdrop-blur
+																				                 {{ page <= 1
+																				                    ? 'pointer-events-none opacity-40 bg-white/60 text-slate-700'
+																				                    : 'bg-white/80 text-slate-800 hover:bg-white hover:text-slate-900' }}"
+																				        >
+																				          <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																				            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+																				          </svg>
+																				          Précédent
+																				        </a>
+																				      </li>
+																				
+																				     
+																				      {% set start = page - 2 %}
+																				      {% set end = page + 2 %}
+																				
+																				      {% if start < 1 %}
+																				        {% set end = end + (1 - start) %}
+																				        {% set start = 1 %}
+																				      {% endif %}
+																				      {% if end > pages %}
+																				        {% set start = start - (end - pages) %}
+																				        {% set end = pages %}
+																				      {% endif %}
+																				      {% if start < 1 %}{% set start = 1 %}{% endif %}
+																				
+																				      {# Première page #}
 					{#}      {% if start > 1 %}
-					        <li>
-					          <a
-					            href="{{ path('app_matchs_comm', { competitionId: competitionId, page: 1 }) }}"
-					            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
-					                   bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
-					          >1</a>
-					        </li>
-					        {% if start > 2 %}
-					          <li class="px-1 text-slate-700/70 select-none">…</li>
-					        {% endif %}
-					      {% endif %}
-					
-					      {% for p in start..end %}
-					        <li>
-					          <a
-					            href="{{ path('app_matchs_comm', { competitionId: competitionId, page: p }) }}"
-					            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
-					                   {{ p == page
-					                      ? 'bg-emerald-600 text-white ring-emerald-600/30 shadow-sm'
-					                      : 'bg-white/70 text-slate-800 hover:bg-white' }}"
-					          >
-					            {{ p }}
-					          </a>
-					        </li>
-					      {% endfor %}
-					
-					    
-					      {% if end < pages %}
-					        {% if end < pages - 1 %}
-					          <li class="px-1 text-slate-700/70 select-none">…</li>
-					        {% endif %}
-					        <li>
-					          <a
-					            href="{{ path('app_matchs_comm', { competitionId: competitionId, page: pages }) }}"
-					            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
-					                   bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
-					          >{{ pages }}</a>
-					        </li>
-					      {% endif %}
-					
-					      <li>
-					        <a
-					          href="{{ path('app_matchs_comm', { competitionId: competitionId, page: page < pages ? page + 1 : pages }) }}"
-					          class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
-					                 ring-1 ring-black/10 backdrop-blur
-					                 {{ page >= pages
-					                    ? 'pointer-events-none opacity-40 bg-white/60 text-slate-700'
-					                    : 'bg-white/80 text-slate-800 hover:bg-white hover:text-slate-900' }}"
-					        >
-					          Suivant
-					          <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-					          </svg>
-					        </a>
-					      </li>
-					
-					    </ul>
-					  </nav>
-					{% endif %}#}
+																				        <li>
+																				          <a
+																				            href="{{ path('app_matchs_comm', { competitionId: competitionId, page: 1 }) }}"
+																				            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
+																				                   bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
+																				          >1</a>
+																				        </li>
+																				        {% if start > 2 %}
+																				          <li class="px-1 text-slate-700/70 select-none">…</li>
+																				        {% endif %}
+																				      {% endif %}
+																				
+																				      {% for p in start..end %}
+																				        <li>
+																				          <a
+																				            href="{{ path('app_matchs_comm', { competitionId: competitionId, page: p }) }}"
+																				            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
+																				                   {{ p == page
+																				                      ? 'bg-emerald-600 text-white ring-emerald-600/30 shadow-sm'
+																				                      : 'bg-white/70 text-slate-800 hover:bg-white' }}"
+																				          >
+																				            {{ p }}
+																				          </a>
+																				        </li>
+																				      {% endfor %}
+																				
+																				    
+																				      {% if end < pages %}
+																				        {% if end < pages - 1 %}
+																				          <li class="px-1 text-slate-700/70 select-none">…</li>
+																				        {% endif %}
+																				        <li>
+																				          <a
+																				            href="{{ path('app_matchs_comm', { competitionId: competitionId, page: pages }) }}"
+																				            class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
+																				                   bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
+																				          >{{ pages }}</a>
+																				        </li>
+																				      {% endif %}
+																				
+																				      <li>
+																				        <a
+																				          href="{{ path('app_matchs_comm', { competitionId: competitionId, page: page < pages ? page + 1 : pages }) }}"
+																				          class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
+																				                 ring-1 ring-black/10 backdrop-blur
+																				                 {{ page >= pages
+																				                    ? 'pointer-events-none opacity-40 bg-white/60 text-slate-700'
+																				                    : 'bg-white/80 text-slate-800 hover:bg-white hover:text-slate-900' }}"
+																				        >
+																				          Suivant
+																				          <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																				            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+																				          </svg>
+																				        </a>
+																				      </li>
+																				
+																				    </ul>
+																				  </nav>
+																				{% endif %}#}
 
 
 				</div>
 			{% else %}
-				<p class="text-red-500">⛔ Accès réservé aux organisateurs</p>
+
+				<div class="flex justify-center px-4 py-16">
+					<div class="max-w-md w-full rounded-2xl bg-white/85 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
+						<p class="text-lg font-semibold text-slate-900">
+							⛔ Accès réservé aux organisateurs
+						</p>
+						<p class="mt-2 text-sm text-slate-600">
+							Connecte-toi avec un compte organisateur.
+						</p>
+					</div>
+				</div>
+
 			{% endif %}
 		{% endblock %}
