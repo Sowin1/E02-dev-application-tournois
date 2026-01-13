@@ -29,8 +29,8 @@ final class InscriptionController extends AbstractController
             try {
                 $entiteManager->flush();
             } catch (\Exception $e) {
-                $formulaire->addError(new FormError("Impossible de sauvegarder : une erreur technique est survenue."));
-                
+                $this->addFlash('danger', "Impossible de s'enregister : l'Email est deja utilisé");
+                return $this->redirectToRoute(('app_default'));
             }
             return $this->redirectToRoute('app_connexion');
         }

@@ -100,7 +100,8 @@ final class CompetitionController extends AbstractController
         try {
                 $em->flush();
         } catch (\Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
         }
 
         return $this->redirectToRoute('app_competition');
@@ -136,7 +137,12 @@ final class CompetitionController extends AbstractController
         $competition->setUTLId($id);
 
         $em->persist($competition);
-        $em->flush();
+        try {
+                $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
+            return $this->redirectToRoute(('app_default'));
+        }
 
         return $this->redirectToRoute('app_competition');
     }

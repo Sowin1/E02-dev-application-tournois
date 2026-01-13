@@ -41,7 +41,8 @@ final class InscriptionEquipeController extends AbstractController
             try {
                 $entityManager->flush();
             } catch (\Exception $e) {
-                echo 'Caught exception: ',  $e->getMessage(), "\n";
+                $this->addFlash('danger', "Impossible de s'enregister : le nom de l'equipe est deja utilisé dans cette compétition");
+                return $this->redirectToRoute(('app_default'));
             }
 
 

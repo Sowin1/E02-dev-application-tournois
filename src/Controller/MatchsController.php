@@ -168,7 +168,8 @@ final class MatchsController extends AbstractController
         try {
                 $em->flush();
         } catch (\Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
+            $this->addFlash('danger', "Une erreur est survenue lors de la generation des matchs");
+            return $this->redirectToRoute(('app_default'));
         }
 
 
