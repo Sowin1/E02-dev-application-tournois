@@ -471,6 +471,7 @@ final class MatchsController extends AbstractController
 
         $competitionRepo = $competitionRepository->findOneById($competitionId);
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
+        $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
         try {
             $em->flush();
         } catch (Exception $e) {
@@ -480,6 +481,8 @@ final class MatchsController extends AbstractController
         return $this->render('matchs/parametres.html.twig', [
             'competition' => $competitionRepo,
             'nbEquipes' => $nbEquipes,
+            'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
+
         ]);
     }
 }

@@ -32,6 +32,8 @@ class TCOMPETITIONCPT
     #[ORM\Column(name: 'UTL_Id')]
     private ?int $idUTL = null;
 
+    #[ORM\Column(type: 'integer')]
+    private int $nbEquipesMaxBracket = 0;
 
     public function getNom(): ?string
     {
@@ -91,7 +93,7 @@ class TCOMPETITIONCPT
     public function __tostring()
     {
         $debut = $this->dateDebut?->format('Y-m-d') ?? '';
-        $fin   = $this->dateFin?->format('Y-m-d') ?? '';
+        $fin = $this->dateFin?->format('Y-m-d') ?? '';
 
         return sprintf(
             '%s (%s - %s) at %s',
@@ -123,6 +125,17 @@ class TCOMPETITIONCPT
     public function setUTLId(int $idUTL): static
     {
         $this->idUTL = $idUTL;
+        return $this;
+    }
+
+    public function getNbEquipesMaxBracket(): int
+    {
+        return $this->nbEquipesMaxBracket;
+    }
+
+    public function setNbEquipesMaxBracket(int $nbEquipesMaxBracket): self
+    {
+        $this->nbEquipesMaxBracket = $nbEquipesMaxBracket;
         return $this;
     }
 }

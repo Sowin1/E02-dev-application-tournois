@@ -18,8 +18,31 @@
             Votre tournois comporte actuellement {{nbEquipes}} equipes
           </p>
         </div>
-        
-      
+
+
+    <label for="nbEquipesMax" class="block text-sm font-semibold text-slate-800">
+    Format du tournoi
+    </label>
+
+    <select
+        id="nbEquipesMax"
+        name="nbEquipesMax"
+        class="mt-2 w-full rounded-xl border-slate-200">
+        <option value="4"  {{ nbEquipesMaxBracket == 4  ? 'selected' : '' }}>
+            Demi-finales (4 équipes)
+        </option>
+        <option value="8"  {{ nbEquipesMaxBracket == 8  ? 'selected' : '' }}>
+            Quarts de finale (8 équipes)
+        </option>
+        <option value="16" {{ nbEquipesMaxBracket == 16 ? 'selected' : '' }}>
+            Huitièmes de finale (16 équipes)
+        </option>
+        <option value="32" {{ nbEquipesMaxBracket == 32 ? 'selected' : '' }}>
+            Seizièmes de finale (32 équipes)
+        </option>
+    </select>
+
+
 
     </div>
   </div>
