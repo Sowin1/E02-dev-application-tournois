@@ -1,3 +1,4 @@
+
 BLUE='\033[1;34m'
 GREEN='\033[1;32m'
 RED='\033[1;31m'
@@ -22,7 +23,8 @@ function interaction(){
   echo " 1) Tout en Un"
   echo " 2) Initialisation des dépendances"
   echo " 3) Executer le projet en mode dev"
-  echo -e "${PURPLE} 4) Partie développeur"
+  echo " 4) Suppression des données de test"
+  echo -e "${PURPLE} 5) Partie développeur"
   echo -e "${BLUE}"
 
   read -p "Entrez un numéro : " choice
@@ -38,7 +40,10 @@ function interaction(){
     dev      
     ;;
   4)
-    modeDev      
+    sqlSuppression      
+    ;;
+  5)
+    modeDev
     ;;
   *)
     echo -e "${RED}Vous avez saisi un numéro non géré : $choice${NC}"
@@ -101,7 +106,6 @@ function installDep(){
   installComposer
   installTailwind
 
-  exec 2>/dev/null
 }
 
 function dev() {
@@ -141,7 +145,7 @@ function installSymfony() {
 
 function installComposer() {
     echo -e "${GREEN}Installation de Composer"
-    php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+    curl -sS https://getcomposer.org/installer -o composer-setup.php
     php -r "if (hash_file('sha384', 'composer-setup.php') === 'dac665fdc30fdd8ec78b38b9800061b4150413ff2e3b6f88543c636f7cd84f6db9189d43a81e5503cda447da73c7e5b6') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); exit(1); }"
     php composer-setup.php
     php -r "unlink('composer-setup.php');"
@@ -273,6 +277,20 @@ sqlRemplissage(){
   rm -rf ./Python/.venv
 } 
 
+sqlSuppression(){
+  creaData
+  echo -e "${BLUE} Suppression des données de test de la base de donnée en cours...${NC}"
+  rm -rf ./Python/.venv 
+  python3 -m venv ./Python/.venv 
+  source ./Python/.venv/bin/activate 
+  ./Python/.venv/bin/pip install pymysql lorem-text 
+  ./Python/.venv/bin/python ./Python/suppressionDonnes.py 
+  deactivate 
+  rm -rf ./Python/.venv
+
+  echo -e "${GREEN} Suppression des données de test réussie"
+} 
+
 creationOrga(){
   echo ""
   echo -e "${BLUE}Création du compte organisateur"
@@ -292,7 +310,7 @@ creationOrga(){
   echo -e "${BLUE}"
   done
 
-  hashDepart=$(php bin/console security:hash-password "$mdpOrg" --no-interaction --no-ansi 2>/dev/null)
+  hashDepart=$(php bin/console security:hash-password "$mdpOrg" --no-interaction --no-ansi ) 
 
   hashOrg=$(echo "$hashDepart" | grep -Eo '\$(argon2id|2y)\$[^ ]+')
 
@@ -306,14 +324,23 @@ creationOrga(){
   sqlQuery "$sqlOrga"
 }
 
-creaData(){
-  export DB_SERVEUR=$serveur
-  export DB_UTILISATEUR=$utilisateur
-  export DB_MDP=$mdp
-  export DB_BASE=$base
+creaData() {
+    if [ -f .env.local ]; then
+        chaine=$(grep '^DATABASE_URL=' .env.local | cut -d'"' -f2)
 
+        local chaineP="${chaine#mysql://}"
+        DB_UTILISATEUR="${chaineP%%:*}"
+        reste="${chaineP#*:}"
+        DB_MDP="${reste%%@*}"
+        reste="${reste#*@}"
+        DB_SERVEUR="${reste%%/*}"
+        DB_BASE="${reste##*/}"
 
-
+        export DB_SERVEUR DB_UTILISATEUR DB_MDP DB_BASE
+    else
+        echo -e "${RED}.env.local introuvable !${NC}"
+        exit 1
+    fi
 }
 
 sqlCreateTable() {
