@@ -32,7 +32,7 @@ class TCOMPETITIONCPT
     #[ORM\Column(name: 'UTL_Id')]
     private ?int $idUTL = null;
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'CPT_NbMaxEquipesBracket', type: 'integer')]
     private int $nbEquipesMaxBracket = 0;
 
     public function getNom(): ?string
