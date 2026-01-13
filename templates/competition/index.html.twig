@@ -294,13 +294,23 @@
 													<div class="rounded-xl bg-gray-50 px-4 py-3 border text-sm font-semibold">
 														{{ equipe.nom }}
 														<img class="w-11 h-11 rounded-base rounded-full bg-white/80 p-1" src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{  equipe.nom  }}" alt="Avatar de {{  equipe.nom }}" loading="lazy"/>
+														<div class="rounded-xl bg-gray-50 px-4 py-3 border text-sm font-semibold">
+															{% set membres = equipe.membresArray %}
+															<ul>
+																{% for membre in membres %}
+																	<li>
+																		{{ membre.prenom }} {{ membre.nom }} ({{ membre.email }})
+																	</li>
+																{% endfor %}
+															</ul>
+														</div>
+														{% set destinataires = equipe.membresArray | map(m => m.email) %}
+														<a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ destinataires|join(',') }}"
+															target="_blank"
+															class="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white">
+															Envoyer un mail à l’équipe
+														</a>
 													</div>
-													{% set membres = equipe.membresArray %}
-
-													{% for membre in membres %}
-														{{ membre.prenom }} {{ membre.nom }} ({{ membre.email }})
-													{% endfor %}
-
 												{% endif %}
 											{% endfor %}
 										{% else %}
