@@ -32,7 +32,7 @@ final class ProfilController extends AbstractController
                 $nouveauMotDePasse = $request->request->get('nouveau_mot_de_passe');
 
                 if ($passwordHasher->isPasswordValid($this->getUser(), $motDePasseActuel)) {
-                    $this->getUser()->setPassword(
+                    $this->getUser()->setMotDePasse(
                         $passwordHasher->hashPassword($this->getUser(), $nouveauMotDePasse)
                     );
                     $entityManager->flush();
