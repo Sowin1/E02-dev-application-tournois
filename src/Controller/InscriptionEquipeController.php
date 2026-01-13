@@ -39,7 +39,6 @@ final class InscriptionEquipeController extends AbstractController
             } catch (\Exception $e) {
                 $this->addFlash('danger', 'Ce nom est déjà réservé pour une autre équipe.');
             }
-
         }
 
         return $this->render('inscription_equipe/index.html.twig', [
