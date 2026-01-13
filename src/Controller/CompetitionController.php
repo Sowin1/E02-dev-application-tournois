@@ -152,7 +152,14 @@ final class CompetitionController extends AbstractController
         TCOMPETITIONCPTRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
+
         $competition = $competitionRepository->find($id);
+        $user = $this->getUser();
+        if($user == null){
+            return $this->redirectToRoute('app_competition');
+        }elseif($user->getId() != 1){
+            return $this->redirectToRoute('app_competition');
+        }
 
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
@@ -204,6 +211,9 @@ final class CompetitionController extends AbstractController
         $q = trim($request->query->get('q', ''));
         $field = $request->query->get('field', 'all');
         $user = $this->getUser();
+        if($user == null){
+            return $this->redirectToRoute('app_connexion');
+        }
         $id = $user->getId();
 
         $page = max(1, $request->query->getInt('page', 1));
