@@ -82,7 +82,13 @@ final class InscriptionEquipeController extends AbstractController
             $jsonMembres = $formulaire->get('membres')->getData();
             $equipe->setMembres($jsonMembres);
 
-            $entityManager->flush();
+            try {
+                $entityManager->flush();
+            } catch (\Exception $e) {
+                $this->addFlash('danger', "Impossible de modifier :le nom de l'equipe est deja utilisé dans cette compétition");
+                return $this->redirectToRoute(('app_default'));
+            }
+
 
             $this->addFlash('success', "Équipe modifiée avec succès !");
             return $this->redirectToRoute('app_utilisateur_equipe', ['id' => $equipe->getUserId()]);

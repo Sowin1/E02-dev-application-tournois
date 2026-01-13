@@ -58,7 +58,7 @@ class ListeUtilisateursController extends AbstractController
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Une erreur est survenue lors de changement de role");
+            $this->addFlash('danger', "Une erreur est survenue lors du changement de role");
             return $this->redirectToRoute(('app_default'));
         }
 
