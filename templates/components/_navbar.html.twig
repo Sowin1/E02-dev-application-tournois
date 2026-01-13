@@ -47,7 +47,7 @@
 
 
 					<button type="button" class="flex text-sm rounded-full focus:ring-4 focus:ring-white/30" id="user-menu-button" aria-expanded="false" data-dropdown-toggle="user-dropdown" data-dropdown-placement="bottom-end">
-						<span class="sr-only">Open user menu</span>
+						<span class="sr-only">Ouvrir menu d'utilisateur</span>
 
 
 						<img class="w-9 h-9 rounded-full object-cover bg-white/60" src="https://api.dicebear.com/9.x/thumbs/svg?seed={{ app.user.email }}" alt="Avatar">
@@ -91,6 +91,13 @@
 
 							<li class="my-1 border-t border-black/10"></li>
 
+							<li>
+								<form method="post" action="{{ path('app_profil') }}">
+									<button type="submit" class="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 hover:text-red-600 transition">
+										Profil
+									</button>
+								</form>
+							</li>
 
 							<li>
 								<form method="post" action="{{ path('app_deconnexion') }}">
@@ -205,7 +212,7 @@
 				{% if app.user %}
 					<div class="rounded-2xl bg-white/10 backdrop-blur">
 						<div class="px-4 pt-4 pb-2 flex items-center gap-3">
-							<img class="w-10 h-10 rounded-full bg-white/60" src="https://robohash.org/{{ app.user.email }}?set=set1&size=100x100" alt="Avatar robot">
+							<img class="w-10 h-10 rounded-full bg-white/60" src="https://api.dicebear.com/9.x/thumbs/svg?seed={{app.user.email}}" alt="Avatar">
 							<div>
 								<div class="text-white font-extrabold leading-tight">
 									{{ app.user.prenom }}
