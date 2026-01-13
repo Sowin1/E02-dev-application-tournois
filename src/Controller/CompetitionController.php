@@ -143,7 +143,36 @@ final class CompetitionController extends AbstractController
             $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
             return $this->redirectToRoute(('app_default'));
         }
+        $date_debut = "2026-01-13 10:36:51";
+            [$anneDeb, $moisDeb,$jourEtAutreDeb] = explode('-', string: $date_debut);
+            [$jourDeb,$tempsDeb] = explode(" ",$jourEtAutreDeb);
+            [$heureDeb,$minutesDeb,$secondesDeb] = explode(":",$tempsDeb);
+            $date_fin = "2026-01-13 20:36:51";
+            [$anneFin, $moisFin,$jourEtAutreFin] = explode('-', string: $date_fin);
+            [$jourFin,$tempsFin] = explode(" ",$jourEtAutreFin);
+            [$heureFin,$minutesFin,$secondesFin] = explode(":",$tempsFin);
+            $objet = "Apprendre le PHP";
+            $lieu = "Maison";
+            $details = "Chapitre 2: connexion à une base de données";
 
+            //Evenèment au format ICS
+            $ics = "BEGIN:VCALENDAR\n";
+            $ics .= "VERSION:2.0\n";
+            $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
+            $ics .= "BEGIN:VEVENT\n";
+            $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
+            $ics .= "DTSTART:". date(DATE_ATOM, mktime($heureDeb, $minutesDeb, $secondesDeb, $moisDeb, $jourDeb, $anneDeb))."\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+            $ics .= "DTEND:".date(DATE_ATOM, mktime($heureFin, $minutesFin, $secondesFin, $moisFin, $jourFin, $anneFin))."\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+            $ics .= "SUMMARY:".$objet."\n";
+            $ics .= "LOCATION:".$lieu."\n";
+            $ics .= "DESCRIPTION:".$details."\n";
+            $ics .= "END:VEVENT\n";
+            $ics .= "END:VCALENDAR\n";
+
+            //Création du fichier
+            $fichier = 'monfichier.ics';
+            $f = fopen($fichier, 'w+');
+            fputs($f, $ics);
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]

@@ -32,8 +32,8 @@ final class InscriptionController extends AbstractController
             } catch (\Exception $e) {
                 $this->addFlash('danger', "Impossible de s'enregister : l'Email est deja utilisé");
                 return $this->redirectToRoute(('app_default'));
-            }
-            return $this->redirectToRoute('app_connexion');
+            }            
+                        return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [
             'FormulaireInscription' => $formulaire
