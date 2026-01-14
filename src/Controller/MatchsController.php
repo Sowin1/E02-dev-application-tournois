@@ -549,13 +549,17 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/competition/{competitionId}/classement', name: 'app_competition_classement', methods: ['POST', 'GET'])]
-    public function classementCompetition(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository) : Response
+    public function classementCompetition(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
         foreach ($matchs as $m) {
-            if ($m['statusA'] != 1 || $m['statusB'] != 1) continue;
-            if ($m['statusMatchId'] != 3) continue;
+            if ($m['statusA'] != 1 || $m['statusB'] != 1) {
+                continue;
+            }
+            if ($m['statusMatchId'] != 3) {
+                continue;
+            }
 
             if (!isset($classement[$m['equipeA']])) {
                 $classement[$m['equipeA']] = [
@@ -570,7 +574,8 @@ final class MatchsController extends AbstractController
                 ];
             }
 
-            $pointsA = 0; $pointsB = 0;
+            $pointsA = 0;
+            $pointsB = 0;
             if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
                 $pointsA = -30;
                 $classement[$m['equipeB']]['matchs']--;
@@ -578,7 +583,8 @@ final class MatchsController extends AbstractController
                 $pointsB = -30;
                 $classement[$m['equipeA']]['matchs']--;
             } elseif ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
-                $pointsA = -30; $pointsB = -30;
+                $pointsA = -30;
+                $pointsB = -30;
             } else {
                 $scoreA = $m['scoreA'];
                 $scoreB = $m['scoreB'];
@@ -588,9 +594,16 @@ final class MatchsController extends AbstractController
                 $classement[$m['equipeB']]['bp'] += $scoreB;
                 $classement[$m['equipeB']]['bc'] += $scoreA;
 
-                if ($scoreA > $scoreB) { $pointsA = 100; $pointsB = 0; }
-                elseif ($scoreA < $scoreB) { $pointsA = 0; $pointsB = 100; }
-                else { $pointsA = 30; $pointsB = 30; }
+                if ($scoreA > $scoreB) {
+                    $pointsA = 100;
+                    $pointsB = 0;
+                } elseif ($scoreA < $scoreB) {
+                    $pointsA = 0;
+                    $pointsB = 100;
+                } else {
+                    $pointsA = 30;
+                    $pointsB = 30;
+                }
             }
 
             $classement[$m['equipeA']]['points'] += $pointsA;
@@ -605,10 +618,18 @@ final class MatchsController extends AbstractController
         }
 
         uasort($classement, function ($a, $b) {
-            if ($a['points'] !== $b['points']) return $a['points'] > $b['points'] ? -1 : 1;
-            if ($a['diff'] !== $b['diff']) return $a['diff'] > $b['diff'] ? -1 : 1;
-            if ($a['bp'] !== $b['bp']) return $a['bp'] > $b['bp'] ? -1 : 1;
-            if ($a['dateCreation'] !== $b['dateCreation']) return $a['dateCreation'] < $b['dateCreation'] ? -1 : 1;
+            if ($a['points'] !== $b['points']) {
+                return $a['points'] > $b['points'] ? -1 : 1;
+            }
+            if ($a['diff'] !== $b['diff']) {
+                return $a['diff'] > $b['diff'] ? -1 : 1;
+            }
+            if ($a['bp'] !== $b['bp']) {
+                return $a['bp'] > $b['bp'] ? -1 : 1;
+            }
+            if ($a['dateCreation'] !== $b['dateCreation']) {
+                return $a['dateCreation'] < $b['dateCreation'] ? -1 : 1;
+            }
             return 0;
         });
 
