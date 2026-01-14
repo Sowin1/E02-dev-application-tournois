@@ -8,6 +8,7 @@
 		<div class="min-h-screen w-screen bg-black/15">
 
 			<form action="{{ path('app_competition_enregistrer_statut_inscription_equipe') }}" method="post">
+				<input type="hidden" name="etat" value="{{ etat|default('all') }}">
 				<div class="min-h-screen w-full px-6 py-12">
 					<div class="mx-auto w-full max-w-5xl">
 
@@ -30,6 +31,33 @@
 									{{ 'registration_management.role_organizer'|trans }}
 								</span>
 							</div>
+						</div>
+
+						{% set etat = etat|default('all') %}
+						<div class="mb-6 flex flex-wrap items-center gap-2">
+						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ etat: 'all' })) }}"
+							class="rounded-full px-4 py-2 text-xs font-semibold
+									{{ etat == 'all' ? 'bg-emerald-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+							Toutes
+						</a>
+
+						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ etat: 'pending' })) }}"
+							class="rounded-full px-4 py-2 text-xs font-semibold
+									{{ etat == 'pending' ? 'bg-yellow-500 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+							En attente
+						</a>
+
+						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ etat: 'accepted' })) }}"
+							class="rounded-full px-4 py-2 text-xs font-semibold
+									{{ etat == 'accepted' ? 'bg-green-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+							Acceptées
+						</a>
+
+						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ etat: 'refused' })) }}"
+							class="rounded-full px-4 py-2 text-xs font-semibold
+									{{ etat == 'refused' ? 'bg-red-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+							Refusées
+						</a>
 						</div>
 
 						<div class="rounded-2xl bg-[#9ECFC2]/90 backdrop-blur-xl shadow-2xl ring-1 ring-black/10">

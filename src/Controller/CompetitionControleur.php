@@ -237,6 +237,7 @@ final class CompetitionControleur extends AbstractController
 
         $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id, $status);
         $pages = (int) ceil($total / $limit);
+        $etat = $request->query->get('etat', 'all');
 
         if ($pages > 0 && $page > $pages) {
             $page = $pages;
@@ -246,15 +247,26 @@ final class CompetitionControleur extends AbstractController
         $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id, $status);
 
         $equipes = $equipeRepository->getAll();
+        $equipesFiltrees = array_filter($equipes, function ($equipe) use ($etat) {
+            $seq = $equipe->getSeqId(); 
 
-        foreach ($equipes as $equipe) {
+            return match ($etat) {
+                'accepted' => $seq === 1,
+                'pending'  => $seq === 2 || $seq === null,
+                'refused'  => $seq === 3,
+                default    => true,
+            };
+        });
+
+        foreach ($equipesFiltrees as $equipe) {
             $membres = json_decode($equipe->getMembres(), true);
             $equipe->membresArray = $membres ?? [];
         }
 
         return $this->render('competition/mesCompetitions.html.twig', [
             'competitions' => $competitions,
-            'equipes' => $equipeRepository->getAll(),
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
