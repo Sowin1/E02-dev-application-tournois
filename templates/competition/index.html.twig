@@ -31,7 +31,37 @@
                 {% endif %}
 
                 {% if not mode_associee|default(false) %}
+				{% set status = status|default('all') %}
+					<div class="mb-6 flex flex-wrap items-center gap-2">
+						<a href="{{ path('app_competition', { status: 'all', q: q, field: field, page: 1 }) }}"
+						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
+								{{ status == 'all' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
+						Toutes
+						</a>
+
+						<a href="{{ path('app_competition', { status: 'upcoming', q: q, field: field, page: 1 }) }}"
+						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
+								{{ status == 'upcoming' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
+						À venir
+						</a>
+
+						<a href="{{ path('app_competition', { status: 'ongoing', q: q, field: field, page: 1 }) }}"
+						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
+								{{ status == 'ongoing' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
+						En cours
+						</a>
+
+						<a href="{{ path('app_competition', { status: 'finished', q: q, field: field, page: 1 }) }}"
+						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
+								{{ status == 'finished' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
+						Terminées
+						</a>
+					</div>
+				{% endif %}
+
+                {% if not mode_associee|default(false) %}
                 <form method="get" action="{{ path('app_competition') }}" class="max-w-2xl mx-auto mb-6">
+                    <input type="hidden" name="status" value="{{ status|default('all') }}">
                     <div class="flex shadow-xs rounded-xl overflow-hidden">
 
                     <label for="q" class="sr-only">{{ 'competition_list.search.button'|trans }}</label>
@@ -376,7 +406,7 @@
 
                         <li>
                             <a
-                            href="{{ path('app_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field }) }}"
+                            href="{{ path('app_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field, status: status }) }}"
                             class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
                                     ring-1 ring-black/10 backdrop-blur
                                     {{ page <= 1
@@ -423,7 +453,7 @@
                         {% for p in start..end %}
                             <li>
                             <a
-                                href="{{ path('app_competition', { page: p, q: q, field: field }) }}"
+                                href="{{ path('app_competition', { page: p, q: q, field: field, status: status }) }}"
                                 aria-current="{{ p == page ? 'page' : 'false' }}"
                                 class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
                                     {{ p == page
@@ -442,7 +472,7 @@
 
                             <li>
                             <a
-                                href="{{ path('app_competition', { page: pages, q: q, field: field }) }}"
+                                href="{{ path('app_competition', { page: pages, q: q, field: field, status: status }) }}"
                                 class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
                                     bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
                             >{{ pages }}</a>
@@ -451,7 +481,7 @@
 
                         <li>
                             <a
-                            href="{{ path('app_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field }) }}"
+                            href="{{ path('app_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field, status: status }) }}"
                             class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
                                     ring-1 ring-black/10 backdrop-blur
                                     {{ page >= pages
