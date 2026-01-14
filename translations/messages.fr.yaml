@@ -156,3 +156,87 @@ auth:
     password: "Mot de passe"
     submit: "S’inscrire"
     already_logged: "⛔ Vous avez déjà un compte !"
+registration_management:
+  title: "Gérer les équipes"
+  heading: "Gérer les équipes"
+  subheading: "Accepte, mets en attente ou refuse les demandes d’inscription."
+  request_count: "demande(s)"
+  role_organizer: "Organisateur"
+  team_id: "ID équipe"
+  validation_tip: "Le badge se mettra à jour après validation."
+  save_reminder: "Pense à valider tes changements."
+  submit: "Valider les statuts"
+  label:
+    establishment: "Établissement"
+    members: "Membres"
+    status: "Statut"
+  status:
+    pending: "En attente"
+    accepted: "Accepté"
+    refused: "Refusé"
+  empty:
+    title: "Aucune demande pour le moment"
+    subtitle: "Aucune équipe n’a demandé l’inscription à cette compétition."
+team_registration:
+  title: "Inscrire l'équipe"
+  heading: "Inscrire Une équipe"
+  label:
+    team_name: "Nom de l'équipe"
+    establishment: "Établissement"
+  button:
+    add_members_modal: "Ajouter des membres"
+    submit: "Inscrire l'équipe"
+  error:
+    access_denied: "⛔ Accès réservé aux utilisateurs"
+  modal:
+    title: "Ajouter des membres"
+    subtitle: "Renseigne email, prénom, nom puis “Ajouter le membre”."
+    close: "Fermer"
+    list_title: "Membres ajoutés"
+    empty_list: "Aucun membre ajouté pour le moment."
+    label:
+      email: "Email"
+      firstname: "Prénom"
+      lastname: "Nom"
+    placeholder:
+      email: "ex: jean.dupont@email.com"
+      firstname: "Jean"
+      lastname: "Dupont"
+    button:
+      add: "Ajouter le membre"
+      remove: "Retirer"
+      cancel: "Annuler"
+      finalize: "Finaliser"
+    error:
+      fill_all: "Merci de remplir tous les champs du membre."
+      invalid_email: "Email invalide."
+      duplicate_email: "Cet email est déjà dans la liste."
+my_teams:
+  title: "Mes équipes"
+  heading: "Mes équipes"
+  subheading: "Consulte l’état de tes inscriptions et continue ta participation."
+  total: "Total : %count%"
+  access_denied_title: "⛔ Accès réservé aux Utilisateurs"
+  access_denied_subtitle: "Connecte-toi avec un compte Utilisateur."
+  label:
+    advice: "Conseil"
+  button:
+    login: "Se connecter"
+    edit: "Modifier mon equipe"
+    view_competition: "Voir la Compétition"
+  status:
+    accepted: "Acceptée"
+    pending: "En attente"
+    refused: "Refusée"
+  advice:
+    accepted: "Ton équipe est validée : tu peux consulter les matchs."
+    pending: "Ton inscription est en cours de validation par un organisateur."
+    refused: "Ton inscription a été refusée : vérifie les informations ou contacte l’organisateur."
+  empty:
+    title: "Aucune équipe associée à ton compte"
+    subtitle: "Inscris-toi à une compétition pour créer/ajouter une équipe."
+team_registration:
+  edit:
+    title: "Modifier l'équipe"
+    heading: "Modifier Une équipe"
+    submit: "Modifier"
