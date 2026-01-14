@@ -6,19 +6,13 @@ home:
 
 login:
   title: "Connexion"
-
   image_alt: "image robot pour connexion"
-
   error_invalid_credentials: "Email ou mot de passe incorrect"
-
   email: "Email"
   password: "Mot de passe"
-
   remember_me: "Se souvenir de moi"
   submit: "Se connecter"
-
   forgot_password: "Mot de passe oublié ?"
-
   already_logged: "⛔ Vous êtes déjà connecté(e) !"
 
 nav:
@@ -26,7 +20,6 @@ nav:
     home: "Accueil"
     stats: "Rencontres / Statistiques"
     competitions: "Voir les compétitions"
-
   actions:
     participate: "Participer"
     manage: "Gérer"
@@ -36,19 +29,16 @@ nav:
     logout: "Logout"
     profile: "Profil"
     back_to_account: "Revenir à mon compte"
-
   user:
     my_teams: "Mes équipes"
     my_competitions: "Mes compétitions"
     role_user: "Utilisateur"
     role_organizer: "Organisateur"
-
   create:
     create_team: "Créer une équipe"
     create_competition: "Créer une compétition"
     view_users: "Voir les utilisateurs"
     view_organizers: "Voir les organisateurs"
-
   language:
     title: "Langue"
     subtitle: "Choisir la traduction"
@@ -56,19 +46,103 @@ nav:
     english: "Anglais"
     spanish: "Espagnol"
     japanese: "Japonais"
-
   mobile:
     explore_title: "Rencontre / Statistique"
     explore_subtitle: "Explorer les équipes et les matchs"
-
     participate_subtitle: "Créer une équipe ou un tournoi"
     manage_subtitle: "Créer une équipe ou un tournoi"
-
     account_subtitle: "Accéder à ton compte"
-
   accessibility:
     open_menu: "Ouvrir le menu"
     open_user_menu: "Ouvrir menu d'utilisateur"
-
   misc:
     arrow: "→"
+
+competition:
+  create_title: "Créer une compétition"
+  create_new: "Créer une nouvelle compétition"
+  fill_info: "Remplis les informations principales puis valide la création."
+  details_create: "Détails de la compétition"
+  required_fields: "Les champs marqués sont obligatoires."
+  tip_date: "Conseil : vérifie que la date de fin est bien ≥ à la date de début."
+  edit_title: "Modifier une compétition"
+  edit_heading: "Modifier la compétition"
+  edit_subheading: "Mets à jour les infos, puis valide."
+  organizer: "Organisateur"
+  details_edit: "Détails"
+  name: "Nom"
+  name_placeholder: "Nom de la compétition"
+  description: "Description"
+  description_placeholder: "Une description courte et utile..."
+  location: "Lieu"
+  location_placeholder: "Ex: Gymnase A"
+  nb_terrains: "Nombre de Terrains"
+  start_date: "Date début"
+  end_date: "Date fin"
+  access_denied: "⛔ Accès réservé aux organisateurs"
+  organizer_only: "Connecte-toi avec un compte organisateur."
+
+flash:
+  error: "Erreur :"
+  success: "Succès :"
+
+button:
+  back: "← Retour"
+  create_competition: "Créer la compétition"
+  save_changes: "Valider les modifications"
+
+competition_list:
+  title: "Compétitions"
+  heading: "Compétitions"
+  subheading: "Liste des compétitions"
+  total: "Total : %{total}"
+  search:
+    placeholder: "Rechercher…"
+    button: "Rechercher"
+  status:
+    ongoing: "En cours"
+    upcoming: "À venir"
+    finished: "Terminée"
+  cards:
+    location: "Lieu"
+    date: "Date"
+    teams: 
+      title: "Voir les équipes"
+      subtitle: "Équipes inscrites"
+      button: "Continuer"
+    matches:
+      title: "Matchs"
+      subtitle: "Voir la liste"
+      button: "Regarder"
+    registration:
+      title: "Inscription"
+      subtitle: "Ajouter une équipe"
+      continue: "Continuer"
+      login: "Connecte-toi"
+    manage_teams:
+      title: "Valider les equipes"
+      continue: "Continuer"
+    description: "Description"
+    edit_competition: "Modifier la compétition"
+    delete_competition: "Supprimer la compétition"
+  modal:
+    delete:
+      title: "Supprimer la compétition"
+      warning: "Cette action est définitive."
+      confirm: "Oui, supprimer"
+      cancel: "Annuler"
+      tip: "Astuce : touche ESC pour fermer"
+      message: "Es-tu sûr de vouloir supprimer cette compétition ?"
+      message_detail: "Tous les éléments liés pourraient devenir inaccessibles."
+    members:
+      title: "Équipes inscrites"
+      close: "Fermer"
+      no_teams: "Aucune équipe inscrite."
+      send_email: "Envoyer un mail à l’équipe"
+  empty:
+    title: "Aucune compétition"
+    message: "Revenez plus tard ou créez-en une."
+  pagination:
+    previous: "Précédent"
+    next: "Suivant"
+  associated_competition: "Compétition Associée"
