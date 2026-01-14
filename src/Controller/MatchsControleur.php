@@ -499,6 +499,7 @@ final class MatchsControleur extends AbstractController
         }
 
         $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $petiteFinale = $competitionRepo->isPetiteFinale();
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
         try {
@@ -511,7 +512,7 @@ final class MatchsControleur extends AbstractController
             'competition' => $competitionRepo,
             'nbEquipes' => $nbEquipes,
             'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
-
+            'petiteFinale'=> $petiteFinale
         ]);
     }
 
@@ -623,6 +624,7 @@ final class MatchsControleur extends AbstractController
 
         $this->addFlash('success', "L'arbre de la phase finale a été généré avec succès !");
     }
+
 
     #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
     public function exportICAL(int $id, MatchsRepository $rep, EntityManager $em)

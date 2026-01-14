@@ -1,59 +1,55 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Bracket{% endblock %}
+{% block title %}Bracket
+{% endblock %}
 
 {% block body %}
-<div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat"
-     style="background-image: url('{{ asset('images/background.svg') }}');">
+	{% if is_granted('ROLE_ORGANISATEUR') %}
+		<div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/background.svg') }}');">
 
-  <div class="min-h-screen w-screen bg-black/30">
-    <div class="mx-auto max-w-6xl px-6 py-12">
+			<div class="min-h-screen w-screen bg-black/30">
+				<div class="mx-auto max-w-6xl px-6 py-12">
 
-      <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 class="text-3xl font-bold text-white">
-            Parametres du tournois {{competition.nom}}
-          </h1>
-          <p class="text-sm text-white/80">
-            Votre tournois comporte actuellement {{nbEquipes}} equipes
-          </p>
-        </div>
-
-
-    <form action="{{ path('app_competition_mise_a_jour_bracket', {competitionId: competition.id}) }}" method="POST" class="mt-4 flex gap-2 items-center">
-
-    <label for="nbEquipesMax" class="block text-sm font-semibold text-slate-800">
-        Format du tournoi
-    </label>
-
-    <select
-        id="nbEquipesMax"
-        name="nbEquipesMax"
-        class="mt-2 w-full rounded-xl border-slate-200">
-        <option value="4"  {{ nbEquipesMaxBracket == 4  ? 'selected' : '' }}>Demi-finales (4 équipes)</option>
-        <option value="8"  {{ nbEquipesMaxBracket == 8  ? 'selected' : '' }}>Quarts de finale (8 équipes)</option>
-        <option value="16" {{ nbEquipesMaxBracket == 16 ? 'selected' : '' }}>Huitièmes de finale (16 équipes)</option>
-        <option value="32" {{ nbEquipesMaxBracket == 32 ? 'selected' : '' }}>Seizièmes de finale (32 équipes)</option>
-    </select>
-
-    <select
-        id="petiteFinale"
-        name="petiteFinale"
-        class="mt-2 w-full rounded-xl border-slate-200">
-        <option value="1"  {{ petiteFinale ? 'selected' : '' }}>Avec petite finale</option>
-        <option value="0"  {{ not petiteFinale ? 'selected' : '' }}>Sans petite finale</option>
-    </select>
-
-    <button type="submit"
-            class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white
-                   hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition">
-        Enregistrer
-    </button>
-</form>
+					<div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+						<div>
+							<h1 class="text-3xl font-bold text-white">
+								Parametres du tournois
+								{{competition.nom}}
+							</h1>
+							<p class="text-sm text-white/80">
+								Votre tournois comporte actuellement
+								{{nbEquipes}}
+								equipes
+							</p>
+						</div>
 
 
+						<form action="{{ path('app_competition_mise_a_jour_bracket', {competitionId: competition.id}) }}" method="POST" class="mt-4 flex gap-2 items-center">
 
-    </div>
-  </div>
-</div>
-{% endblock %}
+							<label for="nbEquipesMax" class="block text-sm font-semibold text-slate-800">
+								Format du tournoi
+							</label>
+
+							<select id="nbEquipesMax" name="nbEquipesMax" class="mt-2 w-full rounded-xl border-slate-200">
+								<option value="4" {{ nbEquipesMaxBracket == 4 ? 'selected' : '' }}>Demi-finales (4 équipes)</option>
+								<option value="8" {{ nbEquipesMaxBracket == 8 ? 'selected' : '' }}>Quarts de finale (8 équipes)</option>
+								<option value="16" {{ nbEquipesMaxBracket == 16 ? 'selected' : '' }}>Huitièmes de finale (16 équipes)</option>
+								<option value="32" {{ nbEquipesMaxBracket == 32 ? 'selected' : '' }}>Seizièmes de finale (32 équipes)</option>
+							</select>
+
+							<select id="petiteFinale" name="petiteFinale" class="mt-2 w-full rounded-xl border-slate-200">
+								<option value="1" {{ petiteFinale ? 'selected' : '' }}>Avec petite finale</option>
+								<option value="0" {{ not petiteFinale ? 'selected' : '' }}>Sans petite finale</option>
+							</select>
+
+							<button type="submit" class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white
+									                   hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition">
+								Enregistrer
+							</button>
+						</form>
+
+					</div>
+				</div>
+			</div>
+		{% endblock %}
+	{% endif %}
