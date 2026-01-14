@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
+
 use function PHPUnit\Framework\matches;
 
 final class MatchsController extends AbstractController
@@ -510,7 +511,8 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/matchs/{id}/export', name: 'app_matchs_export', methods: ['GET'])]
-    public function exportICAL(int $id,MatchsRepository $rep, EntityManagerInterface $em){
+    public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
+    {
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
         $matchs = $rep->trouveEquipesParCompetition($id);
@@ -519,30 +521,27 @@ final class MatchsController extends AbstractController
         $ics = "BEGIN:VCALENDAR\n";
         $ics .= "VERSION:2.0\n";
         $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
-        
+
         $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
         foreach ($matchs as $match) {
-            
             $date_debut = $match["horaire"];
-            if(isset($date_debut) ){
-
-            
-            $date_fin = clone $date_debut;
-            $date_fin->modify('+60 minutes');
-            $dtStart = $date_debut->format('Ymd\THis');
-            $dtEnd = $date_fin->format('Ymd\THis');
-            $objet = $match["equipeA"]." VS ".$match["equipeB"];
-            $lieu = "IUT";
-            $details = $match["equipeA"]." VS ".$match["equipeB"];
+            if (isset($date_debut)) {
+                $date_fin = clone $date_debut;
+                $date_fin->modify('+60 minutes');
+                $dtStart = $date_debut->format('Ymd\THis');
+                $dtEnd = $date_fin->format('Ymd\THis');
+                $objet = $match["equipeA"] . " VS " . $match["equipeB"];
+                $lieu = "IUT";
+                $details = $match["equipeA"] . " VS " . $match["equipeB"];
 
             //Evenèment au format ICS
-            $ics .= "BEGIN:VEVENT\n";
-            $ics .= "DTSTART:". $dtStart."\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
-            $ics .= "DTEND:".$dtEnd."\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
-            $ics .= "SUMMARY:".$objet."\n";
-            $ics .= "LOCATION:".$lieu."\n";
-            $ics .= "DESCRIPTION:".$details."\n";
-            $ics .= "END:VEVENT\n";
+                $ics .= "BEGIN:VEVENT\n";
+                $ics .= "DTSTART:" . $dtStart . "\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+                $ics .= "DTEND:" . $dtEnd . "\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+                $ics .= "SUMMARY:" . $objet . "\n";
+                $ics .= "LOCATION:" . $lieu . "\n";
+                $ics .= "DESCRIPTION:" . $details . "\n";
+                $ics .= "END:VEVENT\n";
             }
         }$ics .= "END:VCALENDAR\n";
             fputs($f, $ics);
@@ -552,6 +551,5 @@ final class MatchsController extends AbstractController
         $response->headers->set('Content-Type', 'text/calendar');
         $response->headers->set('Content-Disposition', 'attachment; filename="calendrier_matchs.ics"');
         return $response;
-        
     }
 }
