@@ -186,7 +186,11 @@ final class CompetitionControleur extends AbstractController
     #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
     public function versGestionInscription(int $id, CompetitionRepository $competitionRepository)
     {
+        $competition = $competitionRepository->find($id);
+
         return $this->render('inscription_equipe/gestionInscr.html.twig', [
+            'competition' => $competition,
+            'competitionId' => $id,
             'equipes' => $competitionRepository->findCompetionInscription($id)
         ]);
     }
