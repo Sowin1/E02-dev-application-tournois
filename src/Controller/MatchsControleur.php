@@ -625,9 +625,8 @@ final class MatchsControleur extends AbstractController
         $this->addFlash('success', "L'arbre de la phase finale a été généré avec succès !");
     }
 
-
-    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
-    public function exportICAL(int $id, MatchsRepository $rep, EntityManager $em)
+    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST', 'GET'])]
+    public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
     {
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
