@@ -493,7 +493,10 @@ for i in range(400):
     createur = random.choice(listeUser)
     crea = createur['UTL_Id']
     createur=crea
-    cursor.execute(f"INSERT INTO `T_EQUIPE_EQP` (`CPT_Id`, `UTL_Id`, `SEQ_Id`, `EQP_Nom`, `EQP_DateCreation`, `EQP_Etablissement`, `EQP_Membres`, `EQP_Id`) VALUES ({compet['CPT_Id']}, {createur}, '2', '{NomEqp}', '{dateCrea}', '{EqpEtablissement}', '{str(membre).replace("\'", "")}', NULL);")
+    try:
+        cursor.execute(f"INSERT INTO `T_EQUIPE_EQP` (`CPT_Id`, `UTL_Id`, `SEQ_Id`, `EQP_Nom`, `EQP_DateCreation`, `EQP_Etablissement`, `EQP_Membres`, `EQP_Id`) VALUES ({compet['CPT_Id']}, {createur}, '2', '{NomEqp}', '{dateCrea}', '{EqpEtablissement}', '{str(membre).replace("\'", "")}', NULL);")
+    except pymysql.MySQLError as e :
+        continue;
 conn.commit()
 cursor.close()
 conn.close()
