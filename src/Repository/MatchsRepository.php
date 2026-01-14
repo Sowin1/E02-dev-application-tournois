@@ -77,6 +77,18 @@ class MatchsRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
     }
 
+    public function tousLesMatchsTermines(int $competitionId): bool
+    {
+        $qb = $this->createQueryBuilder('m')
+            ->select('COUNT(m.id)')
+            ->where('m.competitionId = :cid')
+            ->andWhere('m.statusMatchId != 3')
+            ->setParameter('cid', $competitionId);
+
+        return (int) $qb->getQuery()->getSingleScalarResult() === 0;
+    }
+
+
 
 
 
