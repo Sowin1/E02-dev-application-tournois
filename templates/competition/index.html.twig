@@ -86,9 +86,21 @@
 
 
 								<div class="mt-1 text-xs text-slate-500">
-									{% if competition.dateDebut %}
-									
-										{{ competition.dateDebut|date('d M Y') }} - {{ competition.dateFin|date('d M Y') }}
+									{% if competition.dateDebut and competition.dateFin %}
+										{{ competition.dateDebut|date('d M Y') }} - {{ competition.dateFin|date('d M Y') }}<br>
+
+										{% set today = "now"|date("Y-m-d") %}
+										{% set start = competition.dateDebut|date("Y-m-d") %}
+										{% set end = competition.dateFin|date("Y-m-d") %}
+
+										{% if today >= start and today <= end %}
+											<span class="text-green-600">En cours</span>
+										{% elseif today < start %}
+											<span class="text-blue-600">À venir</span>
+										{% else %}
+											<span class="text-gray-500">Terminée</span>
+										{% endif %}
+
 									{% else %}
 										-
 									{% endif %}
