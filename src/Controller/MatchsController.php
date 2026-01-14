@@ -8,6 +8,7 @@ use App\Repository\TCOMPETITIONCPTRepository;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -505,5 +506,139 @@ final class MatchsController extends AbstractController
 
         $this->addFlash('success', 'Format du tournoi mis à jour ');
         return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
+    }
+
+    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
+    public function exportICAL(int $competitionId, MatchsRepository $rep, EntityManager $em)
+    {
+        $fichier = 'monfichier.ics';
+        $f = fopen($fichier, 'w+');
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $equipes = $em->getRepository(Equipe::class)
+            ->findBy(['competitionId' => $competitionId]);
+        foreach ($matchs as $match => $value) {
+            $date_debut = $match->horaire;
+            [$anneDeb, $moisDeb,$jourEtAutreDeb] = explode('-', string: $date_debut);
+            [$jourDeb,$tempsDeb] = explode(" ", $jourEtAutreDeb);
+            [$heureDeb,$minutesDeb,$secondesDeb] = explode(":", $tempsDeb);
+            $date_fin = $match->horaire;
+            [$anneFin, $moisFin,$jourEtAutreFin] = explode('-', string: $date_fin);
+            [$jourFin,$tempsFin] = explode(" ", $jourEtAutreFin);
+            [$heureFin,$minutesFin,$secondesFin] = explode(":", $tempsFin);
+            $objet = "Apprendre le PHP";
+            $lieu = "Maison";
+            $details = "Chapitre 2: connexion à une base de données";
+
+        //Evenèment au format ICS
+            $ics = "BEGIN:VCALENDAR\n";
+            $ics .= "VERSION:2.0\n";
+            $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
+            $ics .= "BEGIN:VEVENT\n";
+            $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
+            $ics .= "DTSTART:" . date(DATE_ATOM, mktime($heureDeb, $minutesDeb, $secondesDeb, $moisDeb, $jourDeb, $anneDeb)) . "\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+            $ics .= "DTEND:" . date(DATE_ATOM, mktime($heureFin, $minutesFin, $secondesFin, $moisFin, $jourFin, $anneFin)) . "\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+            $ics .= "SUMMARY:" . $objet . "\n";
+            $ics .= "LOCATION:" . $lieu . "\n";
+            $ics .= "DESCRIPTION:" . $details . "\n";
+            $ics .= "END:VEVENT\n";
+            $ics .= "END:VCALENDAR\n";
+            fputs($f, $ics);
+        }
+
+        //Création du fichier
+    }
+
+    #[Route('/competition/{competitionId}/classement', name: 'app_competition_classement', methods: ['POST', 'GET'])]
+    public function classementCompetition(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository): Response
+    {
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $classement = [];
+        foreach ($matchs as $m) {
+            if ($m['statusA'] != 1 || $m['statusB'] != 1) {
+                continue;
+            }
+            if ($m['statusMatchId'] != 3) {
+                continue;
+            }
+
+            if (!isset($classement[$m['equipeA']])) {
+                $classement[$m['equipeA']] = [
+                    'points' => 0, 'matchs' => 0, 'bp' => 0, 'bc' => 0, 'diff' => 0,
+                    'dateCreation' => $m['dateA']
+                ];
+            }
+            if (!isset($classement[$m['equipeB']])) {
+                $classement[$m['equipeB']] = [
+                    'points' => 0, 'matchs' => 0, 'bp' => 0, 'bc' => 0, 'diff' => 0,
+                    'dateCreation' => $m['dateB']
+                ];
+            }
+
+            $pointsA = 0;
+            $pointsB = 0;
+            if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
+                $pointsA = -30;
+                $classement[$m['equipeB']]['matchs']--;
+            } elseif ($m['forfaitEquipeB'] == 1 && $m['forfaitEquipeA'] == 0) {
+                $pointsB = -30;
+                $classement[$m['equipeA']]['matchs']--;
+            } elseif ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
+                $pointsA = -30;
+                $pointsB = -30;
+            } else {
+                $scoreA = $m['scoreA'];
+                $scoreB = $m['scoreB'];
+
+                $classement[$m['equipeA']]['bp'] += $scoreA;
+                $classement[$m['equipeA']]['bc'] += $scoreB;
+                $classement[$m['equipeB']]['bp'] += $scoreB;
+                $classement[$m['equipeB']]['bc'] += $scoreA;
+
+                if ($scoreA > $scoreB) {
+                    $pointsA = 100;
+                    $pointsB = 0;
+                } elseif ($scoreA < $scoreB) {
+                    $pointsA = 0;
+                    $pointsB = 100;
+                } else {
+                    $pointsA = 30;
+                    $pointsB = 30;
+                }
+            }
+
+            $classement[$m['equipeA']]['points'] += $pointsA;
+            $classement[$m['equipeA']]['matchs']++;
+            $classement[$m['equipeB']]['points'] += $pointsB;
+            $classement[$m['equipeB']]['matchs']++;
+        }
+
+        foreach ($classement as &$data) {
+            $data['diff'] = $data['bp'] - $data['bc'];
+            $data['moyenne'] = $data['matchs'] > 0 ? round($data['points'] / $data['matchs'], 2) : 0;
+        }
+
+        uasort($classement, function ($a, $b) {
+            if ($a['points'] !== $b['points']) {
+                return $a['points'] > $b['points'] ? -1 : 1;
+            }
+            if ($a['diff'] !== $b['diff']) {
+                return $a['diff'] > $b['diff'] ? -1 : 1;
+            }
+            if ($a['bp'] !== $b['bp']) {
+                return $a['bp'] > $b['bp'] ? -1 : 1;
+            }
+            if ($a['dateCreation'] !== $b['dateCreation']) {
+                return $a['dateCreation'] < $b['dateCreation'] ? -1 : 1;
+            }
+            return 0;
+        });
+
+        $competition = $competitionRepository->findOneById($competitionId);
+
+        return $this->render('matchs/classement.html.twig', [
+            'competitionId' => $competitionId,
+            'classement' => $classement,
+            'competition' => $competition,
+        ]);
     }
 }
