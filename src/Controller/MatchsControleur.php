@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 
+use function PHPUnit\Framework\matches;
+
 final class MatchsControleur extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
@@ -522,41 +524,47 @@ final class MatchsControleur extends AbstractController
         return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
     }
 
-    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
-    public function exportICAL(int $competitionId, MatchsRepository $rep, EntityManager $em)
+    #[Route('/matchs/{id}/export', name: 'app_matchs_export', methods: ['GET'])]
+    public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
     {
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
-        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $matchs = $rep->trouveEquipesParCompetition($id);
         $equipes = $em->getRepository(Equipe::class)
-            ->findBy(['competitionId' => $competitionId]);
-        foreach ($matchs as $match => $value) {
-            $date_debut = $match->horaire;
-            [$anneDeb, $moisDeb, $jourEtAutreDeb] = explode('-', string: $date_debut);
-            [$jourDeb, $tempsDeb] = explode(" ", $jourEtAutreDeb);
-            [$heureDeb, $minutesDeb, $secondesDeb] = explode(":", $tempsDeb);
-            $date_fin = $match->horaire;
-            [$anneFin, $moisFin, $jourEtAutreFin] = explode('-', string: $date_fin);
-            [$jourFin, $tempsFin] = explode(" ", $jourEtAutreFin);
-            [$heureFin, $minutesFin, $secondesFin] = explode(":", $tempsFin);
-            $objet = "Apprendre le PHP";
-            $lieu = "Maison";
-            $details = "Chapitre 2: connexion à une base de données";
+            ->findBy(['competitionId' => $id]);
+        $ics = "BEGIN:VCALENDAR\n";
+        $ics .= "VERSION:2.0\n";
+        $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
 
-            $ics = "BEGIN:VCALENDAR\n";
-            $ics .= "VERSION:2.0\n";
-            $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
-            $ics .= "BEGIN:VEVENT\n";
-            $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
-            $ics .= "DTSTART:" . date(DATE_ATOM, mktime($heureDeb, $minutesDeb, $secondesDeb, $moisDeb, $jourDeb, $anneDeb)) . "\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
-            $ics .= "DTEND:" . date(DATE_ATOM, mktime($heureFin, $minutesFin, $secondesFin, $moisFin, $jourFin, $anneFin)) . "\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
-            $ics .= "SUMMARY:" . $objet . "\n";
-            $ics .= "LOCATION:" . $lieu . "\n";
-            $ics .= "DESCRIPTION:" . $details . "\n";
-            $ics .= "END:VEVENT\n";
-            $ics .= "END:VCALENDAR\n";
+        $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
+        foreach ($matchs as $match) {
+            $date_debut = $match["horaire"];
+            if (isset($date_debut)) {
+                $date_fin = clone $date_debut;
+                $date_fin->modify('+60 minutes');
+                $dtStart = $date_debut->format('Ymd\THis');
+                $dtEnd = $date_fin->format('Ymd\THis');
+                $objet = $match["equipeA"] . " VS " . $match["equipeB"];
+                $lieu = "IUT";
+                $details = $match["equipeA"] . " VS " . $match["equipeB"];
+
+            //Evenèment au format ICS
+                $ics .= "BEGIN:VEVENT\n";
+                $ics .= "DTSTART:" . $dtStart . "\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+                $ics .= "DTEND:" . $dtEnd . "\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+                $ics .= "SUMMARY:" . $objet . "\n";
+                $ics .= "LOCATION:" . $lieu . "\n";
+                $ics .= "DESCRIPTION:" . $details . "\n";
+                $ics .= "END:VEVENT\n";
+            }
+        }$ics .= "END:VCALENDAR\n";
             fputs($f, $ics);
-        }
+        fclose($f);
+        //Création du fichier
+        $response = new Response($ics);
+        $response->headers->set('Content-Type', 'text/calendar');
+        $response->headers->set('Content-Disposition', 'attachment; filename="calendrier_matchs.ics"');
+        return $response;
     }
 
     #[Route('/competition/{competitionId}/classement', name: 'app_competition_classement', methods: ['POST', 'GET'])]
