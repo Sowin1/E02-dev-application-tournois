@@ -12,7 +12,7 @@
 					<div>
 						<h1 class="text-3xl font-bold text-white">Matchs</h1>
 						<p class="mt-1 text-sm text-white/80">
-							Liste des rencontres et classement de la compétition
+							Liste des rencontres
 						</p>
 					</div>
 
@@ -31,56 +31,71 @@
 						{% endfor %}
 					{% endfor %}
 					<div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-						<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
+
 							<div class="text-sm font-semibold text-slate-900">Scores</div>
 							<div class="text-xs text-slate-500">Modifier les scores</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
-							</div>
-						</a>
+								<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}">
+									Ouvrir</a>
 
-						<a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+							</div>
+						</div>
+
+
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
 							<div class="text-sm font-semibold text-slate-900">Commentaires</div>
 							<div class="text-xs text-slate-500">Modifier les commentaires</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
+								<a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}">
+									Ouvrir
+								</a>
 							</div>
-						</a>
+						</div>
 
-						<a href="{{ path('app_match_horaire', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+
+						<div href="{{ path('app_match_horaire', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
 							<div class="text-sm font-semibold text-slate-900">Créneaux</div>
 							<div class="text-xs text-slate-500">Modifier les créneaux</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
+								<a href="{{ path('app_match_horaire', { competitionId: competitionId }) }}">
+									Ouvrir
+								</a>
 							</div>
-						</a>
+						</div>
 
-						<a href="{{ path('app_matchs_generer', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
 							<div class="text-sm font-semibold text-slate-900">Génération</div>
 							<div class="text-xs text-slate-500">Créer les matchs automatiquement</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Générer
+								<a href="{{ path('app_matchs_generer', { competitionId: competitionId }) }}">
+									Générer
+								</a>
 							</div>
-						</a>
+						</div>
 
-						<a href="{{ path('app_matchs', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur">
 							<div class="text-sm font-semibold text-slate-900">Exporter</div>
 							<div class="text-xs text-slate-500">Exporter le planning (ICAL)</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
+								<a href="{{ path('app_matchs', { competitionId: competitionId }) }}">
+									Exporter
+								</a>
 							</div>
-						</a>
+						</div>
 
-						<a href="{{ path('app_matchs_parametres', { competitionId: competitionId }) }}" 
-   						class="block rounded-2xl bg-yellow-400 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-yellow-300 transition-all duration-200">
-    						<div class="text-sm font-bold text-slate-900">Bracket</div>
-    						<div class="text-xs text-slate-600">
-        						Gérer les paramètres de la finale
-    						</div>
-    						<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">
-        						Ouvrir
-    						</div>
-						</a>
+
+						<div class="block rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
+							<div class="text-sm font-bold text-slate-900">Bracket</div>
+							<div class="text-xs text-slate-600">
+								Gérer les paramètres de la finale
+							</div>
+							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">
+								<a href="{{ path('app_matchs_parametres', { competitionId: competitionId }) }}">Ouvrir</a>
+							</div>
+						</div>
 					</div>
 				{% endif %}
 
@@ -106,11 +121,11 @@
 
 
 											<div class="relative w-full sm:w-auto rounded-2xl p-3 ring-1 ring-slate-200 bg-white transition-all duration-300
-																																																																																																								                                {{ match.forfaitEquipeA == 1 ? 'opacity-60 grayscale' : '' }}">
+																																																																																																																																															                                {{ match.forfaitEquipeA == 1 ? 'opacity-60 grayscale' : '' }}">
 
 												{% if match.forfaitEquipeA == 1 %}
 													<div class="pointer-events-none absolute inset-0 rounded-2xl
-																																																																																																																                                    bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.18)_0,rgba(239,68,68,0.18)_10px,transparent_10px,transparent_20px)]"></div>
+																																																																																																																																																										                                    bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.18)_0,rgba(239,68,68,0.18)_10px,transparent_10px,transparent_20px)]"></div>
 
 													<span class="absolute -top-2 -right-2 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow">
 														FORFAIT
@@ -122,7 +137,7 @@
 
 													<div>
 														<div class="text-sm font-semibold text-slate-900
-																																																																																																																																                                      {{ match.forfaitEquipeA == 1 ? 'line-through decoration-red-500/70' : '' }}">
+																																																																																																																																																																																                                      {{ match.forfaitEquipeA == 1 ? 'line-through decoration-red-500/70' : '' }}">
 															{{ match.equipeA }}
 														</div>
 
@@ -142,11 +157,11 @@
 
 
 											<div class="relative w-full sm:w-auto rounded-2xl p-3 ring-1 ring-slate-200 bg-white transition-all duration-300
-																																																																																																								                                {{ match.forfaitEquipeB == 1 ? 'opacity-60 grayscale' : '' }}">
+																																																																																																																																															                                {{ match.forfaitEquipeB == 1 ? 'opacity-60 grayscale' : '' }}">
 
 												{% if match.forfaitEquipeB == 1 %}
 													<div class="pointer-events-none absolute inset-0 rounded-2xl
-																																																																																																																                                    bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.18)_0,rgba(239,68,68,0.18)_10px,transparent_10px,transparent_20px)]"></div>
+																																																																																																																																																										                                    bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.18)_0,rgba(239,68,68,0.18)_10px,transparent_10px,transparent_20px)]"></div>
 
 													<span class="absolute -top-2 -right-2 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow">
 														FORFAIT
@@ -158,7 +173,7 @@
 
 													<div>
 														<div class="text-sm font-semibold text-slate-900
-																																																																																																																																                                      {{ match.forfaitEquipeB == 1 ? 'line-through decoration-red-500/70' : '' }}">
+																																																																																																																																																																																                                      {{ match.forfaitEquipeB == 1 ? 'line-through decoration-red-500/70' : '' }}">
 															{{ match.equipeB }}
 														</div>
 
@@ -194,15 +209,20 @@
 												</div>
 											</div>
 										</div>
+										<div class="rounded-xl bg-slate-50 px-4 py-2 ring-1 ring-slate-200">
+											<div class="text-xs font-semibold text-slate-700">Terrain</div>
+											<div class="text-sm font-semibold text-slate-900">
+												{{ match.terrain ?: "-" }}
+											</div>
+										</div>
 									</div>
-
 
 									{% if is_granted('ROLE_ORGANISATEUR') %}
 										<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
 
 											{% if match.forfaitEquipeA == 0 %}
 												<a href="{{ path('app_equipe_forfaitA', { id: match.id }) }}" class="inline-flex items-center justify-center rounded-xl bg-green-600 px-4 py-2 text-xs font-semibold text-white
-																																																																																																																                                hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-600/20 transition">
+																																																																																																																																																										                                hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-600/20 transition">
 													Forfait équipe Vert
 												</a>
 											{% else %}
@@ -214,7 +234,7 @@
 
 											{% if match.forfaitEquipeB == 0 %}
 												<a href="{{ path('app_equipe_forfaitB', { id: match.id }) }}" class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white
-																																																																																																																                                hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-600/20 transition">
+																																																																																																																																																										                                hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-600/20 transition">
 													Forfait équipe Bleue
 												</a>
 											{% else %}
@@ -225,14 +245,14 @@
 
 											<form method="post" action="{{ path('app_match_terminer', { id: match.id }) }}">
 												<button type="submit" class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white
-																																																																																																																                                     hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition">
+																																																																																																																																																										                                     hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition">
 													Terminer
 												</button>
 											</form>
 
 											<form method="post" action="{{ path('app_match_supprimer', { id: match.id }) }}" data-delete-form>
 												<button type="submit" data-delete-btn class="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white
-																																																																																																																                                     hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition">
+																																																																																																																																																										                                     hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition">
 													Supprimer
 												</button>
 											</form>
@@ -251,154 +271,123 @@
 					</div>
 				</div>
 
-				<div class="flex justify-center my-6">
-    <button data-modal-target="bracket-modal" data-modal-toggle="bracket-modal" type="button" class="inline-flex items-center px-6 py-3 text-sm font-bold text-center text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 shadow-lg shadow-emerald-600/20 transition-all duration-200">
-        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m3 10V7l3 3m-3 0h3" />
-        </svg>
-        Afficher l'arbre final
-    </button>
-</div>
 
-	<div id="bracket-modal" tabindex="-1" aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full bg-black/50 backdrop-blur-sm">
-    	<div class="relative w-full max-w-6xl max-h-full">
-        	<div class="relative bg-slate-50 rounded-2xl shadow-2xl overflow-hidden border border-white">
-            	<div class="flex items-center justify-between p-4 md:p-5 border-b border-slate-200 bg-white">
-                	<h3 class="text-xl font-bold text-slate-900">
-                    	{% if competition.nbEquipesMaxBracket > 0 %}
-					    	Structure de l'arbre finale :
-                        	({{ competition.nbEquipesMaxBracket }} équipes)
-                    	{% else %}
-                        	Aucun arbre définie pour le moment
-                    	{% endif %}
-                	</h3>
-                <button type="button" class="text-slate-400 bg-transparent hover:bg-slate-200 hover:text-slate-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center" data-modal-hide="bracket-modal">
-                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-                    </svg>
-                </button>
-            </div>
+				<div id="afficherABR" class="flex justify-center my-6">
+					<button data-modal-target="bracket-modal" data-modal-toggle="bracket-modal" type="button" class="inline-flex items-center px-6 py-3 text-sm font-bold text-center text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 shadow-lg shadow-emerald-600/20 transition-all duration-200">
+						<svg class="w-5 h-5 mr-2" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m3 10V7l3 3m-3 0h3"/>
+						</svg>
+						Afficher l'arbre final
+					</button>
+				</div>
 
-            {% if competition.nbEquipesMaxBracket > 0 %}
-            <div class="p-6 overflow-x-auto bg-[#f8fafc]">
-                <div class="flex flex-row gap-8 min-w-max p-4">
 
-				{% if competition.nbEquipesMaxBracket == 32 %}
-    				<div class="flex flex-col justify-around gap-2">
-        				<span class="text-[10px] font-bold text-slate-400 text-center uppercase">16èmes</span>
-        			{% for i in 1..16 %}
-            			<div class="w-32 bg-white border border-slate-200 rounded p-1 text-[10px]">
-                		<div>Equipe {{ (i * 2) - 1 }}</div>
-                		<div class="border-t">Equipe {{ i * 2 }}</div>
-            			</div>
-        			{% endfor %}
-    				</div>
-    			{% endif %}
+				<div id="bracket-modal" tabindex="-1" aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full bg-black/50 backdrop-blur-sm">
+					<div class="relative w-full max-w-6xl max-h-full">
+						<div class="relative bg-slate-50 rounded-2xl shadow-2xl overflow-hidden border border-white">
+							<div class="flex items-center justify-between p-4 md:p-5 border-b border-slate-200 bg-white">
+								<h3 class="text-xl font-bold text-slate-900">
+									{% if competition.nbEquipesMaxBracket > 0 %}
+										Structure de l'arbre finale :
+																														                        	({{ competition.nbEquipesMaxBracket }}
+										équipes)
+									{% else %}
+										Aucun arbre définie pour le moment
+									{% endif %}
+								</h3>
+								<button type="button" class="text-slate-400 bg-transparent hover:bg-slate-200 hover:text-slate-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center" data-modal-hide="bracket-modal">
+									<svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 14 14">
+										<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+									</svg>
+								</button>
+							</div>
 
-    			{% if competition.nbEquipesMaxBracket >= 16 %}
-    				<div class="flex flex-col justify-around gap-4">
-        					<span class="text-[10px] font-bold text-slate-400 text-center uppercase">8èmes</span>
-        				{% for i in 1..8 %}
-             			<div class="w-32 bg-white border border-slate-200 rounded p-2 text-xs italic text-slate-400">
-                			Gagnant...
-             			</div>
-        				{% endfor %}
-    				</div>
-    			{% endif %}
+							{% if competition.nbEquipesMaxBracket > 0 %}
+								<div class="p-6 overflow-x-auto bg-[#f8fafc]">
+									<div class="flex flex-row gap-8 min-w-max p-4">
 
-                    {% if competition.nbEquipesMaxBracket >= 8 %}
-                    <div class="flex flex-col justify-around gap-4">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 text-center mb-2">Quarts de finale</span>
-                        {% for i in 1..4 %}
-                            <div class="w-48 bg-white border border-slate-200 rounded-lg shadow-sm p-3">
-                                <div class="text-xs font-semibold text-slate-500 border-b pb-1 mb-1">Match {{ i }}</div>
-                                <div class="text-sm font-medium text-slate-900 truncate">Equipe {{ (i * 2) - 1 }}</div>
-                                <div class="text-sm font-medium text-slate-900 truncate border-t pt-1 mt-1">Equipe {{ i * 2 }}</div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
+										{% if competition.nbEquipesMaxBracket == 32 %}
+											<div class="flex flex-col justify-around gap-2">
+												<span class="text-[10px] font-bold text-slate-400 text-center uppercase">16èmes</span>
+												{% for i in 1..16 %}
+													<div class="w-32 bg-white border border-slate-200 rounded p-1 text-[10px]">
+														<div>Equipe
+															{{ (i * 2) - 1 }}</div>
+														<div class="border-t">Equipe
+															{{ i * 2 }}</div>
+													</div>
+												{% endfor %}
+											</div>
+										{% endif %}
 
-                    {% if competition.nbEquipesMaxBracket >= 4 %}
-                    <div class="flex flex-col justify-around gap-8">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 text-center mb-2">Demi-finales</span>
-                        {% for i in 1..2 %}
-                            <div class="w-48 bg-white border-l-4 border-l-emerald-500 border-slate-200 rounded-lg shadow-md p-3">
-                                <div class="text-sm italic text-slate-400 mb-1">Gagnant M{{ (i * 2) - 1 }}</div>
-                                <div class="text-sm italic text-slate-400 border-t pt-1">Gagnant M{{ i * 2 }}</div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-					
-					{% if competition.petiteFinale %}
-    				<div class="flex flex-col justify-center">
-        				<span class="text-[10px] font-bold uppercase text-slate-500 text-center mb-2">
-            				Petite finale (3ᵉ place)
-       					</span>
+										{% if competition.nbEquipesMaxBracket >= 16 %}
+											<div class="flex flex-col justify-around gap-4">
+												<span class="text-[10px] font-bold text-slate-400 text-center uppercase">8èmes</span>
+												{% for i in 1..8 %}
+													<div class="w-32 bg-white border border-slate-200 rounded p-2 text-xs italic text-slate-400">
+														Gagnant...
+													</div>
+												{% endfor %}
+											</div>
+										{% endif %}
 
-        				<div class="w-48 bg-white border border-slate-300 rounded-lg shadow-sm p-3">
-            				<div class="text-xs italic text-slate-400 mb-1">
-                				Perdant Demi-finale 1
-            				</div>
-            				<div class="text-xs italic text-slate-400 border-t pt-1">
-                				Perdant Demi-finale 2
-            				</div>
-        				</div>
-    				</div>
-					{% endif %}
+										{% if competition.nbEquipesMaxBracket >= 8 %}
+											<div class="flex flex-col justify-around gap-4">
+												<span class="text-[10px] font-bold uppercase text-slate-400 text-center mb-2">Quarts de finale</span>
+												{% for i in 1..4 %}
+													<div class="w-48 bg-white border border-slate-200 rounded-lg shadow-sm p-3">
+														<div class="text-xs font-semibold text-slate-500 border-b pb-1 mb-1">Match
+															{{ i }}</div>
+														<div class="text-sm font-medium text-slate-900 truncate">Equipe
+															{{ (i * 2) - 1 }}</div>
+														<div class="text-sm font-medium text-slate-900 truncate border-t pt-1 mt-1">Equipe
+															{{ i * 2 }}</div>
+													</div>
+												{% endfor %}
+											</div>
+										{% endif %}
 
-                    <div class="flex flex-col justify-center">
-                        <span class="text-[10px] font-bold uppercase text-emerald-600 text-center mb-2">Grande Finale</span>
-                        <div class="w-56 bg-emerald-900 rounded-xl shadow-xl p-4 border-2 border-emerald-400">
-                            <div class="flex items-center gap-2 text-white mb-2">
-                                <svg class="w-4 h-4 text-yellow-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                <span class="text-xs font-bold uppercase">Championnat</span>
-                            </div>
-                            <div class="h-8 bg-white/10 rounded mb-2 animate-pulse"></div>
-                            <div class="h-8 bg-white/10 rounded animate-pulse"></div>
-                        </div>
-                    </div>
+										{% if competition.nbEquipesMaxBracket >= 4 %}
+											<div class="flex flex-col justify-around gap-8">
+												<span class="text-[10px] font-bold uppercase text-slate-400 text-center mb-2">Demi-finales</span>
+												{% for i in 1..2 %}
+													<div class="w-48 bg-white border-l-4 border-l-emerald-500 border-slate-200 rounded-lg shadow-md p-3">
+														<div class="text-sm italic text-slate-400 mb-1">Gagnant M{{ (i * 2) - 1 }}</div>
+														<div class="text-sm italic text-slate-400 border-t pt-1">Gagnant M{{ i * 2 }}</div>
+													</div>
+												{% endfor %}
+											</div>
+										{% endif %}
 
-                </div>
-            </div>
-            {% endif %}
+										<div class="flex flex-col justify-center">
+											<span class="text-[10px] font-bold uppercase text-emerald-600 text-center mb-2">Grande Finale</span>
+											<div class="w-56 bg-emerald-900 rounded-xl shadow-xl p-4 border-2 border-emerald-400">
+												<div class="flex items-center gap-2 text-white mb-2">
+													<svg class="w-4 h-4 text-yellow-300" fill="currentColor" viewbox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+													<span class="text-xs font-bold uppercase">Championnat</span>
+												</div>
+												<div class="h-8 bg-white/10 rounded mb-2 animate-pulse"></div>
+												<div class="h-8 bg-white/10 rounded animate-pulse"></div>
+											</div>
+										</div>
 
-       		 </div>
-    	</div>
-	</div>
+									</div>
+								</div>
+							{% endif %}
 
-				<div class="mt-8 rounded-2xl bg-white/90 shadow-lg ring-1 ring-black/5 backdrop-blur overflow-hidden">
-					<div class="px-6 py-4 border-b border-slate-200/70">
-						<div class="text-sm font-semibold text-slate-900">Classement</div>
-						<div class="text-xs text-slate-500">Points moyens / matchs joués</div>
+
+						</div>
 					</div>
+				</div>
 
-					<div class="overflow-x-auto">
-						<table class="w-full text-left text-sm">
-							<thead class="bg-slate-50 text-slate-700">
-								<tr>
-									<th class="px-6 py-4 font-semibold">Équipe</th>
-									<th class="px-6 py-4 font-semibold">Points</th>
-									<th class="px-6 py-4 font-semibold">Matchs</th>
-								</tr>
-							</thead>
-							<tbody class="divide-y divide-slate-200/70">
-								{% for equipe, data in classement %}
-									<tr class="hover:bg-slate-50/70 transition">
-										<td class="px-6 py-4 font-semibold text-slate-900">{{ equipe }}</td>
-										<td class="px-6 py-4 text-slate-700">{{ data.moyenne }}</td>
-										<td class="px-6 py-4 text-slate-700">{{ data.matchs }}</td>
-									</tr>
-								{% else %}
-									<tr>
-										<td colspan="3" class="px-6 py-10 text-center text-slate-600">
-											Aucun classement disponible.
-										</td>
-									</tr>
-								{% endfor %}
-							</tbody>
-						</table>
+				<div id="barFlottante" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md rounded-xl bg-white/95 shadow-lg">
+					<div class="flex justify-center my-6">
+						<button data-modal-target="bracket-modal" data-modal-toggle="bracket-modal" type="button" class="inline-flex items-center px-6 py-3 text-sm font-bold text-center text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 shadow-lg shadow-emerald-600/20 transition-all duration-200">
+							<svg class="w-5 h-5 mr-2" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m3 10V7l3 3m-3 0h3"/>
+							</svg>
+							Afficher l'arbre final
+						</button>
 					</div>
 				</div>
 
@@ -432,27 +421,46 @@
 	</style>
 
 	 <script>
-								
-								  document.addEventListener("click", (e) => {
-								    const btn = e.target.closest("[data-delete-btn]");
-								    if (!btn) return;
-								
-								    e.preventDefault();
-								
-								    const form = btn.closest("[data-delete-form]");
-								    const row  = btn.closest("[data-match-row]");
-								
-								    if (!form || !row) {
-								      form?.submit();
-								      return;
-								    }
-								
-								    btn.disabled = true;
-								    btn.classList.add("opacity-60", "cursor-not-allowed");
-								
-								    row.classList.add("deleting");
-								
-								    setTimeout(() => form.submit(), 420);
-								  });
-								</script>
+	
+			document.addEventListener("click", (e) => {
+	const btn = e.target.closest("[data-delete-btn]");
+	if (! btn) 
+	return;
+	
+	
+	
+	e.preventDefault();
+	
+	const form = btn.closest("[data-delete-form]");
+	const row = btn.closest("[data-match-row]");
+	
+	if (! form || ! row) {
+	form ?. submit();
+	return;
+	}
+	
+	btn.disabled = true;
+	btn.classList.add("opacity-60", "cursor-not-allowed");
+	
+	row.classList.add("deleting");
+	
+	setTimeout(() => form.submit(), 420);
+	});
+	
+	
+	const floating = document.getElementById("barFlottante");
+	const other = document.getElementById("afficherABR");
+	
+	const obs = new IntersectionObserver(([entry]) => {
+	if (entry.isIntersecting) {
+	
+	floating.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
+	} else {
+	
+	floating.classList.remove("opacity-0", "pointer-events-none", "translate-y-4");
+	}
+	}, {threshold: 0.1});
+	
+	obs.observe(other);
+		</script>
 {% endblock %}

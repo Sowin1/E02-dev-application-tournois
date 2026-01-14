@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\TCOMPETITIONCPTRepository;
+use App\Repository\UserRepository;
 use PharIo\Manifest\Email;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,7 @@ final class CompetitionController extends AbstractController
     public function index(
         Request $request,
         TCOMPETITIONCPTRepository $competitionRepository,
+        UserRepository $userRepository,
         EquipeRepository $equipeRepository
     ): Response {
         $q = trim($request->query->get('q', ''));
@@ -48,9 +50,15 @@ final class CompetitionController extends AbstractController
             $equipe->membresArray = $membres ?? [];
         }
 
+        $users = [];
+        foreach ($equipes as $equipe) {
+            $users[$equipe->getId()] = $userRepository->find($equipe->getUserId());
+        }
+
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitions,
             'equipes' => $equipeRepository->getAll(),
+            'users' => $users,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
@@ -88,8 +96,12 @@ final class CompetitionController extends AbstractController
             $competition->setNom($request->request->get('nom'));
             $competition->setDescription($request->request->get('description'));
             $competition->setLieu($request->request->get('lieu'));
+            $competition->setNbTerrain((int)$request->request->get('nbTerrains'));
             $competition->setDateDebut(
                 new \DateTime($request->request->get('dateDebut'))
+            );
+            $competition->setDateFin(
+                new \DateTime($request->request->get('dateFin'))
             );
             $em->flush();
         } catch (\Exception $e) {
@@ -117,8 +129,9 @@ final class CompetitionController extends AbstractController
         $lieu = $request->request->get('lieu');
         $dateDebut = $request->request->get('dateDebut');
         $dateFin = $request->request->get('dateFin');
+        $nbTerrain = $request->request->get('nbTerrain');
 
-        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
+        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin || !$nbTerrain) {
             throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
 
@@ -131,6 +144,7 @@ final class CompetitionController extends AbstractController
             $competition->setDateDebut(new \DateTime($dateDebut));
             $competition->setDateFin(new \DateTime($dateFin));
             $competition->setUTLId($id);
+            $competition->setNbTerrain((int)$nbTerrain);
 
             $em->persist($competition);
             $em->flush();
@@ -138,7 +152,6 @@ final class CompetitionController extends AbstractController
             $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
             return $this->redirectToRoute('app_competition_nouvelle');
         }
-
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]
@@ -162,7 +175,7 @@ final class CompetitionController extends AbstractController
 
         $em->remove($competition);
         try {
-                $em->flush();
+            $em->flush();
         } catch (\Exception $e) {
             $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
             return $this->redirectToRoute(('app_default'));
@@ -198,7 +211,7 @@ final class CompetitionController extends AbstractController
             }
         }
         try {
-                $entityManager->flush();
+            $entityManager->flush();
         } catch (\Exception $e) {
             $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
             return $this->redirectToRoute(('app_default'));

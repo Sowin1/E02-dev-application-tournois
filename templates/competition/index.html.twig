@@ -86,12 +86,33 @@
 
 
 								<div class="mt-1 text-xs text-slate-500">
-									{% if competition.dateDebut %}
-									
-										{{ competition.dateDebut|date('d M Y') }} - {{ competition.dateFin|date('d M Y') }}
+									{% if competition.dateDebut and competition.dateFin %}
+										{{ competition.dateDebut|date('d M Y') }} - {{ competition.dateFin|date('d M Y') }}<br>
+
+										{% set today = "now"|date("Y-m-d") %}
+										{% set start = competition.dateDebut|date("Y-m-d") %}
+										{% set end = competition.dateFin|date("Y-m-d") %}
+
+										{% if today >= start and today <= end %}
+											<span class="text-green-600">En cours</span>
+										{% elseif today < start %}
+											<span class="text-blue-600">À venir</span>
+										{% else %}
+											<span class="text-gray-500">Terminée</span>
+										{% endif %}
+
 									{% else %}
 										-
 									{% endif %}
+								</div>
+
+								<div class="mt-4 flex justify-center">
+									<button
+										type="button"
+										class="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+										onclick="location.href='{{ path('app_competition_classement', { competitionId: competition.id }) }}'"
+									>
+									Classement
 								</div>
 							</div>
 
@@ -304,12 +325,17 @@
 																{% endfor %}
 															</ul>
 														</div>
-														{% set destinataires = equipe.membresArray | map(m => m.email) %}
-														<a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ destinataires|join(',') }}"
-															target="_blank"
-															class="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white">
-															Envoyer un mail à l’équipe
-														</a>
+														{% if is_granted('ROLE_ORGANISATEUR') %}
+															{% set destinataires =
+																equipe.membresArray | map(m => m.email)
+																| merge([users[equipe.id].email]) %}
+																
+															<a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ destinataires|join(',') }}"
+																target="_blank"
+																class="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white">
+																Envoyer un mail à l’équipe
+															</a>
+														{% endif %}
 													</div>
 												{% endif %}
 											{% endfor %}
@@ -397,7 +423,7 @@
 						{% for p in start..end %}
 							<li>
 							<a
-								href="{{ path('app_competition', { page: pages, q: q, field: field }) }}"
+								href="{{ path('app_competition', { page: p, q: q, field: field }) }}"
 								aria-current="{{ p == page ? 'page' : 'false' }}"
 								class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
 									{{ p == page

@@ -117,7 +117,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q . '%');
+                ->setParameter('q', $q . '%');
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -129,7 +129,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q . '%');
+                ->setParameter('q', $q . '%');
         }
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
@@ -140,13 +140,21 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     public function findCompetitionsByName(string $q, int $limit, int $offset): array
     {
         $qb = $this->createQueryBuilder('c')
-            ->orderBy('c.id', 'DESC')
+            ->addSelect(
+                "(CASE 
+                WHEN c.dateDebut <= CURRENT_DATE() AND c.dateFin >= CURRENT_DATE() THEN 1
+                WHEN c.dateDebut > CURRENT_DATE() THEN 2
+                ELSE 3
+            END) AS HIDDEN competitionStatus"
+            )
+            ->orderBy('competitionStatus', 'ASC') // en cours -> à venir -> finies
+            ->addOrderBy('c.dateDebut', 'ASC')   // puis par date de début
             ->setMaxResults($limit)
             ->setFirstResult($offset);
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q . '%');
+                ->setParameter('q', $q . '%');
         }
 
         return $qb->getQuery()->getResult();
@@ -160,7 +168,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q . '%');
+                ->setParameter('q', $q . '%');
         }
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
@@ -174,6 +182,14 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             ->join('c.equipes', 'e')
             ->where('e.id = :equipeId')
             ->setParameter('equipeId', $equipeId)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    public function getAllByDate()
+    {
+        return $this->createQueryBuilder('c')
+            ->orderBy('c.dateDebut', 'ASC')
             ->getQuery()
             ->getOneOrNullResult();
     }

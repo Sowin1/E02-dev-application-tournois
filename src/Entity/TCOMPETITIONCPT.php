@@ -34,6 +34,9 @@ class TCOMPETITIONCPT
 
     #[ORM\Column(name: 'CPT_NbMaxEquipesBracket', type: 'integer')]
     private int $nbEquipesMaxBracket = 0;
+
+    #[ORM\Column(name: 'CPT_NbTerrain', type: 'integer')]
+    private int $nbTerrain = 1;
     #[ORM\Column(name: 'CPT_PetiteFinale', type: 'boolean')]
     private bool $petiteFinale = false;
 
@@ -95,6 +98,7 @@ class TCOMPETITIONCPT
 
         return $this;
     }
+
     public function __tostring()
     {
         $debut = $this->dateDebut?->format('Y-m-d') ?? '';
@@ -162,6 +166,18 @@ class TCOMPETITIONCPT
     public function setArbreGenere(bool $arbreGenere): self
     {
         $this->arbreGenere = $arbreGenere;
+        return $this;
+    }
+
+    public function getNbTerrain(): ?int
+    {
+        return $this->nbTerrain;
+    }
+
+    public function setNbTerrain(?int $nbTerrain): static
+    {
+        $this->nbTerrain = $nbTerrain;
+
         return $this;
     }
 }
