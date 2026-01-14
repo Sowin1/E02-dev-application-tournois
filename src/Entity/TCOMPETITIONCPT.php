@@ -35,6 +35,9 @@ class TCOMPETITIONCPT
     #[ORM\Column(name: 'CPT_NbMaxEquipesBracket', type: 'integer')]
     private int $nbEquipesMaxBracket = 0;
 
+    #[ORM\Column(name: 'CPT_NbTerrain', type: 'integer')]
+    private int $nbTerrain = 1;
+
     public function getNom(): ?string
     {
         return $this->nom;
