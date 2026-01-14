@@ -23,6 +23,7 @@
 				</div>
 
 				<form method="get" action="{{ path('app_competition_organisateur_competition') }}" class="max-w-2xl mx-auto mb-6">
+					<input type="hidden" name="status" value="{{ status|default('all') }}">
 					<div class="flex shadow-xs rounded-xl overflow-hidden">
 
 					<label for="q" class="sr-only">{{ 'competition_list.search.button'|trans }}</label>
@@ -347,7 +348,7 @@
 
 						<li>
 							<a
-							href="{{ path('app_competition_organisateur_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field }) }}"
+							href="{{ path('app_competition_organisateur_competition', { page: page > 1 ? page - 1 : 1, q: q, field: field, status: status }) }}"
 							class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
 									ring-1 ring-black/10 backdrop-blur
 									{{ page <= 1
@@ -418,7 +419,7 @@
 
 							<li>
 							<a
-								href="{{ path('app_competition_organisateur_competition', { page: pages, q: q, field: field }) }}"
+								href="{{ path('app_competition_organisateur_competition', { page: pages, q: q, field: field, status: status }) }}"
 								class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold
 									bg-white/70 text-slate-800 ring-1 ring-black/10 hover:bg-white"
 							>{{ pages }}</a>
@@ -427,7 +428,7 @@
 
 						<li>
 							<a
-							href="{{ path('app_competition_organisateur_competition', { page: page < pages ? page + 1 : pages, q: q, field: field }) }}"
+							href="{{ path('app_competition_organisateur_competition', { page: page < pages ? page + 1 : pages, q: q, field: field, status: status }) }}"
 							class="inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 font-semibold
 									ring-1 ring-black/10 backdrop-blur
 									{{ page >= pages
