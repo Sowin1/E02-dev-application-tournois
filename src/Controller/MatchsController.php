@@ -509,43 +509,42 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
-    public function exportICAL(int $competitionId,MatchsRepository $rep, EntityManager $em){
+    public function exportICAL(int $competitionId, MatchsRepository $rep, EntityManager $em)
+    {
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $equipes = $em->getRepository(Equipe::class)
             ->findBy(['competitionId' => $competitionId]);
         foreach ($matchs as $match => $value) {
-        $date_debut = $match->horaire;
-        [$anneDeb, $moisDeb,$jourEtAutreDeb] = explode('-', string: $date_debut);
-        [$jourDeb,$tempsDeb] = explode(" ",$jourEtAutreDeb);
-        [$heureDeb,$minutesDeb,$secondesDeb] = explode(":",$tempsDeb);
-        $date_fin = $match->horaire;
-        [$anneFin, $moisFin,$jourEtAutreFin] = explode('-', string: $date_fin);
-        [$jourFin,$tempsFin] = explode(" ",$jourEtAutreFin);
-        [$heureFin,$minutesFin,$secondesFin] = explode(":",$tempsFin);
-        $objet = "Apprendre le PHP";
-        $lieu = "Maison";
-        $details = "Chapitre 2: connexion à une base de données";
+            $date_debut = $match->horaire;
+            [$anneDeb, $moisDeb,$jourEtAutreDeb] = explode('-', string: $date_debut);
+            [$jourDeb,$tempsDeb] = explode(" ", $jourEtAutreDeb);
+            [$heureDeb,$minutesDeb,$secondesDeb] = explode(":", $tempsDeb);
+            $date_fin = $match->horaire;
+            [$anneFin, $moisFin,$jourEtAutreFin] = explode('-', string: $date_fin);
+            [$jourFin,$tempsFin] = explode(" ", $jourEtAutreFin);
+            [$heureFin,$minutesFin,$secondesFin] = explode(":", $tempsFin);
+            $objet = "Apprendre le PHP";
+            $lieu = "Maison";
+            $details = "Chapitre 2: connexion à une base de données";
 
         //Evenèment au format ICS
-        $ics = "BEGIN:VCALENDAR\n";
-        $ics .= "VERSION:2.0\n";
-        $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
-        $ics .= "BEGIN:VEVENT\n";
-        $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
-        $ics .= "DTSTART:". date(DATE_ATOM, mktime($heureDeb, $minutesDeb, $secondesDeb, $moisDeb, $jourDeb, $anneDeb))."\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
-        $ics .= "DTEND:".date(DATE_ATOM, mktime($heureFin, $minutesFin, $secondesFin, $moisFin, $jourFin, $anneFin))."\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
-        $ics .= "SUMMARY:".$objet."\n";
-        $ics .= "LOCATION:".$lieu."\n";
-        $ics .= "DESCRIPTION:".$details."\n";
-        $ics .= "END:VEVENT\n";
-        $ics .= "END:VCALENDAR\n";
-        fputs($f, $ics);
+            $ics = "BEGIN:VCALENDAR\n";
+            $ics .= "VERSION:2.0\n";
+            $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
+            $ics .= "BEGIN:VEVENT\n";
+            $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
+            $ics .= "DTSTART:" . date(DATE_ATOM, mktime($heureDeb, $minutesDeb, $secondesDeb, $moisDeb, $jourDeb, $anneDeb)) . "\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+            $ics .= "DTEND:" . date(DATE_ATOM, mktime($heureFin, $minutesFin, $secondesFin, $moisFin, $jourFin, $anneFin)) . "\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+            $ics .= "SUMMARY:" . $objet . "\n";
+            $ics .= "LOCATION:" . $lieu . "\n";
+            $ics .= "DESCRIPTION:" . $details . "\n";
+            $ics .= "END:VEVENT\n";
+            $ics .= "END:VCALENDAR\n";
+            fputs($f, $ics);
         }
-        
+
         //Création du fichier
-        
-        
     }
 }
