@@ -3,6 +3,7 @@ home:
   subtitle: "Organisez et suivez des matchs de football robot en toute simplicité."
   login: "Se connecter"
   view_tournaments: "Voir les tournois disponibles"
+
 login:
   title: "Connexion"
 
@@ -19,3 +20,55 @@ login:
   forgot_password: "Mot de passe oublié ?"
 
   already_logged: "⛔ Vous êtes déjà connecté(e) !"
+
+nav:
+  main:
+    home: "Accueil"
+    stats: "Rencontres / Statistiques"
+    competitions: "Voir les compétitions"
+
+  actions:
+    participate: "Participer"
+    manage: "Gérer"
+    login_register: "Connexion / Inscription"
+    login: "Connexion"
+    register: "Inscription"
+    logout: "Logout"
+    profile: "Profil"
+    back_to_account: "Revenir à mon compte"
+
+  user:
+    my_teams: "Mes équipes"
+    my_competitions: "Mes compétitions"
+    role_user: "Utilisateur"
+    role_organizer: "Organisateur"
+
+  create:
+    create_team: "Créer une équipe"
+    create_competition: "Créer une compétition"
+    view_users: "Voir les utilisateurs"
+    view_organizers: "Voir les organisateurs"
+
+  language:
+    title: "Langue"
+    subtitle: "Choisir la traduction"
+    french: "Français"
+    english: "Anglais"
+    spanish: "Espagnol"
+    japanese: "Japonais"
+
+  mobile:
+    explore_title: "Rencontre / Statistique"
+    explore_subtitle: "Explorer les équipes et les matchs"
+
+    participate_subtitle: "Créer une équipe ou un tournoi"
+    manage_subtitle: "Créer une équipe ou un tournoi"
+
+    account_subtitle: "Accéder à ton compte"
+
+  accessibility:
+    open_menu: "Ouvrir le menu"
+    open_user_menu: "Ouvrir menu d'utilisateur"
+
+  misc:
+    arrow: "→"
