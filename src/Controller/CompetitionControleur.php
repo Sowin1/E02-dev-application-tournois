@@ -233,8 +233,9 @@ final class CompetitionControleur extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $limit = 10;
         $offset = ($page - 1) * $limit;
+        $status = $request->query->get('status', 'all');
 
-        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id);
+        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id, $status);
         $pages = (int) ceil($total / $limit);
 
         if ($pages > 0 && $page > $pages) {
@@ -242,7 +243,7 @@ final class CompetitionControleur extends AbstractController
             $offset = ($page - 1) * $limit;
         }
 
-        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id);
+        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id, $status);
 
         $equipes = $equipeRepository->getAll();
 
@@ -259,6 +260,7 @@ final class CompetitionControleur extends AbstractController
             'pages' => $pages,
             'q' => $q,
             'field' => $field,
+            'status' => $status,
         ]);
     }
 

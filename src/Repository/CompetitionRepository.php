@@ -136,7 +136,7 @@ class CompetitionRepository extends ServiceEntityRepository
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
-    public function countCompetitionsByNameByOrga(string $q, int $id): int
+    public function countCompetitionsByNameByOrga(string $q, int $id, string $status = 'all'): int
     {
         $qb = $this->createQueryBuilder('c')
             ->select('COUNT(c.id)');
@@ -147,6 +147,20 @@ class CompetitionRepository extends ServiceEntityRepository
         }
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
+
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
+        }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -188,7 +202,7 @@ class CompetitionRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
-    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id)
+    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id, string $status = 'all')
     {
         $qb = $this->createQueryBuilder('c')
             ->orderBy('c.id', 'DESC')
@@ -201,6 +215,20 @@ class CompetitionRepository extends ServiceEntityRepository
         }
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
+
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
+        }
 
         return $qb->getQuery()->getResult();
     }
