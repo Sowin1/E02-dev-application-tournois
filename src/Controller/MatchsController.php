@@ -19,7 +19,7 @@ final class MatchsController extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
 
-    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository,): Response
+    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository, ): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
@@ -150,6 +150,8 @@ final class MatchsController extends AbstractController
         if (count($equipes) < 2) {
             return new Response("Pas assez d'équipes pour générer des matchs");
         }
+        $competition = $em->getRepository(TCOMPETITIONCPT::class)->find($competitionId);
+        $nbTerrains = $competition->getNbTerrain();
         $anciensMatchs = $em->getRepository(Matchs::class)
             ->findBy(['competitionId' => $competitionId]);
         foreach ($anciensMatchs as $match) {
@@ -170,11 +172,12 @@ final class MatchsController extends AbstractController
                 $match->setScore('0-0');
                 $match->setCommentaire('');
                 $em->persist($match);
+                $match->setTerrain(random_int(1, $nbTerrains));
             }
         }
         try {
             $em->flush();
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->addFlash('danger', 'Génération des matchs impossible');
         }
 
@@ -356,10 +359,13 @@ final class MatchsController extends AbstractController
         int $competitionId,
         Request $request,
         EntityManagerInterface $em,
-        MatchsRepository $matchsRepository
+        MatchsRepository $matchsRepository,
+        TCOMPETITIONCPTRepository $competitionRepository
     ): Response {
-
         $matchs = $matchsRepository->trouveEquipesParCompetition($competitionId);
+        $competition = $competitionRepository->find($competitionId);
+        $nbTerrains = $competition ? $competition->getNbTerrain() : 1;
+
         $heureDebut = $request->request->get('heureDebut');
         $heureFin = $request->request->get('heureFin');
         $dureeSaisie = (int) $request->request->get('duree');
@@ -370,29 +376,37 @@ final class MatchsController extends AbstractController
         }
 
         $dateJour = (new \DateTimeImmutable('today'))->format('Y-m-d');
-        $horaire = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureDebut . ':00');
-        $fin = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureFin . ':00');
+        $finLimite = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureFin . ':00');
+        $disponibiliteTerrains = [];
+        for ($t = 1; $t <= $nbTerrains; $t++) {
+            $disponibiliteTerrains[$t] = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureDebut . ':00');
+        }
 
         foreach ($matchs as &$m) {
             if ($m['statusA'] == 1 && $m['statusB'] == 1) {
-                if ($horaire > $fin) {
+                $numTerrain = (int) $m['terrain'];
+                if (!isset($disponibiliteTerrains[$numTerrain])) {
+                    $numTerrain = 1;
+                }
+                $horairePourCeMatch = clone $disponibiliteTerrains[$numTerrain];
+                if ($horairePourCeMatch > $finLimite) {
                     $m['horaireGenere'] = null;
                     continue;
                 }
-                $m['horaireGenere'] = clone $horaire;
-                $horaire->modify("+{$duree} minutes");
+                $m['horaireGenere'] = $horairePourCeMatch;
+                $disponibiliteTerrains[$numTerrain]->modify("+{$duree} minutes");
             } else {
                 $m['horaireGenere'] = null;
             }
         }
+
         return $this->render('matchs/horaire.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
             'horaireGenere' => true,
         ]);
     }
-
-
+    
     #[Route('/matchs/{competitionId}/horaire', name: 'app_match_horaire', methods: ['GET'])]
     public function horaires(
         int $competitionId,
@@ -426,7 +440,7 @@ final class MatchsController extends AbstractController
                 $em->persist($match);
                 $em->flush();
             } catch (\Exception $e) {
-                $this->addFlash('danger', 'Impossible de sauvegarder : un autre match est déjà prévu à cette heure précise.');
+                $this->addFlash('danger', 'Impossible de sauvegarder : un autre match est déjà prévu sur ce terrain à cette heure précise.');
             }
         }
         return $this->redirectToRoute('app_matchs', [
@@ -480,7 +494,7 @@ final class MatchsController extends AbstractController
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
         try {
             $em->flush();
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->addFlash('danger', 'Impossible de modifier les paramètres du tournois');
         }
 
@@ -518,18 +532,17 @@ final class MatchsController extends AbstractController
             ->findBy(['competitionId' => $competitionId]);
         foreach ($matchs as $match => $value) {
             $date_debut = $match->horaire;
-            [$anneDeb, $moisDeb,$jourEtAutreDeb] = explode('-', string: $date_debut);
-            [$jourDeb,$tempsDeb] = explode(" ", $jourEtAutreDeb);
-            [$heureDeb,$minutesDeb,$secondesDeb] = explode(":", $tempsDeb);
+            [$anneDeb, $moisDeb, $jourEtAutreDeb] = explode('-', string: $date_debut);
+            [$jourDeb, $tempsDeb] = explode(" ", $jourEtAutreDeb);
+            [$heureDeb, $minutesDeb, $secondesDeb] = explode(":", $tempsDeb);
             $date_fin = $match->horaire;
-            [$anneFin, $moisFin,$jourEtAutreFin] = explode('-', string: $date_fin);
-            [$jourFin,$tempsFin] = explode(" ", $jourEtAutreFin);
-            [$heureFin,$minutesFin,$secondesFin] = explode(":", $tempsFin);
+            [$anneFin, $moisFin, $jourEtAutreFin] = explode('-', string: $date_fin);
+            [$jourFin, $tempsFin] = explode(" ", $jourEtAutreFin);
+            [$heureFin, $minutesFin, $secondesFin] = explode(":", $tempsFin);
             $objet = "Apprendre le PHP";
             $lieu = "Maison";
             $details = "Chapitre 2: connexion à une base de données";
 
-        //Evenèment au format ICS
             $ics = "BEGIN:VCALENDAR\n";
             $ics .= "VERSION:2.0\n";
             $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
@@ -545,6 +558,5 @@ final class MatchsController extends AbstractController
             fputs($f, $ics);
         }
 
-        //Création du fichier
     }
 }
