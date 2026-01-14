@@ -36,6 +36,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'UTL_Id')]
     private ?int $id = null;
 
+    #[ORM\Column(name: 'UTL_Langue')]
+    private ?string $langue = 'fr';
+
 
     public function getId(): ?int
     {
@@ -128,6 +131,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->mot_de_passe = $mot_de_passe;
 
 
+        return $this;
+    }
+
+    public function getLangue(): ?string
+    {
+        return $this->langue;
+    }
+
+    public function setLangue(string $langue): self
+    {
+        $this->langue = $langue;
         return $this;
     }
 
