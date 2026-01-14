@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Form\FormError;
 
-final class InscriptionController extends AbstractController
+final class InscriptionControleur extends AbstractController
 {
     #[Route('/inscription', name: 'app_inscription')]
     public function inscrire(Request $requete, UserPasswordHasherInterface $HasherMdpUtilisateur, Security $securite, EntityManagerInterface $entiteManager): Response

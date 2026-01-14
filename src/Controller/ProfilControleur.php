@@ -11,7 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
-final class ProfilController extends AbstractController
+final class ProfilControleur extends AbstractController
 {
     #[Route('/profil', name: 'app_profil')]
     public function index(

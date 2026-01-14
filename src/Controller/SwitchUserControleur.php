@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
-class SwitchUserController extends AbstractController
+class SwitchUserControleur extends AbstractController
 {
     #[Route('/changer-utilisateur', name: 'app_changer_utilisateur', methods: ['GET','POST'])]
     public function switch(Request $request): RedirectResponse

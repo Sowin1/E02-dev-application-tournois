@@ -2,13 +2,13 @@
 
 namespace App\Entity;
 
-use App\Repository\TCOMPETITIONCPTRepository;
+use App\Repository\CompetitionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: TCOMPETITIONCPTRepository::class)]
+#[ORM\Entity(repositoryClass: CompetitionRepository::class)]
 #[ORM\Table(name: 'T_COMPETITION_CPT')]
-class TCOMPETITIONCPT
+class Competition
 {
     #[ORM\Column(name: 'CPT_Nom', length: 255)]
     private ?string $nom = null;
