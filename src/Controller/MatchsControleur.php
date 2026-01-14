@@ -2,9 +2,9 @@
 
 namespace App\Controller;
 
+use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
-use App\Entity\TCOMPETITIONCPT;
-use App\Repository\TCOMPETITIONCPTRepository;
+use App\Entity\Competition;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
@@ -17,11 +17,11 @@ use Symfony\Component\HttpFoundation\Request;
 
 use function PHPUnit\Framework\matches;
 
-final class MatchsController extends AbstractController
+final class MatchsControleur extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
 
-    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository,): Response
+    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, CompetitionRepository $competitionRepository,): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
@@ -152,7 +152,7 @@ final class MatchsController extends AbstractController
         if (count($equipes) < 2) {
             return new Response("Pas assez d'équipes pour générer des matchs");
         }
-        $competition = $em->getRepository(TCOMPETITIONCPT::class)->find($competitionId);
+        $competition = $em->getRepository(Competition::class)->find($competitionId);
         $nbTerrains = $competition->getNbTerrain();
         $anciensMatchs = $em->getRepository(Matchs::class)
             ->findBy(['competitionId' => $competitionId]);
@@ -362,7 +362,7 @@ final class MatchsController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         MatchsRepository $matchsRepository,
-        TCOMPETITIONCPTRepository $competitionRepository
+        CompetitionRepository $competitionRepository
     ): Response {
         $matchs = $matchsRepository->trouveEquipesParCompetition($competitionId);
         $competition = $competitionRepository->find($competitionId);
@@ -480,7 +480,7 @@ final class MatchsController extends AbstractController
     #[Route('/matchs/{competitionId}/parametres', name: 'app_matchs_parametres')]
     public function parametresBracket(
         int $competitionId,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
         EquipeRepository $equipeRepository,
         EntityManagerInterface $em
     ): Response {
@@ -511,7 +511,7 @@ final class MatchsController extends AbstractController
     #[Route('/competition/{competitionId}/miseAJourBracket', name: 'app_competition_mise_a_jour_bracket', methods: ['POST'])]
     public function miseAJourBracket(int $competitionId, Request $request, EntityManagerInterface $em)
     {
-        $competition = $em->getRepository(TCOMPETITIONCPT::class)->find($competitionId);
+        $competition = $em->getRepository(Competition::class)->find($competitionId);
 
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
@@ -568,7 +568,7 @@ final class MatchsController extends AbstractController
     }
 
     #[Route('/competition/{competitionId}/classement', name: 'app_competition_classement', methods: ['POST', 'GET'])]
-    public function classementCompetition(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository): Response
+    public function classementCompetition(int $competitionId, MatchsRepository $rep, CompetitionRepository $competitionRepository): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
