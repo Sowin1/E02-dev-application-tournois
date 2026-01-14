@@ -31,56 +31,63 @@
 						{% endfor %}
 					{% endfor %}
 					<div class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-						<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
+						
 							<div class="text-sm font-semibold text-slate-900">Scores</div>
 							<div class="text-xs text-slate-500">Modifier les scores</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
+								<a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}" > Ouvrir</a>
+								
 							</div>
-						</a>
+							</div>
 
-						<a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+						
+
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
 							<div class="text-sm font-semibold text-slate-900">Commentaires</div>
 							<div class="text-xs text-slate-500">Modifier les commentaires</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
+							<a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}">	Ouvrir </a>
 							</div>
-						</a>
+							</div>
+						
 
-						<a href="{{ path('app_match_horaire', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+						<div href="{{ path('app_match_horaire', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
 							<div class="text-sm font-semibold text-slate-900">Créneaux</div>
 							<div class="text-xs text-slate-500">Modifier les créneaux</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
+							<a href="{{ path('app_match_horaire', { competitionId: competitionId }) }}" > Ouvrir </a>
 							</div>
-						</a>
+							</div>
+						
 
-						<a href="{{ path('app_matchs_generer', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
 							<div class="text-sm font-semibold text-slate-900">Génération</div>
 							<div class="text-xs text-slate-500">Créer les matchs automatiquement</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Générer
+							<a href="{{ path('app_matchs_generer', { competitionId: competitionId }) }}" >	Générer </a>
 							</div>
-						</a>
+							</div>
+						
 
-						<a href="{{ path('app_matchs', { competitionId: competitionId }) }}" class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-white transition">
+						<div class="rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur">
 							<div class="text-sm font-semibold text-slate-900">Exporter</div>
 							<div class="text-xs text-slate-500">Exporter le planning (ICAL)</div>
 							<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-								Ouvrir
+							<a href="{{ path('app_matchs', { competitionId: competitionId }) }}">	Exporter 	</a>
 							</div>
-						</a>
+							</div>
+					
 
-						<a href="{{ path('app_matchs_parametres', { competitionId: competitionId }) }}" 
-   						class="block rounded-2xl bg-yellow-400 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur hover:bg-yellow-300 transition-all duration-200">
+						<div  class="block rounded-2xl bg-white/90 p-4 shadow-lg ring-1 ring-black/5 backdrop-blur ">
     						<div class="text-sm font-bold text-slate-900">Bracket</div>
     						<div class="text-xs text-slate-600">
         						Gérer les paramètres de la finale
     						</div>
     						<div class="mt-3 inline-flex rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">
-        						Ouvrir
+        					<a href="{{ path('app_matchs_parametres', { competitionId: competitionId }) }}">Ouvrir</a>
     						</div>
-						</a>
+							</div>
 					</div>
 				{% endif %}
 
