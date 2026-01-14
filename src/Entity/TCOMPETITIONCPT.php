@@ -93,6 +93,7 @@ class TCOMPETITIONCPT
 
         return $this;
     }
+
     public function __tostring()
     {
         $debut = $this->dateDebut?->format('Y-m-d') ?? '';
@@ -139,6 +140,18 @@ class TCOMPETITIONCPT
     public function setNbEquipesMaxBracket(int $nbEquipesMaxBracket): self
     {
         $this->nbEquipesMaxBracket = $nbEquipesMaxBracket;
+        return $this;
+    }
+
+    public function getNbTerrain(): ?int
+    {
+        return $this->nbTerrain;
+    }
+
+    public function setNbTerrain(?int $nbTerrain): static
+    {
+        $this->nbTerrain = $nbTerrain;
+
         return $this;
     }
 }

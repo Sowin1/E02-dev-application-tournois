@@ -64,13 +64,23 @@
 										                       focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="Une description courte et utile...">{{ competition.description }}</textarea>
 								</div>
 
-								<div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+								<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 									<div class="md:col-span-1">
 										<label class="text-xs font-semibold tracking-wide text-slate-700">Lieu</label>
 										<input type="text" name="lieu" value="{{ competition.lieu }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
 											                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="Ex: Gymnase A"/>
 									</div>
 
+									<div class="md:col-span-1">
+										<label class="text-xs font-semibold tracking-wide text-slate-700">Nombre de Terrains</label>
+										<input type="number" name="nbTerrains" min=1 value="{{ competition.nbTerrain }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
+											                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="1"/>
+									</div>
+
+									
+								</div>
+
+								<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 									<div class="md:col-span-1">
 										<label class="text-xs font-semibold tracking-wide text-slate-700">Date début</label>
 										<input type="date" name="dateDebut" value="{{ competition.dateDebut ? competition.dateDebut|date('Y-m-d') : '' }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
@@ -83,6 +93,7 @@
 										                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"/>
 									</div>
 								</div>
+
 							</div>
 
 							<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
