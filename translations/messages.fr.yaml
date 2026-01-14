@@ -290,3 +290,184 @@ users_list:
   error:
     access_denied_title: "⛔ Accès réservé aux organisateurs"
     access_denied_subtitle: "Connecte-toi avec un compte organisateur."
+ranking:
+  title: "Classement"
+  heading: "Classement"
+  subheading: "Podium + tableau des équipes"
+  competition_id: "Compétition #%id%"
+  podium:
+    title: "Podium"
+    subtitle: "Top 3"
+    silver: "Argent"
+    champion: "Champion"
+    bronze: "Bronze"
+    no_rank: "Pas de #%rank%"
+  table:
+    title: "Classement"
+    subtitle: "Points moyens / matchs joués"
+    rank: "Rang"
+    team: "Équipe"
+    points: "Points"
+    matches: "Matchs"
+    empty: "Aucun classement disponible."
+  empty:
+    title: "Aucun classement disponible"
+    subtitle: "Joue des matchs pour remplir le podium."
+match_comment:
+  title: "Commentaire des matchs"
+  heading: "Modifier les commentaires de match"
+  empty:
+    title: "Aucun match pour le moment"
+    subtitle: "Valide les equipes et genèrent les matchs pour les voirs ici"
+  card:
+    match_label: "Match"
+    vs: "VS"
+    team_green: "Équipe verte"
+    team_blue: "Équipe Bleu"
+    comment_title: "Commentaire du match"
+    no_comment: "Aucun commentaire pour le moment."
+  button:
+    add: "Ajouter un commentaire"
+    edit: "Modifier le commentaire"
+  modal:
+    title: "Commentaire du match"
+    label: "Ton commentaire"
+    placeholder: "Ex : Match serré, belle défense…"
+    tip: "Astuce : reste court (limite actuelle 32)."
+    clear: "Effacer"
+    cancel: "Annuler"
+    save: "Enregistrer"
+  error:
+    access_denied_title: "⛔ Accès réservé aux organisateurs"
+    access_denied_subtitle: "Connecte-toi avec un compte organisateur."
+
+schedule_management:
+  title: "Gestion des horaires"
+  heading: "Gestion des créneaux"
+  subheading: "Génère et ajuste rapidement les horaires des matchs."
+  competition_id: "Compétition #%id%"
+  auto_gen:
+    title: "Génération automatique"
+    subtitle: "Durée + plage horaire"
+    button:
+      generate: "Générer"
+    label:
+      start_time: "Heure début"
+      end_time: "Heure fin"
+      duration: "Durée (min)"
+  search:
+    title: "Recherche"
+    placeholder: "Rechercher une équipe, un #id..."
+    only_missing: "Afficher uniquement “sans horaire”"
+    reset: "Réinitialiser"
+  table:
+    title: "Matchs (équipes validées uniquement)"
+    subtitle: "Scroll + recherche pour gérer une grande liste."
+    mode_save_all: "Horaires générés : mode “sauvegarder tout”"
+    vs: "vs"
+    adjust_tip: "Ajuste l’horaire directement ici"
+    col:
+      match: "Match"
+      id: "ID"
+      schedule: "Horaire"
+      action: "Action"
+    button:
+      save: "Enregistrer"
+      save_all: "Sauvegarder tous les horaires générés"
+    empty:
+      title: "Aucun match affichable"
+      subtitle: "Il n’y a aucun match avec des équipes validées (bleue & Vert)."
+  error:
+    access_denied_title: "⛔ Accès réservé aux organisateurs"
+    access_denied_subtitle: "Connecte-toi avec un compte organisateur."
+
+matches_list:
+  title: "Matchs"
+  heading: "Matchs"
+  subheading: "Liste des rencontres"
+  competition_id: "Compétition #%id%"
+  flash:
+    success: "Succès"
+    error: "Erreur"
+  orga_menu:
+    scores:
+      title: "Scores"
+      subtitle: "Modifier les scores"
+    comments:
+      title: "Commentaires"
+      subtitle: "Modifier les commentaires"
+    schedule:
+      title: "Créneaux"
+      subtitle: "Modifier les créneaux"
+    generation:
+      title: "Génération"
+      subtitle: "Créer les matchs automatiquement"
+    export:
+      title: "Exporter"
+      subtitle: "Exporter le planning (ICAL)"
+    bracket:
+      title: "Bracket"
+      subtitle: "Gérer les paramètres de la finale"
+  quick_action:
+    finish_all_label: "Action rapide : terminer tous les matchs affichés"
+    finish_all_button: "Tout terminer"
+  card_list:
+    title: "Rencontres"
+    subtitle: "Seuls les matchs avec équipes validées sont affichés."
+    empty: "Aucun match affichable"
+  card:
+    forfeit_badge: "FORFAIT"
+    team_forfeit: "Équipe forfait"
+    team_green: "Équipe Verte"
+    team_blue: "Équipe Bleue"
+    vs: "VS"
+    score_label: "Score"
+    schedule_label: "Créneau"
+    pitch_label: "Terrain"
+    comment_label: "Commentaire"
+    no_comment: "Aucun commentaire"
+    actions:
+      green_forfeit: "Forfait équipe Verte"
+      green_forfeit_applied: "Forfait Vert appliqué"
+      blue_forfeit: "Forfait équipe Bleue"
+      blue_forfeit_applied: "Forfait Bleu appliqué"
+      finish: "Terminer"
+      delete: "Supprimer"
+  bracket:
+    show_button: "Afficher l'arbre final"
+tournament_params:
+  title: "Bracket"
+  heading: "Parametres du tournois %name%"
+  team_count: "Votre tournois comporte actuellement %count% equipes"
+  label:
+    format: "Format du tournoi"
+  format:
+    semi_final: "Demi-finales (4 équipes)"
+    quarter_final: "Quarts de finale (8 équipes)"
+    round_of_16: "Huitièmes de finale (16 équipes)"
+    round_of_32: "Seizièmes de finale (32 équipes)"
+  finale:
+    with_bronze: "Avec petite finale"
+    without_bronze: "Sans petite finale"
+  button:
+    save: "Enregistrer"
+
+match_scores:
+  title: "Scores des matchs"
+  heading: "Modifier les scores"
+  total: "Total : %count%"
+  table:
+    title: "Liste des matchs"
+    subtitle: "Modifie plusieurs scores puis clique sur “Enregistrer tous les scores”."
+    col:
+      green_team: "Équipe verte"
+      blue_team: "Équipe bleue"
+      score: "Score"
+  button:
+    save_all: "💾 Enregistrer tous les scores"
+  empty:
+    title: "Aucun match modifiable"
+    subtitle: "Seuls les matchs avec équipes validées (statusA=1 & statusB=1) apparaissent ici."
+  error:
+    access_denied_title: "⛔ Accès réservé aux organisateurs"
+    access_denied_subtitle: "Connecte-toi avec un compte organisateur pour modifier les scores."
