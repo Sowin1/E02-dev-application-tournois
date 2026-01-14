@@ -36,6 +36,14 @@
         <option value="32" {{ nbEquipesMaxBracket == 32 ? 'selected' : '' }}>Seizièmes de finale (32 équipes)</option>
     </select>
 
+    <select
+        id="petiteFinale"
+        name="petiteFinale"
+        class="mt-2 w-full rounded-xl border-slate-200">
+        <option value="1"  {{ petiteFinale ? 'selected' : '' }}>Avec petite finale</option>
+        <option value="0"  {{ not petiteFinale ? 'selected' : '' }}>Sans petite finale</option>
+    </select>
+
     <button type="submit"
             class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white
                    hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition">

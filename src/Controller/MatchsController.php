@@ -475,6 +475,7 @@ final class MatchsController extends AbstractController
         }
 
         $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $petiteFinale = $competitionRepo->isPetiteFinale();
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
         try {
@@ -487,6 +488,7 @@ final class MatchsController extends AbstractController
             'competition' => $competitionRepo,
             'nbEquipes' => $nbEquipes,
             'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
+            'petiteFinale' => $petiteFinale,
 
         ]);
     }
@@ -499,8 +501,10 @@ final class MatchsController extends AbstractController
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
         }
-        $nbEquipesMax = (int) $request->request->get('nbEquipesMax', 0);
+        $nbEquipesMax = $request->request->getInt('nbEquipesMax', 0);
+        $petiteFinale = $request->request->getBoolean('petiteFinale', false);
         $competition->setNbEquipesMaxBracket($nbEquipesMax);
+        $competition->setPetiteFinale($petiteFinale);
         $em->flush();
 
         $this->addFlash('success', 'Format du tournoi mis à jour ');
