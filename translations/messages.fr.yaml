@@ -146,3 +146,13 @@ competition_list:
     previous: "Précédent"
     next: "Suivant"
   associated_competition: "Compétition Associée"
+auth:
+  register:
+    title: "Inscription"
+    heading: "Inscription"
+    firstname: "Prénom"
+    lastname: "Nom"
+    email: "Email"
+    password: "Mot de passe"
+    submit: "S’inscrire"
+    already_logged: "⛔ Vous avez déjà un compte !"
