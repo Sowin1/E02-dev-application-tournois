@@ -423,7 +423,7 @@
 						{% for p in start..end %}
 							<li>
 							<a
-								href="{{ path('app_competition', { page: pages, q: q, field: field }) }}"
+								href="{{ path('app_competition', { page: p, q: q, field: field }) }}"
 								aria-current="{{ p == page ? 'page' : 'false' }}"
 								class="inline-flex items-center justify-center w-10 h-10 rounded-xl font-semibold ring-1 ring-black/10 transition
 									{{ p == page
