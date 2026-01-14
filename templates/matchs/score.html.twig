@@ -9,7 +9,6 @@
   <div class="min-h-screen w-screen bg-black/30">
     <div class="mx-auto max-w-6xl px-6 py-12">
 
-    
       <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="text-3xl font-bold text-white">Modifier les scores</h1>
@@ -22,104 +21,109 @@
 
       {% if is_granted('ROLE_ORGANISATEUR') %}
 
-    
-        <div class="rounded-2xl bg-white/90 shadow-lg ring-1 ring-black/5 backdrop-blur overflow-hidden">
+        <form method="POST" action="{{ path('app_scores_maj_all', { competitionId: competitionId }) }}">
 
-          <div class="px-6 py-4 border-b border-slate-200/70">
-            <div class="text-sm font-semibold text-slate-900">Liste des matchs</div>
-            <div class="text-xs text-slate-500">Saisis le score puis “Enregistrer”.</div>
-          </div>
+          <div class="rounded-2xl bg-white/90 shadow-lg ring-1 ring-black/5 backdrop-blur overflow-hidden">
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-slate-50 text-slate-700">
-                <tr>
-                  <th class="px-6 py-4 font-semibold  text-green-600">Équipe verte</th>
-                  <th class="px-6 py-4 font-semibold  text-sky-600 ">Équipe Bleu</th>
-                  <th class="px-6 py-4 font-semibold">Score</th>
-                  <th class="px-6 py-4 font-semibold text-right">Action</th>
-                </tr>
-              </thead>
+            <div class="px-6 py-4 border-b border-slate-200/70">
+              <div class="text-sm font-semibold text-slate-900">Liste des matchs</div>
+              <div class="text-xs text-slate-500">Modifie plusieurs scores puis clique sur “Enregistrer tous les scores”.</div>
+            </div>
 
-              <tbody class="divide-y divide-slate-200/70">
-                {% set shown = 0 %}
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-700">
+                  <tr>
+                    <th class="px-6 py-4 font-semibold text-green-600">Équipe verte</th>
+                    <th class="px-6 py-4 font-semibold text-sky-600">Équipe bleue</th>
+                    <th class="px-6 py-4 font-semibold">Score</th>
+                  </tr>
+                </thead>
 
-                {% for match in matchs %}
-                  {% if match.statusA == 1 and match.statusB == 1 %}
-                    {% set shown = shown + 1 %}
+                <tbody class="divide-y divide-slate-200/70">
+                  {% set shown = 0 %}
 
-                    <tr class="hover:bg-slate-50/70 transition">
-                      <td class="px-6 py-4">
-                        <div class="flex items-center gap-3">
-                          <img class="h-10 w-10 rounded-full bg-white ring-1 ring-black/10 p-1"
-                               src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeA }}"
-                               alt="Avatar {{ match.equipeA }}" loading="lazy"/>
-                          <div class="font-semibold text-slate-900 truncate max-w-[220px]">
-                            {{ match.equipeA }}
+                  {% for match in matchs %}
+                    {% if match.statusA == 1 and match.statusB == 1 %}
+                      {% set shown = shown + 1 %}
+
+                      <tr class="hover:bg-slate-50/70 transition">
+                        <td class="px-6 py-4">
+                          <div class="flex items-center gap-3">
+                            <img class="h-10 w-10 rounded-full bg-white ring-1 ring-black/10 p-1"
+                                 src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeA|url_encode }}"
+                                 alt="Avatar {{ match.equipeA }}" loading="lazy"/>
+                            <div class="font-semibold text-slate-900 truncate max-w-[220px]">
+                              {{ match.equipeA }}
+                            </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      <td class="px-6 py-4">
-                        <div class="flex items-center gap-3">
-                          <img class="h-10 w-10 rounded-full bg-white ring-1 ring-black/10 p-1"
-                               src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeB }}"
-                               alt="Avatar {{ match.equipeB }}" loading="lazy"/>
-                          <div class="font-semibold text-slate-900 truncate max-w-[220px]">
-                            {{ match.equipeB }}
+                        <td class="px-6 py-4">
+                          <div class="flex items-center gap-3">
+                            <img class="h-10 w-10 rounded-full bg-white ring-1 ring-black/10 p-1"
+                                 src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeB|url_encode }}"
+                                 alt="Avatar {{ match.equipeB }}" loading="lazy"/>
+                            <div class="font-semibold text-slate-900 truncate max-w-[220px]">
+                              {{ match.equipeB }}
+                            </div>
                           </div>
+                        </td>
+
+                        <td class="px-6 py-4">
+                          <div class="flex items-center gap-2">
+                            <input
+                              type="number"
+                              name="scores[{{ match.id }}][scoreA]"
+                              min="0"
+                              value="{{ match.scoreA }}"
+                              class="w-20 rounded-xl border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                                     focus:border-emerald-500 focus:ring-emerald-500"
+                            />
+                            <span class="text-slate-500 font-semibold">-</span>
+                            <input
+                              type="number"
+                              name="scores[{{ match.id }}][scoreB]"
+                              min="0"
+                              value="{{ match.scoreB }}"
+                              class="w-20 rounded-xl border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                                     focus:border-emerald-500 focus:ring-emerald-500"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    {% endif %}
+                  {% endfor %}
+
+                  {% if shown == 0 %}
+                    <tr>
+                      <td colspan="3" class="px-6 py-10 text-center">
+                        <div class="text-sm font-semibold text-slate-900">Aucun match modifiable</div>
+                        <div class="mt-1 text-xs text-slate-500">
+                          Seuls les matchs avec équipes validées (statusA=1 & statusB=1) apparaissent ici.
                         </div>
-                      </td>
-
-                      <td class="px-6 py-4">
-                        <form action="{{ path('app_score_maj', { id: match.id }) }}" method="POST" class="flex items-center gap-2">
-                          <input
-                            type="number"
-                            name="scoreA"
-                            min="0"
-                            value="{{ match.scoreA }}"
-                            class="w-20 rounded-xl border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
-                                   focus:border-emerald-500 focus:ring-emerald-500"
-                          />
-                          <span class="text-slate-500 font-semibold">-</span>
-                          <input
-                            type="number"
-                            name="scoreB"
-                            min="0"
-                            value="{{ match.scoreB }}"
-                            class="w-20 rounded-xl border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
-                                   focus:border-emerald-500 focus:ring-emerald-500"
-                          />
-                      </td>
-
-                      <td class="px-6 py-4 text-right">
-                          <button
-                            type="submit"
-                            class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white
-                                   hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
-                          >
-                            Enregistrer
-                          </button>
-                        </form>
                       </td>
                     </tr>
                   {% endif %}
-                {% endfor %}
+                </tbody>
+              </table>
+            </div>
 
-                {% if shown == 0 %}
-                  <tr>
-                    <td colspan="4" class="px-6 py-10 text-center">
-                      <div class="text-sm font-semibold text-slate-900">Aucun match modifiable</div>
-                      <div class="mt-1 text-xs text-slate-500">
-                        Seuls les matchs avec équipes validées (statusA=1 & statusB=1) apparaissent ici.
-                      </div>
-                    </td>
-                  </tr>
-                {% endif %}
-              </tbody>
-            </table>
+          
+            {% if shown > 0 %}
+              <div class="sticky bottom-0 border-t border-slate-200/70 bg-white/95 px-6 py-4">
+                <button
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white
+                         hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
+                >
+                  💾 Enregistrer tous les scores
+                </button>
+              </div>
+            {% endif %}
+
           </div>
-        </div>
+        </form>
 
       {% else %}
         <div class="rounded-2xl bg-white/90 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
