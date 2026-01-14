@@ -5,6 +5,7 @@ import datetime
 from lorem_text import lorem
 import os
 import pymysql
+import time
 config = {
     'host': os.getenv('DB_SERVEUR'),
     'user': os.getenv('DB_UTILISATEUR'),
@@ -430,8 +431,16 @@ def creationCompetition(UtilisateurID):
         nomCompetition=random.choice(competitions_robots)
     listeNomUtilisé.append(nomCompetition)
     lieu=random.choice(adresses)
-    debut= str(datetime.datetime.now()).split(" ")[0]
-    fin=debut
+    if(random.random()>0.5):
+        debut =  time.strftime('%Y-%m-%d', time.gmtime(random.randint(0, int(time.time())+random.randint(0,100000))))
+        fin= time.strftime('%Y-%m-%d', time.gmtime(random.randint(0, int(time.time())+random.randint(0,100000))))
+        while fin<debut:
+            fin= time.strftime('%Y-%m-%d', time.gmtime(random.randint(0, int(time.time()))))
+    else:
+        debut =  time.strftime('%Y-%m-%d', time.gmtime(random.randint(int(time.time())-random.randint(0,100000), int(time.time())+random.randint(0,10000000))))
+        fin= time.strftime('%Y-%m-%d', time.gmtime(random.randint(int(time.time())-random.randint(0,100000), int(time.time())+random.randint(0,100000))))
+        while fin<debut:
+            fin= time.strftime('%Y-%m-%d', time.gmtime(random.randint(int(time.time())-random.randint(0,100000), int(time.time())+random.randint(0,10000000))))
     description = lorem.sentence()[:100]
     return [UtilisateurID,nomCompetition,lieu,debut,fin,description]
 
@@ -484,8 +493,10 @@ for i in range(400):
     createur = random.choice(listeUser)
     crea = createur['UTL_Id']
     createur=crea
-    print(createur,listeUser)
-    cursor.execute(f"INSERT INTO `T_EQUIPE_EQP` (`CPT_Id`, `UTL_Id`, `SEQ_Id`, `EQP_Nom`, `EQP_DateCreation`, `EQP_Etablissement`, `EQP_Membres`, `EQP_Id`) VALUES ({compet['CPT_Id']}, {createur}, '2', '{NomEqp}', '{dateCrea}', '{EqpEtablissement}', '{str(membre).replace("\'", "")}', NULL);")
+    try:
+        cursor.execute(f"INSERT INTO `T_EQUIPE_EQP` (`CPT_Id`, `UTL_Id`, `SEQ_Id`, `EQP_Nom`, `EQP_DateCreation`, `EQP_Etablissement`, `EQP_Membres`, `EQP_Id`) VALUES ({compet['CPT_Id']}, {createur}, '2', '{NomEqp}', '{dateCrea}', '{EqpEtablissement}', '{str(membre).replace("\'", "")}', NULL);")
+    except pymysql.MySQLError as e :
+        continue;
 conn.commit()
 cursor.close()
 conn.close()

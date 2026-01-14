@@ -36,11 +36,14 @@ class Matchs
     #[ORM\Column(name: 'MTC_Score', length: 32)]
     private ?string $score = null;
 
-    #[ORM\Column(name: 'MTC_ForfaitEquipeA', type: Types::SMALLINT, nullable: true)]
+    #[ORM\Column(name: 'MTC_ForfaitEquipeA', type: 'integer', nullable: true)]
     private ?int $forfaitEquipeA = null;
 
-    #[ORM\Column(name: 'MTC_ForfaitEquipeB', type: Types::SMALLINT, nullable: true)]
+    #[ORM\Column(name: 'MTC_ForfaitEquipeB', type: 'integer', nullable: true)]
     private ?int $forfaitEquipeB = null;
+
+     #[ORM\Column(name: 'MTC_Terrain', type: 'integer')]
+    private ?int $terrain = 1;
 
 
     public function getId(): ?int
@@ -132,7 +135,6 @@ class Matchs
     public function setForfaitEquipeA(?int $forfaitEquipeA): static
     {
         $this->forfaitEquipeA = $forfaitEquipeA;
-
         return $this;
     }
 
@@ -144,7 +146,17 @@ class Matchs
     public function setForfaitEquipeB(?int $forfaitEquipeB): static
     {
         $this->forfaitEquipeB = $forfaitEquipeB;
+        return $this;
+    }
 
+    public function getTerrain(): ?int
+    {
+        return $this->terrain;
+    }
+
+    public function setTerrain(?int $terrain): static
+    {
+        $this->terrain = $terrain;
         return $this;
     }
 }
