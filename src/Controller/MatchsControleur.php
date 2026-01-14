@@ -512,7 +512,7 @@ final class MatchsControleur extends AbstractController
             'competition' => $competitionRepo,
             'nbEquipes' => $nbEquipes,
             'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
-            'petiteFinale'=> $petiteFinale
+            'petiteFinale' => $petiteFinale
         ]);
     }
 
