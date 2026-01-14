@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
 use App\Entity\Competition;
-
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
