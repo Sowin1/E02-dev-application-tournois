@@ -65,8 +65,8 @@ final class CompetitionControleur extends AbstractController
         ]);
     }
 
-    #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
-    public function edit(int $id, CompetitionRepository $repo)
+    #[Route('/competition/{id}/modifier', name: 'app_competition_modifier')]
+    public function modifier(int $id, CompetitionRepository $repo)
     {
         $competition = $repo->findOneById($id);
 
@@ -74,12 +74,12 @@ final class CompetitionControleur extends AbstractController
             throw $this->createNotFoundException('Compétition introuvable');
         }
 
-        return $this->render('competition/edit.html.twig', [
+        return $this->render('competition/modifier.html.twig', [
             'competition' => $competition,
         ]);
     }
-    #[Route('/competition/{id}/update', name: 'app_competition_update', methods: ['POST'])]
-    public function update(
+    #[Route('/competition/{id}/enregistrerModif', name: 'app_competition_enregistrerModif', methods: ['POST'])]
+    public function enregistrerModif(
         int $id,
         Request $request,
         CompetitionRepository $competitionRepository,
@@ -104,7 +104,7 @@ final class CompetitionControleur extends AbstractController
             $em->flush();
         } catch (\Exception $e) {
             $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
-            return $this->redirectToRoute('app_competition_edit', [
+            return $this->redirectToRoute('app_competition_modifier', [
                 'id' => $id
             ]);
         }
@@ -116,8 +116,8 @@ final class CompetitionControleur extends AbstractController
     {
         return $this->render('competition/nouvelle.html.twig');
     }
-    #[Route('/competition/create', name: 'app_competition_enregistrerCompetition', methods: ['POST'])]
-    public function create(
+    #[Route('/competition/creer', name: 'app_competition_enregistrerCompetition', methods: ['POST'])]
+    public function creer(
         Request $request,
         EntityManagerInterface $em
     ): Response {
@@ -152,8 +152,8 @@ final class CompetitionControleur extends AbstractController
         }
         return $this->redirectToRoute('app_competition');
     }
-    #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]
-    public function delete(
+    #[Route('/competition/supprimer/{id}', name: 'app_competition_supprimer')]
+    public function supprimer(
         int $id,
         CompetitionRepository $competitionRepository,
         EntityManagerInterface $em
