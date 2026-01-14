@@ -37,6 +37,9 @@ class TCOMPETITIONCPT
     #[ORM\Column(name: 'CPT_PetiteFinale', type: 'boolean')]
     private bool $petiteFinale = false;
 
+    #[ORM\Column(type: 'boolean')]
+    private bool $arbreGenere = false;
+
     public function getNom(): ?string
     {
         return $this->nom;
@@ -148,6 +151,17 @@ class TCOMPETITIONCPT
     public function setPetiteFinale(bool $petiteFinale): self
     {
         $this->petiteFinale = $petiteFinale;
+        return $this;
+    }
+
+    public function isArbreGenere(): bool
+    {
+        return $this->arbreGenere;
+    }
+
+    public function setArbreGenere(bool $arbreGenere): self
+    {
+        $this->arbreGenere = $arbreGenere;
         return $this;
     }
 }
