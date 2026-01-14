@@ -101,6 +101,10 @@ function toutEnUn() {
   installDep
   sqlRemplissage
   creationOrga
+  read -p "Voulez-vous ajouter le serveur SMTP ? (o/n) " server_smtp
+    if [[ $server_smtp == "o" ]]; then
+      smtpEmail
+    fi
 }
 
 # Installe les dépendances relatif au projet
@@ -126,8 +130,8 @@ function PSR12(){
 # Installe php sur la machine de l'utilisateur
 function installPhp() {
   echo -e "${GREEN}PHP n'est pas installé. "
-    read -p "Voulez-vous l'installer ? (y/n) " install_php
-    if [[ $install_php == "y" ]]; then
+    read -p "Voulez-vous l'installer ? (o/n) " install_php
+    if [[ $install_php == "o" ]]; then
       sudo apt-get install php php-cli php-common php-mysql php-xml php-curl php-mbstring php-zip php-intl php-bcmath -y
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de PHP. Veuillez l'installer manuellement${NC}"
@@ -139,8 +143,8 @@ function installPhp() {
 # Installe Symfony sur la machine de l'utilisateur
 function installSymfony() {
   echo -e "${GREEN}Symfony CLI n'est pas installé. "
-    read -p "Voulez-vous l'installer ? (y/n) " install_symfony
-    if [[ $install_symfony == "y" ]]; then
+    read -p "Voulez-vous l'installer ? (o/n) " install_symfony
+    if [[ $install_symfony == "o" ]]; then
       curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | sudo -E bash
       sudo apt install symfony-cli -y
       export PATH="$HOME/.symfony7/bin:$PATH"
@@ -172,8 +176,8 @@ function installTailwind(){
 # Installe MySQL sur la machine de l'utilisateur
 function installSql() {
   echo -e "${GREEN}MYSQL n'est pas installé"
-    read -p "Voulez-vous l'installer ? (y/n) " install_sql
-    if [[ $install_sql == "y" ]]; then
+    read -p "Voulez-vous l'installer ? (o/n) " install_sql
+    if [[ $install_sql == "o" ]]; then
       sudo apt-get install mysql-server -y
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de SQL. Veuillez l'installer manuellement${NC}"
@@ -185,8 +189,8 @@ function installSql() {
 # Installe Python sur la machine de l'utilisateur
 function instalPython(){
   echo -e "${GREEN}Python n'est pas installé. "
-    read -p "Voulez-vous l'installer ? (y/n) " install_python
-    if [[ $install_python == "y" ]]; then
+    read -p "Voulez-vous l'installer ? (o/n) " install_python
+    if [[ $install_python == "o" ]]; then
       sudo apt-get install -y python3 python3-venv python3-pip
       if [ $? -ne 0 ]; then
         echo -e "${RED}Échec de l'installation de Python. Veuillez l'installer manuellement${NC}"
@@ -364,6 +368,27 @@ creaData() {
         exit 1
     fi
 }
+# Interaction avec l'utilisateur pour la configuration SMTP
+smtpEmail(){
+  echo -e "${BLUE}Configuration SMTP pour l'envoi des emails"
+  read -p "Renseignez le serveur SMTP (ex: smtp.gmail.com) :" smtpServeur
+  read -p "Renseignez l'email d'envoi :" emailDe
+
+  ecritureSMTP "$smtpServeur" "$emailDe"
+}
+# Ecrit les informations du SMTP dans .env.local
+ecritureSMTP(){
+  configurationSMTP="$1"
+  envoyeurEmail="$2"
+  fichierEnv="${3:-.env.local}" 
+
+  sed -i '/^MAILER_DSN=/d' "$fichierEnv"
+  sed -i '/^MAILER_FROM=/d' "$fichierEnv"
+
+  echo "MAILER_DSN=$configurationSMTP" >> "$fichierEnv"
+  echo "MAILER_FROM=\"$envoyeurEmail\"" >> "$fichierEnv"
+}
+
 # Créer la table dans la base de données en se basant sur les logins récupérés précédemment
 #  @param string $1 Requête MySQL
 sqlCreateTable() {

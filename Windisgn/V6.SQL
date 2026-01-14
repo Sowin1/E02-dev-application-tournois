@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS T_COMPETITION_CPT
    CPT_DateDebut DATE NOT NULL  ,
    CPT_DateFin DATE NOT NULL  ,
    CPT_Description CHAR(255) NULL  ,
+    CPT_NbMaxEquipesBracket INT DEFAULT 0 NOT NULL,
    CPT_Id BIGINT(4) NOT NULL AUTO_INCREMENT 
    , PRIMARY KEY (CPT_Id) 
  ) 
@@ -102,7 +103,8 @@ CREATE TABLE IF NOT EXISTS T_MATCH_MTC
    MTC_Score CHAR(32) NULL,
    MTC_ForfaitEquipeA  tinyint(1) not null,
    MTC_ForfaitEquipeB  tinyint(1) not null,
-   MTC_Horaire DATETIME NULL
+   MTC_Horaire DATETIME NULL,
+   MTC_Terrain CHAR(3)
    , PRIMARY KEY (MTC_Id) 
  ) 
  comment = "";

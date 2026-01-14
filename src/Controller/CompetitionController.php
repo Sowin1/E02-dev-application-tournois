@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\TCOMPETITIONCPTRepository;
+use App\Repository\UserRepository;
 use PharIo\Manifest\Email;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,7 @@ final class CompetitionController extends AbstractController
     public function index(
         Request $request,
         TCOMPETITIONCPTRepository $competitionRepository,
+        UserRepository $userRepository,
         EquipeRepository $equipeRepository
     ): Response {
         $q = trim($request->query->get('q', ''));
@@ -48,9 +50,15 @@ final class CompetitionController extends AbstractController
             $equipe->membresArray = $membres ?? [];
         }
 
+        $users = [];
+        foreach ($equipes as $equipe) {
+            $users[$equipe->getId()] = $userRepository->find($equipe->getUserId());
+        }
+
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitions,
             'equipes' => $equipeRepository->getAll(),
+            'users' => $users,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
@@ -151,7 +159,7 @@ final class CompetitionController extends AbstractController
         $user = $this->getUser();
         if ($user == null) {
             return $this->redirectToRoute('app_competition');
-        } elseif ($user->getId() != 1) {
+        } elseif ($user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
         }
 
@@ -206,11 +214,8 @@ final class CompetitionController extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
-    public function getMesCompetitions(
-        Request $request,
-        TCOMPETITIONCPTRepository $competitionRepository,
-        EquipeRepository $equipeRepository
-    ): Response {
+    public function getMesCompetitions(Request $request, TCOMPETITIONCPTRepository $competitionRepository, EquipeRepository $equipeRepository): Response
+    {
         $q = trim($request->query->get('q', ''));
         $field = $request->query->get('field', 'all');
         $user = $this->getUser();
@@ -248,6 +253,39 @@ final class CompetitionController extends AbstractController
             'pages' => $pages,
             'q' => $q,
             'field' => $field,
+        ]);
+    }
+
+    #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
+    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, TCOMPETITIONCPTRepository $competitionRepo, EquipeRepository $equipeRepo): Response
+    {
+        $equipe = $em->getRepository(Equipe::class)->find($equipeId);
+        if (!$equipe) {
+            throw $this->createNotFoundException('Équipe introuvable');
+        }
+
+        $competitionId = $equipe->getCompetitionId();
+        $competition = $competitionRepo->findOneById($competitionId);
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+
+        $equipes = $em->getRepository(Equipe::class)->findBy(['competitionId' => $competitionId]);
+
+        foreach ($equipes as $eq) {
+            $membres = json_decode($eq->getMembres(), true);
+            $eq->membresArray = $membres ?? [];
+        }
+
+        return $this->render('competition/index.html.twig', [
+            'competitions' => [$competition],
+            'equipes' => $equipes,
+            'total' => 1,
+            'page' => 1,
+            'pages' => 1,
+            'q' => '',
+            'field' => 'all',
+            'mode_associee' => true,
         ]);
     }
 }
