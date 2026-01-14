@@ -43,7 +43,7 @@ class CompetitionRepository extends ServiceEntityRepository
     //        ;
     //    }
     /**
-     * @return TCompetitionCPT[]
+     * @return Competition[]
      */
     public function getAll(): array
     {
@@ -53,7 +53,7 @@ class CompetitionRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findOneById($Id): ?TCOMPETITIONCPT
+    public function findOneById($Id): ?Competition
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.id = :id')
