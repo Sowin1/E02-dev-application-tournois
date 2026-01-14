@@ -499,6 +499,7 @@ final class MatchsControleur extends AbstractController
         }
 
         $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $petiteFinale = $competitionRepo->isPetiteFinale();
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
         try {
@@ -511,7 +512,7 @@ final class MatchsControleur extends AbstractController
             'competition' => $competitionRepo,
             'nbEquipes' => $nbEquipes,
             'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
-
+            'petiteFinale' => $petiteFinale
         ]);
     }
 
