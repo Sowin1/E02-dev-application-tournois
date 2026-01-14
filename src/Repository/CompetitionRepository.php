@@ -2,20 +2,20 @@
 
 namespace App\Repository;
 
-use App\Entity\TCOMPETITIONCPT;
+use App\Entity\Competition;
 use App\Entity\Equipe;
 use Doctrine\ORM\Query;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<TCOMPETITIONCPT>
+ * @extends ServiceEntityRepository<Competition>
  */
-class TCOMPETITIONCPTRepository extends ServiceEntityRepository
+class CompetitionRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, TCOMPETITIONCPT::class);
+        parent::__construct($registry, Competition::class);
     }
 
     //    /**

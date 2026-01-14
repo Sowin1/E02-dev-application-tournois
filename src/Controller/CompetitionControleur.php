@@ -4,11 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Competition;
 use App\Entity\Equipe;
-use App\Entity\TCOMPETITIONCPT;
 use App\Entity\User;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
-use App\Repository\TCOMPETITIONCPTRepository;
 use App\Repository\UserRepository;
 use PharIo\Manifest\Email;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,12 +15,12 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 
-final class CompetitionController extends AbstractController
+final class CompetitionControleur extends AbstractController
 {
     #[Route('/competition', name: 'app_competition')]
     public function index(
         Request $request,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
         UserRepository $userRepository,
         EquipeRepository $equipeRepository
     ): Response {
@@ -68,7 +66,7 @@ final class CompetitionController extends AbstractController
     }
 
     #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
-    public function edit(int $id, TCOMPETITIONCPTRepository $repo)
+    public function edit(int $id, CompetitionRepository $repo)
     {
         $competition = $repo->findOneById($id);
 
@@ -84,7 +82,7 @@ final class CompetitionController extends AbstractController
     public function update(
         int $id,
         Request $request,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
         $competition = $competitionRepository->findOneById($id);
@@ -137,7 +135,7 @@ final class CompetitionController extends AbstractController
 
         try {
             $id = $user->getId();
-            $competition = new TCOMPETITIONCPT();
+            $competition = new Competition();
             $competition->setNom($nom);
             $competition->setDescription($description);
             $competition->setLieu($lieu);
@@ -157,7 +155,7 @@ final class CompetitionController extends AbstractController
     #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]
     public function delete(
         int $id,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
 
@@ -184,7 +182,7 @@ final class CompetitionController extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
-    public function versGestionInscription(int $id, TCOMPETITIONCPTRepository $competitionRepository)
+    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository)
     {
         return $this->render('inscription_equipe/gestionInscr.html.twig', [
             'equipes' => $competitionRepository->findCompetionInscription($id)
@@ -220,7 +218,7 @@ final class CompetitionController extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
-    public function getMesCompetitions(Request $request, TCOMPETITIONCPTRepository $competitionRepository, EquipeRepository $equipeRepository): Response
+    public function getMesCompetitions(Request $request, CompetitionRepository $competitionRepository, EquipeRepository $equipeRepository): Response
     {
         $q = trim($request->query->get('q', ''));
         $field = $request->query->get('field', 'all');
@@ -263,7 +261,7 @@ final class CompetitionController extends AbstractController
     }
 
     #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
-    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, TCOMPETITIONCPTRepository $competitionRepo, EquipeRepository $equipeRepo): Response
+    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo): Response
     {
         $equipe = $em->getRepository(Equipe::class)->find($equipeId);
         if (!$equipe) {
