@@ -34,6 +34,8 @@ class TCOMPETITIONCPT
 
     #[ORM\Column(name: 'CPT_NbMaxEquipesBracket', type: 'integer')]
     private int $nbEquipesMaxBracket = 0;
+    #[ORM\Column(name: 'CPT_PetiteFinale', type: 'boolean')]
+    private bool $petiteFinale = false;
 
     public function getNom(): ?string
     {
@@ -136,6 +138,16 @@ class TCOMPETITIONCPT
     public function setNbEquipesMaxBracket(int $nbEquipesMaxBracket): self
     {
         $this->nbEquipesMaxBracket = $nbEquipesMaxBracket;
+        return $this;
+    }
+
+    public function isPetiteFinale(): bool
+    {
+        return $this->petiteFinale;
+    }
+    public function setPetiteFinale(bool $petiteFinale): self
+    {
+        $this->petiteFinale = $petiteFinale;
         return $this;
     }
 }
