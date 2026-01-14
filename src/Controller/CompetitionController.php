@@ -96,8 +96,12 @@ final class CompetitionController extends AbstractController
             $competition->setNom($request->request->get('nom'));
             $competition->setDescription($request->request->get('description'));
             $competition->setLieu($request->request->get('lieu'));
+            $competition->setNbTerrain((int)$request->request->get('nbTerrains'));
             $competition->setDateDebut(
                 new \DateTime($request->request->get('dateDebut'))
+            );
+            $competition->setDateFin(
+                new \DateTime($request->request->get('dateFin'))
             );
             $em->flush();
         } catch (\Exception $e) {
