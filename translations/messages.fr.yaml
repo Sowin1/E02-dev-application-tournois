@@ -240,3 +240,24 @@ team_registration:
     title: "Modifier l'équipe"
     heading: "Modifier Une équipe"
     submit: "Modifier"
+organizers_list:
+  title: "Liste des organisateurs"
+  heading: "Organisateurs"
+  subheading: "Liste des comptes organisateurs enregistrés sur la plateforme"
+  total: "Total : %total%"
+  search:
+    label: "Recherche"
+    placeholder: "Rechercher un organisateur..."
+    button: "Rechercher"
+  table:
+    name: "Nom / Prénom"
+    email: "Email"
+    actions: "Actions"
+    impersonate: "Incarner"
+    empty: "Aucun organisateur trouvé."
+  pagination:
+    previous: "Précédent"
+    next: "Suivant"
+  error:
+    access_denied_title: "⛔ Accès réservé aux organisateurs"
+    access_denied_subtitle: "Connecte-toi avec un compte organisateur."
