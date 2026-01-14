@@ -125,8 +125,9 @@ final class CompetitionController extends AbstractController
         $lieu = $request->request->get('lieu');
         $dateDebut = $request->request->get('dateDebut');
         $dateFin = $request->request->get('dateFin');
+        $nbTerrain = $request->request->get('nbTerrain');
 
-        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
+        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin || !$nbTerrain) {
             throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
 
@@ -139,6 +140,7 @@ final class CompetitionController extends AbstractController
             $competition->setDateDebut(new \DateTime($dateDebut));
             $competition->setDateFin(new \DateTime($dateFin));
             $competition->setUTLId($id);
+            $competition->setNbTerrain((int)$nbTerrain);
 
             $em->persist($competition);
             $em->flush();
