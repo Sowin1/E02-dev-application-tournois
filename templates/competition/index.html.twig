@@ -304,7 +304,10 @@
 																{% endfor %}
 															</ul>
 														</div>
-														{% set destinataires = equipe.membresArray | map(m => m.email) %}
+														{% set destinataires =
+															equipe.membresArray | map(m => m.email)
+															| merge([users[equipe.id].email]) %}
+															
 														<a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ destinataires|join(',') }}"
 															target="_blank"
 															class="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white">

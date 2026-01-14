@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\TCOMPETITIONCPTRepository;
+use App\Repository\UserRepository;
 use PharIo\Manifest\Email;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,7 @@ final class CompetitionController extends AbstractController
     public function index(
         Request $request,
         TCOMPETITIONCPTRepository $competitionRepository,
+        UserRepository $userRepository,
         EquipeRepository $equipeRepository
     ): Response {
         $q = trim($request->query->get('q', ''));
@@ -48,9 +50,15 @@ final class CompetitionController extends AbstractController
             $equipe->membresArray = $membres ?? [];
         }
 
+        $users = [];
+        foreach ($equipes as $equipe) {
+            $users[$equipe->getId()] = $userRepository->find($equipe->getUserId());
+        }
+
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitions,
             'equipes' => $equipeRepository->getAll(),
+            'users' => $users,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
