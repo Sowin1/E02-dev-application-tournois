@@ -471,3 +471,54 @@ match_scores:
   error:
     access_denied_title: "⛔ Accès réservé aux organisateurs"
     access_denied_subtitle: "Connecte-toi avec un compte organisateur pour modifier les scores."
+
+profile:
+  title: "Profil"
+  heading: "Profil"
+  subheading: "Gère tes informations et ta sécurité."
+  card:
+    status_label: "Statut"
+    connected: "Connecté"
+  advice:
+    title: "Conseil"
+    content: "Utilise un mot de passe unique et change-le régulièrement."
+  email_form:
+    title: "Changer l’email"
+    subtitle: "Mets à jour ton adresse, puis valide."
+    label: "Nouvelle adresse e-mail"
+    placeholder: "exemple@email.com"
+    privacy: "On ne partagera jamais ton email."
+  password_form:
+    title: "Changer le mot de passe"
+    subtitle: "Pour ta sécurité, utilise au moins 6 caractères."
+    label_current: "Mot de passe actuel"
+    label_new: "Nouveau mot de passe"
+    tip: "Astuce : évite le nom/prénom."
+  button:
+    save: "Enregistrer"
+    update: "Mettre à jour"
+  flash:
+    email_success: "Email modifié avec succès"
+    password_success: "✅ Mot de passe modifié avec succès"
+
+reset_password:
+  check_email:
+    title: "Email de réinitialisation envoyé"
+    message: "Si un compte correspondant à votre adresse e-mail existe, un message vient de vous être envoyé. Il contient un lien que vous pouvez utiliser pour réinitialiser votre mot de passe."
+  request:
+    title: "Réinitialiser le mot de passe"
+    heading: "Mot de passe oublié"
+    subheading: "Entre ton adresse email pour recevoir un lien de réinitialisation."
+    email_placeholder: "exemple@email.com"
+    button: "Envoyer l'email de récupération"
+  reset:
+    title: "Réinitialiser votre mot de passe"
+    heading: "Réinitialiser votre mot de passe"
+    button: "Réinitialiser le mot de passe"
+
+email:
+  reset_password:
+    greeting: "Bonjour %firstname% %lastname%,"
+    subject: "Votre mot de passe a été réinitialisé par %org_firstname% %org_lastname% ( %role% )"
+    temp_pass_label: "Votre mot de passe temporaire :"
+    instruction: "Veuillez le changer après votre connexion"
