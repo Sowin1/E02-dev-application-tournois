@@ -3,3 +3,19 @@ home:
   subtitle: "Organisez et suivez des matchs de football robot en toute simplicité."
   login: "Se connecter"
   view_tournaments: "Voir les tournois disponibles"
+login:
+  title: "Connexion"
+
+  image_alt: "image robot pour connexion"
+
+  error_invalid_credentials: "Email ou mot de passe incorrect"
+
+  email: "Email"
+  password: "Mot de passe"
+
+  remember_me: "Se souvenir de moi"
+  submit: "Se connecter"
+
+  forgot_password: "Mot de passe oublié ?"
+
+  already_logged: "⛔ Vous êtes déjà connecté(e) !"
