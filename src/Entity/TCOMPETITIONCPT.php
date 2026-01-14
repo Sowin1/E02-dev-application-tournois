@@ -37,7 +37,7 @@ class TCOMPETITIONCPT
     #[ORM\Column(name: 'CPT_PetiteFinale', type: 'boolean')]
     private bool $petiteFinale = false;
 
-    #[ORM\Column(name: 'CPT_ArbreGenere',type: 'boolean')]
+    #[ORM\Column(name: 'CPT_ArbreGenere', type: 'boolean')]
     private bool $arbreGenere = false;
 
     public function getNom(): ?string

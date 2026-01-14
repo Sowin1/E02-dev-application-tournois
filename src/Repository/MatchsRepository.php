@@ -19,7 +19,7 @@ class MatchsRepository extends ServiceEntityRepository
 
     public function trouveEquipesParCompetition(int $competitionId): array
     {
-    $matchs = $this->createQueryBuilder('m')
+        $matchs = $this->createQueryBuilder('m')
         ->select('m.id, m.score, m.commentaire, m.statusMatchId, m.forfaitEquipeA, m.forfaitEquipeB, m.horaire, 
                   ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB,
                   ea.dateCreation AS dateA, eb.dateCreation AS dateB')
@@ -31,23 +31,27 @@ class MatchsRepository extends ServiceEntityRepository
         ->orderBy('m.id', 'ASC')
         ->getQuery()
         ->getArrayResult();
-    foreach ($matchs as &$m) {
-        [$scoreA, $scoreB] = explode('-', $m['score'] ?? '0-0');
-        $m['scoreA'] = (int) $scoreA;
-        $m['scoreB'] = (int) $scoreB;
-    }
-    $finaleExiste = false;
-    $petiteFinaleExiste = false;
-    foreach ($matchs as $m) {
-        if ($m['commentaire'] === 'FINALE') $finaleExiste = true;
-        if ($m['commentaire'] === 'PETITE') $petiteFinaleExiste = true;
-    }
-    $matchsFiltrés = array_filter($matchs, function($m) use ($finaleExiste, $petiteFinaleExiste) {
-        if ($finaleExiste || $petiteFinaleExiste) {
-            return in_array($m['commentaire'], ['FINALE', 'PETITE']);
+        foreach ($matchs as &$m) {
+            [$scoreA, $scoreB] = explode('-', $m['score'] ?? '0-0');
+            $m['scoreA'] = (int) $scoreA;
+            $m['scoreB'] = (int) $scoreB;
         }
-        return true;
-    });
+        $finaleExiste = false;
+        $petiteFinaleExiste = false;
+        foreach ($matchs as $m) {
+            if ($m['commentaire'] === 'FINALE') {
+                $finaleExiste = true;
+            }
+            if ($m['commentaire'] === 'PETITE') {
+                $petiteFinaleExiste = true;
+            }
+        }
+        $matchsFiltrés = array_filter($matchs, function ($m) use ($finaleExiste, $petiteFinaleExiste) {
+            if ($finaleExiste || $petiteFinaleExiste) {
+                return in_array($m['commentaire'], ['FINALE', 'PETITE']);
+            }
+            return true;
+        });
 
         return array_values($matchsFiltrés);
     }
@@ -84,21 +88,21 @@ class MatchsRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
-    
+
     public function tousLesMatchsTermines(int $competitionId): bool
-{
-    $qb = $this->createQueryBuilder('m')
+    {
+        $qb = $this->createQueryBuilder('m')
         ->select('COUNT(m.id)')
         ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
         ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
         ->where('m.competitionId = :cid')
         ->andWhere('m.statusMatchId != 3')
-        ->andWhere('ea.seqId = 1')  
+        ->andWhere('ea.seqId = 1')
         ->andWhere('eb.seqId = 1')
         ->setParameter('cid', $competitionId);
 
-    return (int) $qb->getQuery()->getSingleScalarResult() === 0;
-}
+        return (int) $qb->getQuery()->getSingleScalarResult() === 0;
+    }
 
 
 
