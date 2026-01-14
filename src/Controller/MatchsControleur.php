@@ -30,38 +30,33 @@ final class MatchsControleur extends AbstractController
         $classement = [];
         $pointsA = 0;
         $pointsB = 0;
-
         foreach ($matchs as $m) {
             if ($m['statusA'] != 1 || $m['statusB'] != 1) {
                 continue;
             }
-
             if (!isset($classement[$m['equipeA']])) {
                 $classement[$m['equipeA']] = [
-                'points' => 0,
-                'matchs' => 0,
-                'bp' => 0,
-                'bc' => 0,
-                'diff' => 0,
-                'dateCreation' => $m['dateA']
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0,
+                    'dateCreation' => $m['dateA']
                 ];
             }
-
             if (!isset($classement[$m['equipeB']])) {
                 $classement[$m['equipeB']] = [
-                'points' => 0,
-                'matchs' => 0,
-                'bp' => 0,
-                'bc' => 0,
-                'diff' => 0,
-                'dateCreation' => $m['dateB']
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0,
+                    'dateCreation' => $m['dateB']
                 ];
             }
-
             if ($m['statusMatchId'] != 3) {
                 continue;
             }
-
             if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
                 $pointsA = -30;
                 $classement[$m['equipeB']]['matchs']--;
@@ -78,11 +73,10 @@ final class MatchsControleur extends AbstractController
                 $classement[$m['equipeA']]['bc'] += $scoreB;
                 $classement[$m['equipeB']]['bp'] += $scoreB;
                 $classement[$m['equipeB']]['bc'] += $scoreA;
-
-                if ($scoreA > $scoreB) {
+                if ($m['scoreA'] > $m['scoreB']) {
                     $pointsA = 100;
                     $pointsB = 0;
-                } elseif ($scoreA < $scoreB) {
+                } elseif ($m['scoreA'] < $m['scoreB']) {
                     $pointsA = 0;
                     $pointsB = 100;
                 } else {
@@ -98,29 +92,48 @@ final class MatchsControleur extends AbstractController
         }
         foreach ($classement as $equipe => &$data) {
             $data['diff'] = $data['bp'] - $data['bc'];
-            $data['moyenne'] = $data['matchs'] > 0 ? round($data['points'] / $data['matchs'], 2) : 0;
+            if ($data['matchs'] > 0) {
+                $data['moyenne'] = round($data['points'] / $data['matchs'], 2);
+            } else {
+                $data['moyenne'] = 0;
+            }
         }
+
         uasort($classement, function ($a, $b) {
-            return $b['points'] <=> $a['points']
-            ?: $b['diff'] <=> $a['diff']
-            ?: $b['bp'] <=> $a['bp']
-            ?: $a['dateCreation'] <=> $b['dateCreation'];
+            if ($a['points'] > $b['points']) {
+                return -1;
+            }
+            if ($a['points'] < $b['points']) {
+                return 1;
+            }
+            if ($a['diff'] > $b['diff']) {
+                return -1;
+            }
+            if ($a['diff'] < $b['diff']) {
+                return 1;
+            }
+            if ($a['bp'] > $b['bp']) {
+                return -1;
+            }
+            if ($a['bp'] < $b['bp']) {
+                return 1;
+            }
+            if ($a['dateCreation'] < $b['dateCreation']) {
+                return -1;
+            }
+            if ($a['dateCreation'] > $b['dateCreation']) {
+                return 1;
+            }
+            return 0;
         });
 
-        $competition = $competitionRepository->findOneById($competitionId);
-        $equipeRepository = $em->getRepository(Equipe::class);
-
-        $tousTermines = $rep->tousLesMatchsTermines($competitionId);
-        $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
-        if ($competition->getNbEquipesMaxBracket() > 0 && $tousTermines && $nbEquipes >= $competition->getNbEquipesMaxBracket() && !$competition->isArbreGenere()) {
-            $this->genererArbre($competition, $classement, $em);
-        }
+        $competitionRepo = $competitionRepository->findOneById($competitionId);
 
         return $this->render('matchs/index.html.twig', [
-        'matchs' => $matchs,
-        'competitionId' => $competitionId,
-        'classement' => $classement,
-        'competition' => $competition
+            'matchs' => $matchs,
+            'competitionId' => $competitionId,
+            'classement' => $classement,
+            'competition' => $competitionRepo
         ]);
     }
 
@@ -190,12 +203,10 @@ final class MatchsControleur extends AbstractController
     #[Route('/matchs/{id}/score/maj', name: 'app_score_maj', methods: ['POST'])]
     public function majScore(int $id, Request $request, EntityManagerInterface $em): Response
     {
-        $match = $em->getRepository(Matchs::class)->find($id);
-        $competitionId = $match ? $match->getCompetitionId() : null;
+        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
 
-        if (!$match || $match->getStatusMatchId() == 2) {
-             $this->addFlash('warning', 'Le match est introuvable ou supprimé.');
-            return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId ?? 0]);
+        if (!$match) {
+            throw $this->createNotFoundException('Match introuvable');
         }
 
         $scoreEquipeA = $request->request->get('scoreA', 0);
@@ -312,82 +323,23 @@ final class MatchsControleur extends AbstractController
         CompetitionRepository $competitionRepository
     ): Response {
         $match = $em->getRepository(Matchs::class)->find($id);
+
         if (!$match) {
             throw $this->createNotFoundException('Match introuvable');
         }
+
         $match->setStatusMatchId(3);
-        $em->flush();
-        $competitionId = $match->getCompetitionId();
-        $competition = $competitionRepository->find($competitionId);
-
-        if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de terminer le match");
+            return $this->redirectToRoute(('app_default'));
         }
 
-        if ($matchsRepository->tousLesMatchsTermines($competitionId)) {
-            $matchs = $matchsRepository->trouveEquipesParCompetition($competitionId);
-            $classement = [];
-            foreach ($matchs as $m) {
-                if ($m['statusA'] != 1 || $m['statusB'] != 1) {
-                    continue;
-                }
-
-                if (!isset($classement[$m['equipeA']])) {
-                    $classement[$m['equipeA']] = [
-                    'points' => 0,
-                    'matchs' => 0,
-                    'bp' => 0,
-                    'bc' => 0,
-                    'diff' => 0,
-                    'dateCreation' => $m['dateA']
-                    ];
-                }
-                if (!isset($classement[$m['equipeB']])) {
-                    $classement[$m['equipeB']] = [
-                    'points' => 0,
-                    'matchs' => 0,
-                    'bp' => 0,
-                    'bc' => 0,
-                    'diff' => 0,
-                    'dateCreation' => $m['dateB']
-                    ];
-                }
-
-                if ($m['statusMatchId'] != 3) {
-                    continue;
-                }
-
-                $pointsA = $pointsB = 0;
-                $scoreA = $m['scoreA'];
-                $scoreB = $m['scoreB'];
-
-                $classement[$m['equipeA']]['bp'] += $scoreA;
-                $classement[$m['equipeA']]['bc'] += $scoreB;
-                $classement[$m['equipeB']]['bp'] += $scoreB;
-                $classement[$m['equipeB']]['bc'] += $scoreA;
-
-                if ($scoreA > $scoreB) {
-                    $pointsA = 100;
-                    $pointsB = 0;
-                } elseif ($scoreA < $scoreB) {
-                    $pointsA = 0;
-                    $pointsB = 100;
-                } else {
-                    $pointsA = $pointsB = 30;
-                }
-
-                $classement[$m['equipeA']]['points'] += $pointsA;
-                $classement[$m['equipeA']]['matchs']++;
-                $classement[$m['equipeB']]['points'] += $pointsB;
-                $classement[$m['equipeB']]['matchs']++;
-            }
-            $this->genererArbre($competition, $classement, $em);
-        }
         return $this->redirectToRoute('app_matchs', [
-        'competitionId' => $competitionId
+            'competitionId' => $match->getCompetitionId()
         ]);
     }
-
 
     #[Route('/matchs/{id}/supprimer', name: 'app_match_supprimer', methods: ['POST'])]
     public function supprimerMatch(int $id, EntityManagerInterface $em): Response
@@ -547,7 +499,6 @@ final class MatchsControleur extends AbstractController
         }
 
         $competitionRepo = $competitionRepository->findOneById($competitionId);
-        $petiteFinale = $competitionRepo->isPetiteFinale();
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
         try {
@@ -560,7 +511,6 @@ final class MatchsControleur extends AbstractController
             'competition' => $competitionRepo,
             'nbEquipes' => $nbEquipes,
             'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
-            'petiteFinale' => $petiteFinale,
 
         ]);
     }
@@ -573,14 +523,12 @@ final class MatchsControleur extends AbstractController
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
         }
-        $nbEquipesMax = $request->request->getInt('nbEquipesMax', 0);
-        $petiteFinale = $request->request->getBoolean('petiteFinale', false);
+        $nbEquipesMax = (int) $request->request->get('nbEquipesMax', 0);
         $competition->setNbEquipesMaxBracket($nbEquipesMax);
-        $competition->setPetiteFinale($petiteFinale);
         $em->flush();
 
         $this->addFlash('success', 'Format du tournoi mis à jour ');
-        return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
+        return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
     }
 
     private function genererArbre(
