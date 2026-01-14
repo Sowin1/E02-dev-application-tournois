@@ -547,4 +547,77 @@ final class MatchsController extends AbstractController
 
         //Création du fichier
     }
+
+    #[Route('/competition/{competitionId}/classement', name: 'app_competition_classement', methods: ['POST', 'GET'])]
+    public function classementCompetition(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository) : Response
+    {
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $classement = [];
+        foreach ($matchs as $m) {
+            if ($m['statusA'] != 1 || $m['statusB'] != 1) continue;
+            if ($m['statusMatchId'] != 3) continue;
+
+            if (!isset($classement[$m['equipeA']])) {
+                $classement[$m['equipeA']] = [
+                    'points' => 0, 'matchs' => 0, 'bp' => 0, 'bc' => 0, 'diff' => 0,
+                    'dateCreation' => $m['dateA']
+                ];
+            }
+            if (!isset($classement[$m['equipeB']])) {
+                $classement[$m['equipeB']] = [
+                    'points' => 0, 'matchs' => 0, 'bp' => 0, 'bc' => 0, 'diff' => 0,
+                    'dateCreation' => $m['dateB']
+                ];
+            }
+
+            $pointsA = 0; $pointsB = 0;
+            if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
+                $pointsA = -30;
+                $classement[$m['equipeB']]['matchs']--;
+            } elseif ($m['forfaitEquipeB'] == 1 && $m['forfaitEquipeA'] == 0) {
+                $pointsB = -30;
+                $classement[$m['equipeA']]['matchs']--;
+            } elseif ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
+                $pointsA = -30; $pointsB = -30;
+            } else {
+                $scoreA = $m['scoreA'];
+                $scoreB = $m['scoreB'];
+
+                $classement[$m['equipeA']]['bp'] += $scoreA;
+                $classement[$m['equipeA']]['bc'] += $scoreB;
+                $classement[$m['equipeB']]['bp'] += $scoreB;
+                $classement[$m['equipeB']]['bc'] += $scoreA;
+
+                if ($scoreA > $scoreB) { $pointsA = 100; $pointsB = 0; }
+                elseif ($scoreA < $scoreB) { $pointsA = 0; $pointsB = 100; }
+                else { $pointsA = 30; $pointsB = 30; }
+            }
+
+            $classement[$m['equipeA']]['points'] += $pointsA;
+            $classement[$m['equipeA']]['matchs']++;
+            $classement[$m['equipeB']]['points'] += $pointsB;
+            $classement[$m['equipeB']]['matchs']++;
+        }
+
+        foreach ($classement as &$data) {
+            $data['diff'] = $data['bp'] - $data['bc'];
+            $data['moyenne'] = $data['matchs'] > 0 ? round($data['points'] / $data['matchs'], 2) : 0;
+        }
+
+        uasort($classement, function ($a, $b) {
+            if ($a['points'] !== $b['points']) return $a['points'] > $b['points'] ? -1 : 1;
+            if ($a['diff'] !== $b['diff']) return $a['diff'] > $b['diff'] ? -1 : 1;
+            if ($a['bp'] !== $b['bp']) return $a['bp'] > $b['bp'] ? -1 : 1;
+            if ($a['dateCreation'] !== $b['dateCreation']) return $a['dateCreation'] < $b['dateCreation'] ? -1 : 1;
+            return 0;
+        });
+
+        $competition = $competitionRepository->findOneById($competitionId);
+
+        return $this->render('matchs/classement.html.twig', [
+            'competitionId' => $competitionId,
+            'classement' => $classement,
+            'competition' => $competition,
+        ]);
+    }
 }
