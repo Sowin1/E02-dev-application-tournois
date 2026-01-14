@@ -504,6 +504,6 @@ final class MatchsController extends AbstractController
         $em->flush();
 
         $this->addFlash('success', 'Format du tournoi mis à jour ');
-        return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
 }
