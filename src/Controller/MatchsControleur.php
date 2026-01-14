@@ -23,7 +23,7 @@ final class MatchsControleur extends AbstractController
     public function tousLesMatchs(
         int $competitionId,
         MatchsRepository $rep,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
@@ -309,7 +309,7 @@ final class MatchsControleur extends AbstractController
         int $id,
         EntityManagerInterface $em,
         MatchsRepository $matchsRepository,
-        TCOMPETITIONCPTRepository $competitionRepository
+        CompetitionRepository $competitionRepository
     ): Response {
         $match = $em->getRepository(Matchs::class)->find($id);
         if (!$match) {
@@ -584,7 +584,7 @@ final class MatchsControleur extends AbstractController
     }
 
     private function genererArbre(
-        TCOMPETITIONCPT $competition,
+        Competition $competition,
         array $classement,
         EntityManagerInterface $em
     ): void {
@@ -677,7 +677,7 @@ final class MatchsControleur extends AbstractController
     }
 
     #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
-    public function exportICAL(int $competitionId, MatchsRepository $rep, EntityManager $em)
+    public function exportICAL(int $id, MatchsRepository $rep, EntityManager $em)
     {
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
