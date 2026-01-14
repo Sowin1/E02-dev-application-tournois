@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\EquipeRepository;
+use App\Entity\TCOMPETITIONCPT;
 use App\Repository\TCOMPETITIONCPTRepository;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
@@ -479,7 +480,7 @@ final class MatchsController extends AbstractController
         try {
             $em->flush();
         } catch (Exception $e) {
-            $this->addFlash('danger', 'Impossible de modifier les paramètres du match');
+            $this->addFlash('danger', 'Impossible de modifier les paramètres du tournois');
         }
 
         return $this->render('matchs/parametres.html.twig', [
@@ -488,5 +489,21 @@ final class MatchsController extends AbstractController
             'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
 
         ]);
+    }
+
+    #[Route('/competition/{competitionId}/miseAJourBracket', name: 'app_competition_mise_a_jour_bracket', methods: ['POST'])]
+    public function miseAJourBracket(int $competitionId, Request $request, EntityManagerInterface $em)
+    {
+        $competition = $em->getRepository(TCOMPETITIONCPT::class)->find($competitionId);
+
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+        $nbEquipesMax = (int) $request->request->get('nbEquipesMax', 0);
+        $competition->setNbEquipesMaxBracket($nbEquipesMax);
+        $em->flush();
+
+        $this->addFlash('success', 'Format du tournoi mis à jour ');
+        return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
     }
 }
