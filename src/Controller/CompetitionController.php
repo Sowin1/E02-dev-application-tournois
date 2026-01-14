@@ -146,7 +146,6 @@ final class CompetitionController extends AbstractController
             $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
             return $this->redirectToRoute('app_competition_nouvelle');
         }
-
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]

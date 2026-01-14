@@ -484,8 +484,7 @@ for i in range(400):
     createur = random.choice(listeUser)
     crea = createur['UTL_Id']
     createur=crea
-
-   
+    print(createur,listeUser)
     cursor.execute(f"INSERT INTO `T_EQUIPE_EQP` (`CPT_Id`, `UTL_Id`, `SEQ_Id`, `EQP_Nom`, `EQP_DateCreation`, `EQP_Etablissement`, `EQP_Membres`, `EQP_Id`) VALUES ({compet['CPT_Id']}, {createur}, '2', '{NomEqp}', '{dateCrea}', '{EqpEtablissement}', '{str(membre).replace("\'", "")}', NULL);")
 conn.commit()
 cursor.close()
