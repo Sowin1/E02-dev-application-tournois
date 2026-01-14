@@ -19,7 +19,7 @@ final class MatchsController extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
 
-    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository, ): Response
+    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository,): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
@@ -406,7 +406,7 @@ final class MatchsController extends AbstractController
             'horaireGenere' => true,
         ]);
     }
-    
+
     #[Route('/matchs/{competitionId}/horaire', name: 'app_match_horaire', methods: ['GET'])]
     public function horaires(
         int $competitionId,
@@ -557,6 +557,5 @@ final class MatchsController extends AbstractController
             $ics .= "END:VCALENDAR\n";
             fputs($f, $ics);
         }
-
     }
 }
