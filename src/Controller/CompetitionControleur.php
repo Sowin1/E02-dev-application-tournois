@@ -248,7 +248,7 @@ final class CompetitionControleur extends AbstractController
 
         $equipes = $equipeRepository->getAll();
         $equipesFiltrees = array_filter($equipes, function ($equipe) use ($etat) {
-            $seq = $equipe->getSeqId(); 
+            $seq = $equipe->getSeqId();
 
             return match ($etat) {
                 'accepted' => $seq === 1,
