@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use App\Repository\EquipeRepository;
+use App\Entity\TCOMPETITIONCPT;
+use App\Repository\TCOMPETITIONCPTRepository;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
@@ -14,7 +17,8 @@ use Symfony\Component\HttpFoundation\Request;
 final class MatchsController extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
-    public function tousLesMatchs(int $competitionId, MatchsRepository $rep): Response
+
+    public function tousLesMatchs(int $competitionId, MatchsRepository $rep, TCOMPETITIONCPTRepository $competitionRepository,): Response
     {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
@@ -117,10 +121,13 @@ final class MatchsController extends AbstractController
             return 0;
         });
 
+        $competitionRepo = $competitionRepository->findOneById($competitionId);
+
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
             'classement' => $classement,
+            'competition' => $competitionRepo
         ]);
     }
 
@@ -451,5 +458,52 @@ final class MatchsController extends AbstractController
             $this->addFlash('danger', '2 matchs ne peuvent pas avoir exactement la même heure.');
         }
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
+    }
+
+    #[Route('/matchs/{competitionId}/parametres', name: 'app_matchs_parametres')]
+    public function parametresBracket(
+        int $competitionId,
+        TCOMPETITIONCPTRepository $competitionRepository,
+        EquipeRepository $equipeRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getRole() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
+
+        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
+        $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
+        try {
+            $em->flush();
+        } catch (Exception $e) {
+            $this->addFlash('danger', 'Impossible de modifier les paramètres du tournois');
+        }
+
+        return $this->render('matchs/parametres.html.twig', [
+            'competition' => $competitionRepo,
+            'nbEquipes' => $nbEquipes,
+            'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
+
+        ]);
+    }
+
+    #[Route('/competition/{competitionId}/miseAJourBracket', name: 'app_competition_mise_a_jour_bracket', methods: ['POST'])]
+    public function miseAJourBracket(int $competitionId, Request $request, EntityManagerInterface $em)
+    {
+        $competition = $em->getRepository(TCOMPETITIONCPT::class)->find($competitionId);
+
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+        $nbEquipesMax = (int) $request->request->get('nbEquipesMax', 0);
+        $competition->setNbEquipesMaxBracket($nbEquipesMax);
+        $em->flush();
+
+        $this->addFlash('success', 'Format du tournoi mis à jour ');
+        return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
     }
 }

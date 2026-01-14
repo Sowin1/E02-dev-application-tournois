@@ -5,7 +5,6 @@
 {% block body %}
 <div class="relative min-h-screen w-screen overflow-hidden">
 
-  {# Background #}
   <img
     src="{{ asset('/images/mesCompetition.svg') }}"
     alt=""
@@ -14,8 +13,6 @@
   <div class="absolute inset-0 bg-black/30"></div>
 
   <div class="relative z-10 mx-auto max-w-6xl px-6 py-12">
-
-    {# Header #}
     <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-3xl font-bold text-white">Mes équipes</h1>
@@ -28,8 +25,6 @@
         Total : {{ equipes|length }}
       </div>
     </div>
-
-    {# Auth guard #}
     {% if not is_granted('ROLE_USER') %}
       <div class="mx-auto max-w-lg rounded-2xl bg-white/85 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
         <p class="text-lg font-semibold text-slate-900">⛔ Accès réservé aux Utilisateurs</p>
@@ -42,7 +37,6 @@
       </div>
     {% else %}
 
-      {# Empty state #}
       {% if equipes is empty %}
         <div class="mx-auto max-w-xl rounded-2xl bg-white/85 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
           <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-emerald-600/10 text-emerald-700 ring-1 ring-emerald-600/20">
@@ -56,12 +50,8 @@
           </p>
         </div>
       {% else %}
-
-        {# Grid list #}
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {% for equipe in equipes %}
-
-            {# Status #}
             {% if equipe.seqId == 1 %}
               {% set badge = 'bg-emerald-600/15 text-emerald-900 ring-1 ring-emerald-600/20' %}
               {% set badgeLabel = 'Acceptée' %}
@@ -94,7 +84,7 @@
                       {{ equipe.nom }}
                     </div>
                     <div class="text-sm text-slate-600">
-                      {{ equipe.etablissement ?: '—' }}
+                      {{ equipe.etablissement ?: '-' }}
                     </div>
                   </div>
                 </div>

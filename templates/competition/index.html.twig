@@ -107,7 +107,7 @@
 									</span>
 									<div class="text-sm">
 										<div class="text-xs font-semibold text-slate-700">Lieu</div>
-										<div class="text-slate-600">{{ competition.lieu ?: "—" }}</div>
+										<div class="text-slate-600">{{ competition.lieu ?: "-" }}</div>
 									</div>
 								</div>
 
@@ -124,7 +124,7 @@
 											{% if competition.dateDebut %}
 												{{ competition.dateDebut|date('d M Y') }} - {{ competition.dateFin|date('d M Y') }}
 											{% else %}
-												—
+												-
 											{% endif %}
 										</div>
 									</div>
