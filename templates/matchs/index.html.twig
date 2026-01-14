@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Matchs{% endblock %}
+{% block title %}{{ 'matches_list.title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="min-h-screen w-screen bg-cover bg-center bg-no-repeat"
@@ -8,20 +8,15 @@
 
   <div class="min-h-screen w-screen bg-black/30">
     <div class="mx-auto max-w-6xl px-6 py-12">
-
-    
       <div class="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 class="text-3xl font-extrabold tracking-tight text-white">Matchs</h1>
-          <p class="mt-1 text-sm text-white/80">Liste des rencontres</p>
+          <h1 class="text-3xl font-extrabold tracking-tight text-white">{{ 'matches_list.heading'|trans }}</h1>
+          <p class="mt-1 text-sm text-white/80">{{ 'matches_list.subheading'|trans }}</p>
         </div>
-
         <div class="inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/15">
-          Compétition #{{ competitionId }}
+          {{ 'matches_list.competition_id'|trans({'%id%': competitionId}) }}
         </div>
       </div>
-
-     
       {% for label, messages in app.flashes %}
         {% for message in messages %}
           {% set danger = (label == 'danger') %}
@@ -43,12 +38,13 @@
 
               <div class="min-w-0">
                 <div class="text-sm font-extrabold {{ danger ? 'text-red-900' : 'text-emerald-900' }}">
-                  {{ danger ? 'Erreur' : 'Succès' }}
+                  {{ danger ? 'matches_list.flash.error'|trans : 'matches_list.flash.success'|trans }}
                 </div>
                 <div class="text-sm text-slate-700 break-words">{{ message }}</div>
               </div>
             </div>
-          </div>
+          
+</div>
         {% endfor %}
       {% endfor %}
 
@@ -58,13 +54,15 @@
 
           <a href="{{ path('app_matchs_scores', { competitionId: competitionId }) }}"
              class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
-                    hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
+                   
+ hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                  Scores
+                  {{ 'matches_list.orga_menu.scores.title'|trans }}
                 </div>
-                <div class="mt-1 text-xs text-slate-500">Modifier les scores</div>
+      
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.scores.subtitle'|trans }}</div>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -76,17 +74,20 @@
 
           <a href="{{ path('app_matchs_comm', { competitionId: competitionId }) }}"
              class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
-                    hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
+        
+ hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                 Commentaires
-                </div>
-                <div class="mt-1 text-xs text-slate-500">Modifier les commentaires</div>
+                 {{ 'matches_list.orga_menu.comments.title'|trans }}
+            
+     </div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.comments.subtitle'|trans }}</div>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              
+    <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
             </div>
@@ -98,30 +99,35 @@
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                Créneaux
-                </div>
-                <div class="mt-1 text-xs text-slate-500">Modifier les créneaux</div>
+                {{ 'matches_list.orga_menu.schedule.title'|trans }}
+   
+              </div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.schedule.subtitle'|trans }}</div>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+     
+              <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
             </div>
           </a>
 
           <a href="{{ path('app_matchs_generer', { competitionId: competitionId }) }}"
-             class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
+         
+     class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
                     hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                  Génération
+          
+         {{ 'matches_list.orga_menu.generation.title'|trans }}
                 </div>
-                <div class="mt-1 text-xs text-slate-500">Créer les matchs automatiquement</div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.generation.subtitle'|trans }}</div>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+                
+<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
                   <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
@@ -129,15 +135,17 @@
           </a>
 
          
-          <a href="{{ path('app_matchs_export', { id: competitionId }) }}"
+     
+      <a href="{{ path('app_matchs_export', { id: competitionId }) }}"
              class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
                     hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                   Exporter
+           
+      <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                   {{ 'matches_list.orga_menu.export.title'|trans }}
                 </div>
-                <div class="mt-1 text-xs text-slate-500">Exporter le planning (ICAL)</div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.export.subtitle'|trans }}</div>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -145,23 +153,27 @@
                 </svg>
               </span>
             </div>
-          </a>
+  
+         </a>
 
           <a href="{{ path('app_matchs_parametres', { competitionId: competitionId }) }}"
              class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
                     hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
             <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
+             
+  <div class="min-w-0">
                 <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                  Bracket
+                  {{ 'matches_list.orga_menu.bracket.title'|trans }}
                 </div>
-                <div class="mt-1 text-xs text-slate-500">Gérer les paramètres de la finale</div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.bracket.subtitle'|trans }}</div>
               </div>
-              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
+    
+           <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
                   <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-              </span>
+              
+ </span>
             </div>
           </a>
 
@@ -171,19 +183,21 @@
 	  {% if is_granted('ROLE_ORGANISATEUR') %}
   <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div class="text-white/80 text-sm">
-      Action rapide : terminer tous les matchs affichés
+      {{ 'matches_list.quick_action.finish_all_label'|trans }}
     </div>
 
     <form method="post"
           action="{{ path('app_matchs_terminer_tout', { competitionId: competitionId }) }}"
-          id="finishAllForm"
+    
+      id="finishAllForm"
           class="inline-flex">
 
       <button type="submit"
               class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white
                      hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-300 shadow-lg shadow-emerald-700/20
                      transition">
-        Tout terminer
+       
+  {{ 'matches_list.quick_action.finish_all_button'|trans }}
       </button>
     </form>
   </div>
@@ -193,12 +207,13 @@
    
       <div class="rounded-2xl bg-white/90 shadow-lg ring-1 ring-black/5 backdrop-blur overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200/70">
-          <div class="text-sm font-semibold text-slate-900">Rencontres</div>
-          <div class="text-xs text-slate-500">Seuls les matchs avec équipes validées sont affichés.</div>
+          <div class="text-sm font-semibold text-slate-900">{{ 'matches_list.card_list.title'|trans }}</div>
+          <div class="text-xs text-slate-500">{{ 'matches_list.card_list.subtitle'|trans }}</div>
         </div>
 
         <div class="divide-y divide-slate-200/70">
-          {% set shown = 0 %}
+      
+     {% set shown = 0 %}
 
           {% for match in matchs %}
             {% if match.statusA == 1 and match.statusB == 1 %}
@@ -206,168 +221,192 @@
 
               <div class="match-row p-6 hover:bg-slate-50/70 transition" data-match-row data-match-id="{{ match.id }}">
 
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            
+     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 
                  
                   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
 
                     {% set Aforfait = match.forfaitEquipeA == 1 %}
-                    <div class="relative w-full sm:w-auto rounded-2xl p-3 ring-1 ring-slate-200 bg-white
+                    <div class="relative 
+ w-full sm:w-auto rounded-2xl p-3 ring-1 ring-slate-200 bg-white
                                 transition-all duration-300 {{ Aforfait ? 'opacity-60 grayscale' : '' }}">
                       {% if Aforfait %}
                         <div class="pointer-events-none absolute inset-0 rounded-2xl
                                     bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.18)_0,rgba(239,68,68,0.18)_10px,transparent_10px,transparent_20px)]"></div>
-                        <span class="absolute -top-2 -right-2 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow">
-                          FORFAIT
+       
+                  <span class="absolute -top-2 -right-2 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow">
+                          {{ 'matches_list.card.forfeit_badge'|trans }}
                         </span>
-                      {% endif %}
+                      
+{% endif %}
                       <div class="relative flex items-center gap-3">
                         <img class="h-12 w-12 rounded-full bg-white ring-1 ring-black/10 p-1"
                              src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeA }}"
-                             alt="Avatar {{ match.equipeA }}" loading="lazy"/>
+          
+                    alt="Avatar {{ match.equipeA }}" loading="lazy"/>
                         <div>
                           <div class="text-sm font-semibold text-slate-900 {{ Aforfait ? 'line-through decoration-red-500/70' : '' }}">
                             {{ match.equipeA }}
                           </div>
                           <div class="text-xs {{ Aforfait ? 'text-red-600 font-semibold' : 'text-green-600' }}">
-                            {{ Aforfait ? 'Équipe forfait' : 'Équipe Verte' }}
+                            {{ Aforfait ? 'matches_list.card.team_forfeit'|trans : 'matches_list.card.team_green'|trans }}
                           </div>
                         </div>
-                      </div>
+          
+             </div>
                     </div>
 
                     <div class="flex items-center justify-center">
                       <span class="inline-flex items-center justify-center rounded-xl bg-slate-100 px-3 py-1 text-xs ring-1 ring-slate-200 text-slate-600 font-semibold">
-                        VS
+           
+              {{ 'matches_list.card.vs'|trans }}
                       </span>
                     </div>
 
                     {% set Bforfait = match.forfaitEquipeB == 1 %}
-                    <div class="relative w-full sm:w-auto rounded-2xl p-3 ring-1 ring-slate-200 bg-white
+                  
+   <div class="relative w-full sm:w-auto rounded-2xl p-3 ring-1 ring-slate-200 bg-white
                                 transition-all duration-300 {{ Bforfait ? 'opacity-60 grayscale' : '' }}">
                       {% if Bforfait %}
                         <div class="pointer-events-none absolute inset-0 rounded-2xl
                                     bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.18)_0,rgba(239,68,68,0.18)_10px,transparent_10px,transparent_20px)]"></div>
-                        <span class="absolute -top-2 -right-2 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow">
-                          FORFAIT
+       
+                  <span class="absolute -top-2 -right-2 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow">
+                          {{ 'matches_list.card.forfeit_badge'|trans }}
                         </span>
-                      {% endif %}
+                      
+{% endif %}
                       <div class="relative flex items-center gap-3">
                         <img class="h-12 w-12 rounded-full bg-white ring-1 ring-black/10 p-1"
                              src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{ match.equipeB }}"
-                             alt="Avatar {{ match.equipeB }}" loading="lazy"/>
+          
+                    alt="Avatar {{ match.equipeB }}" loading="lazy"/>
                         <div>
                           <div class="text-sm font-semibold text-slate-900 {{ Bforfait ? 'line-through decoration-red-500/70' : '' }}">
                             {{ match.equipeB }}
                           </div>
                           <div class="text-xs {{ Bforfait ? 'text-red-600 font-semibold' : 'text-sky-600' }}">
-                            {{ Bforfait ? 'Équipe forfait' : 'Équipe Bleue' }}
+                            {{ Bforfait ? 'matches_list.card.team_forfeit'|trans : 'matches_list.card.team_blue'|trans }}
                           </div>
                         </div>
-                      </div>
+          
+             </div>
                     </div>
-
                   </div>
-
-                  {# ---- infos ---- #}
                   <div class="flex flex-wrap items-start gap-3 sm:gap-4 lg:justify-end">
-                    <div class="rounded-xl bg-slate-50 px-4 py-2 ring-1 ring-slate-200">
-                      <div class="text-xs font-semibold text-slate-700">Score</div>
+    
+                 <div class="rounded-xl bg-slate-50 px-4 py-2 ring-1 ring-slate-200">
+                      <div class="text-xs font-semibold text-slate-700">{{ 'matches_list.card.score_label'|trans }}</div>
                       <div class="text-sm font-semibold text-slate-900">{{ match.score ?: "-" }}</div>
                     </div>
 
-                    <div class="rounded-xl bg-slate-50 px-4 py-2 ring-1 ring-slate-200">
-                      <div class="text-xs font-semibold text-slate-700">Créneau</div>
+    
+                 <div class="rounded-xl bg-slate-50 px-4 py-2 ring-1 ring-slate-200">
+                      <div class="text-xs font-semibold text-slate-700">{{ 'matches_list.card.schedule_label'|trans }}</div>
                       <div class="text-sm font-semibold text-slate-900">
                         {{ match.horaire ? match.horaire|date('d/m H:i') : "-" }}
                       </div>
                     </div>
 
                     <div class="rounded-xl bg-slate-50 px-4 py-2 ring-1 ring-slate-200">
-                      <div class="text-xs font-semibold text-slate-700">Terrain</div>
-                      <div class="text-sm font-semibold text-slate-900">{{ match.terrain ?: "-" }}</div>
+                      <div class="text-xs font-semibold text-slate-700">{{ 'matches_list.card.pitch_label'|trans }}</div>
+   
+                    <div class="text-sm font-semibold text-slate-900">{{ match.terrain ?: "-" }}</div>
                     </div>
 
                     <div class="rounded-xl bg-slate-50 px-4 py-2 ring-1 ring-slate-200 max-w-sm">
-                      <div class="text-xs font-semibold text-slate-700">Commentaire</div>
-                      <div class="text-sm text-slate-700 line-clamp-2">
-                        {{ match.commentaire is not empty ? match.commentaire : "Aucun commentaire" }}
+                      <div class="text-xs font-semibold text-slate-700">{{ 'matches_list.card.comment_label'|trans }}</div>
+  
+                     <div class="text-sm text-slate-700 line-clamp-2">
+                        {{ match.commentaire is not empty ? match.commentaire : "matches_list.card.no_comment"|trans }}
                       </div>
                     </div>
                   </div>
 
                 </div>
-
-                {# ---- orga actions ---- #}
                 {% if is_granted('ROLE_ORGANISATEUR') %}
                   <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
 
                     {% if match.forfaitEquipeA == 0 %}
                       <a href="{{ path('app_equipe_forfaitA', { id: match.id }) }}"
+ 
                          class="inline-flex items-center justify-center rounded-xl bg-green-600 px-4 py-2 text-xs font-semibold text-white
                                 hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-600/20 transition">
-                        Forfait équipe Verte
-                      </a>
+                        {{ 'matches_list.card.actions.green_forfeit'|trans }}
+     
+                  </a>
                     {% else %}
                       <span class="inline-flex items-center justify-center rounded-xl bg-white/60 px-4 py-2 text-xs font-semibold text-slate-400 ring-1 ring-slate-200 cursor-not-allowed">
-                        Forfait Vert appliqué
+                        {{ 'matches_list.card.actions.green_forfeit_applied'|trans }}
                       </span>
                     {% endif %}
 
                     {% if match.forfaitEquipeB == 0 %}
                       <a href="{{ path('app_equipe_forfaitB', { id: match.id }) }}"
-                         class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white
+  
+                        class="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white
                                 hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-600/20 transition">
-                        Forfait équipe Bleue
-                      </a>
+                        {{ 'matches_list.card.actions.blue_forfeit'|trans }}
+      
+                 </a>
                     {% else %}
                       <span class="inline-flex items-center justify-center rounded-xl bg-white/60 px-4 py-2 text-xs font-semibold text-slate-400 ring-1 ring-slate-200 cursor-not-allowed">
-                        Forfait Bleu appliqué
+                        {{ 'matches_list.card.actions.blue_forfeit_applied'|trans }}
+ 
                       </span>
                     {% endif %}
 
                     <form method="post" action="{{ path('app_match_terminer', { id: match.id }) }}">
                       <button type="submit"
-                              class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white
+      
+                         class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white
                                      hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition">
-                        Terminer
-                      </button>
+                        {{ 'matches_list.card.actions.finish'|trans }}
+  
+                     </button>
                     </form>
 
                     <form method="post" action="{{ path('app_match_supprimer', { id: match.id }) }}" data-delete-form>
                       <button type="submit" data-delete-btn
-                              class="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white
+       
+                        class="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white
                                      hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-600/20 transition">
-                        Supprimer
-                      </button>
+                        {{ 'matches_list.card.actions.delete'|trans }}
+   
+                    </button>
                     </form>
 
                   </div>
                 {% endif %}
 
               </div>
-            {% endif %}
+           
+  {% endif %}
           {% endfor %}
 
           {% if shown == 0 %}
             <div class="p-10 text-center">
-              <div class="text-lg font-semibold text-slate-900">Aucun match affichable</div>
+              <div class="text-lg font-semibold text-slate-900">{{ 'matches_list.card_list.empty'|trans }}</div>
             </div>
           {% endif %}
         </div>
-      </div>
+     
+  </div>
 
      
       <div id="afficherABR" class="flex justify-center my-6">
         <button data-modal-target="bracket-modal" data-modal-toggle="bracket-modal" type="button"
                 class="inline-flex items-center px-6 py-3 text-sm font-extrabold text-white bg-emerald-600 rounded-xl
                        hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 shadow-lg shadow-emerald-600/20
-                       transition-all duration-200">
+                     
+   transition-all duration-200">
           <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m3 10V7l3 3m-3 0h3"/>
+                  d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 
+ 2 2m3 10V7l3 3m-3 0h3"/>
           </svg>
-          Afficher l'arbre final
+          {{ 'matches_list.bracket.show_button'|trans }}
         </button>
       </div>
 
@@ -376,15 +415,18 @@
            class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md rounded-2xl bg-white/95 shadow-lg ring-1 ring-black/10
                   transition duration-300">
         <div class="p-3">
+ 
           <button data-modal-target="bracket-modal" data-modal-toggle="bracket-modal" type="button"
                   class="w-full inline-flex items-center justify-center px-6 py-3 text-sm font-extrabold text-white bg-emerald-600 rounded-xl
                          hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 shadow-lg shadow-emerald-600/20
                          transition-all duration-200">
-            <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    
+         <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m3 10V7l3 3m-3 0h3"/>
+                    d="M9 17V7m0 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 10a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 
+ 2m3 10V7l3 3m-3 0h3"/>
             </svg>
-            Afficher l'arbre final
+            {{ 'matches_list.bracket.show_button'|trans }}
           </button>
         </div>
       </div>
@@ -421,9 +463,7 @@
 
     setTimeout(() => form.submit(), 420);
   });
-
-
-  const floating = document.getElementById("barFlottante");
+ const floating = document.getElementById("barFlottante");
   const other = document.getElementById("afficherABR");
 
   if (floating && other) {
@@ -434,8 +474,7 @@
         floating.classList.remove("opacity-0", "pointer-events-none", "translate-y-4");
       }
     }, { threshold: 0.1 });
-
-    obs.observe(other);
+ obs.observe(other);
   }
 </script>
 {% endblock %}

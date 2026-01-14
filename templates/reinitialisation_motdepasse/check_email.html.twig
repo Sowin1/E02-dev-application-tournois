@@ -1,9 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Password Reset Email Sent{% endblock %}
+{% block title %}{{ 'reset_password.check_email.title'|trans }}{% endblock %}
 
 {% block body %}
     <p>
-        If an account matching your email exists, then an email was just sent that contains a link that you can use to reset your password.
+        {{ 'reset_password.check_email.message'|trans }}
     </p>
 {% endblock %}
