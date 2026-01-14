@@ -155,7 +155,9 @@ final class MatchsControleur extends AbstractController
 
         foreach ($scores as $matchId => $data) {
             $match = $matchRepo->find((int) $matchId);
-            if (!$match) continue;
+            if (!$match) {
+                continue;
+            }
 
             $scoreA = isset($data['scoreA']) ? (int) $data['scoreA'] : 0;
             $scoreB = isset($data['scoreB']) ? (int) $data['scoreB'] : 0;
@@ -194,7 +196,6 @@ final class MatchsControleur extends AbstractController
         $updated = 0;
 
         foreach ($matchs as $match) {
-
             if ($match->getStatusMatchId() === $TERMINED_STATUS) {
                 continue;
             }
