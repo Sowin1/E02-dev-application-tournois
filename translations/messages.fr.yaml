@@ -177,6 +177,30 @@ registration_management:
   empty:
     title: "Aucune demande pour le moment"
     subtitle: "Aucune équipe n’a demandé l’inscription à cette compétition."
+my_teams:
+  title: "Mes équipes"
+  heading: "Mes équipes"
+  subheading: "Consulte l’état de tes inscriptions et continue ta participation."
+  total: "Total : %count%"
+  access_denied_title: "⛔ Accès réservé aux Utilisateurs"
+  access_denied_subtitle: "Connecte-toi avec un compte Utilisateur."
+  label:
+    advice: "Conseil"
+  button:
+    login: "Se connecter"
+    edit: "Modifier mon equipe"
+    view_competition: "Voir la Compétition"
+  status:
+    accepted: "Acceptée"
+    pending: "En attente"
+    refused: "Refusée"
+  advice:
+    accepted: "Ton équipe est validée : tu peux consulter les matchs."
+    pending: "Ton inscription est en cours de validation par un organisateur."
+    refused: "Ton inscription a été refusée : vérifie les informations ou contacte l’organisateur."
+  empty:
+    title: "Aucune équipe associée à ton compte"
+    subtitle: "Inscris-toi à une compétition pour créer/ajouter une équipe."
 team_registration:
   title: "Inscrire l'équipe"
   heading: "Inscrire Une équipe"
@@ -211,31 +235,6 @@ team_registration:
       fill_all: "Merci de remplir tous les champs du membre."
       invalid_email: "Email invalide."
       duplicate_email: "Cet email est déjà dans la liste."
-my_teams:
-  title: "Mes équipes"
-  heading: "Mes équipes"
-  subheading: "Consulte l’état de tes inscriptions et continue ta participation."
-  total: "Total : %count%"
-  access_denied_title: "⛔ Accès réservé aux Utilisateurs"
-  access_denied_subtitle: "Connecte-toi avec un compte Utilisateur."
-  label:
-    advice: "Conseil"
-  button:
-    login: "Se connecter"
-    edit: "Modifier mon equipe"
-    view_competition: "Voir la Compétition"
-  status:
-    accepted: "Acceptée"
-    pending: "En attente"
-    refused: "Refusée"
-  advice:
-    accepted: "Ton équipe est validée : tu peux consulter les matchs."
-    pending: "Ton inscription est en cours de validation par un organisateur."
-    refused: "Ton inscription a été refusée : vérifie les informations ou contacte l’organisateur."
-  empty:
-    title: "Aucune équipe associée à ton compte"
-    subtitle: "Inscris-toi à une compétition pour créer/ajouter une équipe."
-team_registration:
   edit:
     title: "Modifier l'équipe"
     heading: "Modifier Une équipe"
@@ -255,6 +254,36 @@ organizers_list:
     actions: "Actions"
     impersonate: "Incarner"
     empty: "Aucun organisateur trouvé."
+  pagination:
+    previous: "Précédent"
+    next: "Suivant"
+  error:
+    access_denied_title: "⛔ Accès réservé aux organisateurs"
+    access_denied_subtitle: "Connecte-toi avec un compte organisateur."
+users_list:
+  title: "Liste des utilisateurs"
+  heading: "Utilisateurs"
+  subheading: "Liste des comptes utilisateurs enregistrés sur la plateforme"
+  total: "Total : %total%"
+  search:
+    label: "Recherche"
+    placeholder: "Rechercher…"
+    button: "Rechercher"
+    field_label: "Champ"
+    fields:
+      all: "Tout"
+      lastname: "Nom"
+      firstname: "Prénom"
+      email: "Email"
+  actions:
+    reset_password: "Réinitialiser le mot de passe"
+    confirm_reset: "Voulez-vous vraiment envoyer un email de réinitialisation à cet utilisateur ?"
+    impersonate: "Incarner"
+    promote: "Rendre Organisateur"
+    confirm_promote: "Rendre cet utilisateur organisateur ?"
+  empty:
+    title: "Aucun utilisateur"
+    message: "La liste est vide pour le moment."
   pagination:
     previous: "Précédent"
     next: "Suivant"
