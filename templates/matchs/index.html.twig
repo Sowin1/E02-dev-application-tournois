@@ -280,6 +280,29 @@
             <div class="p-6 overflow-x-auto bg-[#f8fafc]">
                 <div class="flex flex-row gap-8 min-w-max p-4">
 
+				{% if competition.nbEquipesMaxBracket == 32 %}
+    				<div class="flex flex-col justify-around gap-2">
+        				<span class="text-[10px] font-bold text-slate-400 text-center uppercase">16èmes</span>
+        			{% for i in 1..16 %}
+            			<div class="w-32 bg-white border border-slate-200 rounded p-1 text-[10px]">
+                		<div>Equipe {{ (i * 2) - 1 }}</div>
+                		<div class="border-t">Equipe {{ i * 2 }}</div>
+            			</div>
+        			{% endfor %}
+    				</div>
+    			{% endif %}
+
+    			{% if competition.nbEquipesMaxBracket >= 16 %}
+    				<div class="flex flex-col justify-around gap-4">
+        					<span class="text-[10px] font-bold text-slate-400 text-center uppercase">8èmes</span>
+        				{% for i in 1..8 %}
+             			<div class="w-32 bg-white border border-slate-200 rounded p-2 text-xs italic text-slate-400">
+                			Gagnant...
+             			</div>
+        				{% endfor %}
+    				</div>
+    			{% endif %}
+
                     {% if competition.nbEquipesMaxBracket >= 8 %}
                     <div class="flex flex-col justify-around gap-4">
                         <span class="text-[10px] font-bold uppercase text-slate-400 text-center mb-2">Quarts de finale</span>
