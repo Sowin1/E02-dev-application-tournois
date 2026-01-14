@@ -764,23 +764,39 @@ final class MatchsControleur extends AbstractController
     }
     
     #[Route('/matchs/{id}/projection', name: 'app_matchs_projection', methods: ['GET'])]
-    public function Projection(int $id, MatchsRepository $rep, EntityManagerInterface $em)
+    public function Projection(int $id, MatchsRepository $rep): Response
     {
-        $matchs = $rep->trouveEquipesParCompetition($id);
-        $passe = [];
-        $aujourdhui = new DateTime();
-        foreach ($matchs as $match) {
-             $date_debut = $match["horaire"];
-             if(isset($date_debut)){
-                if($date_debut<$aujourdhui){
-                    $passe[$match['id']] = $date_debut;
-                }
-             }
+        $tousLesMatchs = $rep->trouveEquipesParCompetition($id);
+        $maintenant = new DateTime();
+
+        $matchsPasses = [];
+        $matchsEnCours = [];
+        $matchsFuturs = [];
+        foreach ($tousLesMatchs as $match) {
+            if (!isset($match['horaire']) || !$match['horaire'] instanceof \DateTimeInterface) {
+                continue;
             }
-        var_dump($matchs);
-        //Création du fichier
+
+            $debut = $match['horaire'];
+            $fin = (clone $debut)->modify('+60 minutes');
+
+            if ($fin < $maintenant) {
+                $matchsPasses[] = $match;
+            } elseif ($debut > $maintenant) {
+                $matchsFuturs[] = $match;
+            } else {
+                $matchsEnCours[] = $match;
+            }
+        }
+        usort($matchsPasses, fn($a, $b) => $b['horaire'] <=> $a['horaire']);
+        usort($matchsFuturs, fn($a, $b) => $a['horaire'] <=> $b['horaire']);
+
         return $this->render('projeter/projeter.html.twig', [
-            
+            'matchsPasses'  => array_slice($matchsPasses, 0, 2),
+            'matchsEnCours' => $matchsEnCours,
+            'matchsFuturs'  => array_slice($matchsFuturs, 0, 2),
+            'competitionId' => $id,
+            'matchs'        => $tousLesMatchs 
         ]);
     }
 
