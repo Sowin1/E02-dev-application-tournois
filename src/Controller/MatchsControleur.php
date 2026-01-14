@@ -8,6 +8,7 @@ use App\Entity\Competition;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
+use DateTime;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -624,8 +625,9 @@ final class MatchsControleur extends AbstractController
         $this->addFlash('success', "L'arbre de la phase finale a été généré avec succès !");
     }
 
-    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST'])]
-    public function exportICAL(int $id, MatchsRepository $rep, EntityManager $em)
+    #[Route('/matchs/{id}/export', name: 'app_matchs_export', methods: ['GET'])]
+    public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
+
     {
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
@@ -760,4 +762,29 @@ final class MatchsControleur extends AbstractController
             'competition' => $competition,
         ]);
     }
+    
+    #[Route('/matchs/{id}/projection', name: 'app_matchs_projection', methods: ['GET'])]
+    public function Projection(int $id, MatchsRepository $rep, EntityManagerInterface $em)
+    {
+        $matchs = $rep->trouveEquipesParCompetition($id);
+        $passe = [];
+        $aujourdhui = new DateTime();
+        foreach ($matchs as $match) {
+             $date_debut = $match["horaire"];
+             if(isset($date_debut)){
+                if($date_debut<$aujourdhui){
+                    $passe[$match['id']] = $date_debut;
+                }
+             }
+            }
+        var_dump($matchs);
+        //Création du fichier
+        return $this->render('projeter/projeter.html.twig', [
+            
+        ]);
+    }
+
+
+
+
 }
