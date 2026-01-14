@@ -37,6 +37,11 @@ class Competition
 
     #[ORM\Column(name: 'CPT_NbTerrain', type: 'integer')]
     private int $nbTerrain = 1;
+    #[ORM\Column(name: 'CPT_PetiteFinale', type: 'boolean')]
+    private bool $petiteFinale = false;
+
+    #[ORM\Column(name: 'CPT_ArbreGenere', type: 'boolean')]
+    private bool $arbreGenere = false;
 
     public function getNom(): ?string
     {
@@ -140,6 +145,27 @@ class Competition
     public function setNbEquipesMaxBracket(int $nbEquipesMaxBracket): self
     {
         $this->nbEquipesMaxBracket = $nbEquipesMaxBracket;
+        return $this;
+    }
+
+    public function isPetiteFinale(): bool
+    {
+        return $this->petiteFinale;
+    }
+    public function setPetiteFinale(bool $petiteFinale): self
+    {
+        $this->petiteFinale = $petiteFinale;
+        return $this;
+    }
+
+    public function isArbreGenere(): bool
+    {
+        return $this->arbreGenere;
+    }
+
+    public function setArbreGenere(bool $arbreGenere): self
+    {
+        $this->arbreGenere = $arbreGenere;
         return $this;
     }
 
