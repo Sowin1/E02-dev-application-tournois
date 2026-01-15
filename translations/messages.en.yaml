@@ -437,9 +437,12 @@ matches_list:
     generation:
       title: "Generation"
       subtitle: "Create matches automatically"
-    export:
-      title: "Export"
+    exportICAL:
+      title: "Export calendar"
       subtitle: "Export schedule (ICAL)"
+    exportJSON:
+      title: "Export"
+      subtitle: "Export matches (JSON)"
     bracket:
       title: "Bracket"
       subtitle: "Manage final settings"

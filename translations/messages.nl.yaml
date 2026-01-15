@@ -443,9 +443,12 @@ matches_list:
     generation:
       title: "Generatie"
       subtitle: "Wedstrijden automatisch aanmaken"
-    export:
-      title: "Exporteren"
+    exportICAL:
+      title: "Exporteren kalender"
       subtitle: "Planning exporteren (ICAL)"
+    exportJSON:
+      title: "Exporteren ontmoetingen"
+      subtitle: "Ontmoetingen exporteren (JSON)"
     bracket:
       title: "Bracket"
       subtitle: "Finale instellingen beheren"
