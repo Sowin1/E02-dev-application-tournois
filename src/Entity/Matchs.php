@@ -27,17 +27,23 @@ class Matchs
     #[ORM\Column(name: 'CPT_Id')]
     private ?int $competitionId = null;
 
+    #[ORM\Column(name: 'MTC_Horaire', type: 'datetime')]
+    private ?\DateTimeInterface $horaire = null;
+
     #[ORM\Column(name: 'MTC_Commentaire', length: 32)]
     private ?string $commentaire = null;
 
     #[ORM\Column(name: 'MTC_Score', length: 32)]
     private ?string $score = null;
 
-    #[ORM\Column(name: 'MTC_ForfaitEquipeA', type: Types::SMALLINT, nullable: true)]
+    #[ORM\Column(name: 'MTC_ForfaitEquipeA', type: 'integer', nullable: true)]
     private ?int $forfaitEquipeA = null;
 
-    #[ORM\Column(name: 'MTC_ForfaitEquipeB', type: Types::SMALLINT, nullable: true)]
+    #[ORM\Column(name: 'MTC_ForfaitEquipeB', type: 'integer', nullable: true)]
     private ?int $forfaitEquipeB = null;
+
+     #[ORM\Column(name: 'MTC_Terrain', type: 'integer')]
+    private ?int $terrain = 1;
 
 
     public function getId(): ?int
@@ -75,6 +81,16 @@ class Matchs
     public function setCompetitionId(int $competitionId): self
     {
         $this->competitionId = $competitionId;
+        return $this;
+    }
+    public function getHoraire(): ?\DateTimeInterface
+    {
+        return $this->horaire;
+    }
+
+    public function setHoraire(?\DateTimeInterface $horaire): self
+    {
+        $this->horaire = $horaire;
         return $this;
     }
 
@@ -119,7 +135,6 @@ class Matchs
     public function setForfaitEquipeA(?int $forfaitEquipeA): static
     {
         $this->forfaitEquipeA = $forfaitEquipeA;
-
         return $this;
     }
 
@@ -131,7 +146,17 @@ class Matchs
     public function setForfaitEquipeB(?int $forfaitEquipeB): static
     {
         $this->forfaitEquipeB = $forfaitEquipeB;
+        return $this;
+    }
 
+    public function getTerrain(): ?int
+    {
+        return $this->terrain;
+    }
+
+    public function setTerrain(?int $terrain): static
+    {
+        $this->terrain = $terrain;
         return $this;
     }
 }

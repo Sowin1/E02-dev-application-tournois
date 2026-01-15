@@ -2,7 +2,7 @@
 
 namespace App\Repository;
 
-use App\Entity\ResetPasswordRequest;
+use App\Entity\ReinitialisationMdpRequete;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -11,7 +11,7 @@ use SymfonyCasts\Bundle\ResetPassword\Persistence\Repository\ResetPasswordReques
 use SymfonyCasts\Bundle\ResetPassword\Persistence\ResetPasswordRequestRepositoryInterface;
 
 /**
- * @extends ServiceEntityRepository<ResetPasswordRequest>
+ * @extends ServiceEntityRepository<ReinitialisationMdpRequete>
  */
 class ResetPasswordRequestRepository extends ServiceEntityRepository implements ResetPasswordRequestRepositoryInterface
 {
@@ -19,7 +19,7 @@ class ResetPasswordRequestRepository extends ServiceEntityRepository implements 
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, ResetPasswordRequest::class);
+        parent::__construct($registry, ResetPasswordRequestRepository::class);
     }
 
     /**
@@ -27,6 +27,6 @@ class ResetPasswordRequestRepository extends ServiceEntityRepository implements 
      */
     public function createResetPasswordRequest(object $user, \DateTimeInterface $expiresAt, string $selector, string $hashedToken): ResetPasswordRequestInterface
     {
-        return new ResetPasswordRequest($user, $expiresAt, $selector, $hashedToken);
+        return new ReinitialisationMdpRequete($user, $expiresAt, $selector, $hashedToken);
     }
 }

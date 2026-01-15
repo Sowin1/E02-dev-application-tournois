@@ -31,7 +31,8 @@ Desktop.ini
 *.swo
 *~
 *.bak
-
+./public/*.ics
+./public/*.json
 ####################################
 # Symfony
 ####################################
@@ -92,3 +93,5 @@ pnpm-debug.log*
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+composer.phar

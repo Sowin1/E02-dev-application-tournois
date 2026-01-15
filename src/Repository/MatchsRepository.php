@@ -3,7 +3,6 @@
 namespace App\Repository;
 
 use App\Entity\Matchs;
-use Doctrine\ORM\Query;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\Equipe;
@@ -21,16 +20,16 @@ class MatchsRepository extends ServiceEntityRepository
     public function trouveEquipesParCompetition(int $competitionId): array
     {
         $matchs = $this->createQueryBuilder('m')
-        ->select('m.id, m.score, m.commentaire, m.statusMatchId, m.forfaitEquipeA, m.forfaitEquipeB, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB, 
+            ->select('m.id, m.score, m.commentaire, m.statusMatchId, m.forfaitEquipeA, m.forfaitEquipeB, m.horaire, m.terrain, ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB, 
         ea.dateCreation AS dateA, eb.dateCreation AS dateB')
-        ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
-        ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
-        ->where('m.competitionId = :cid')
-        ->andWhere('m.statusMatchId != 2')
-        ->setParameter('cid', $competitionId)
-        ->orderBy('m.id', 'DESC')
-        ->getQuery()
-        ->getArrayResult();
+            ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
+            ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
+            ->where('m.competitionId = :cid')
+            ->andWhere('m.statusMatchId != 2')
+            ->setParameter('cid', $competitionId)
+            ->orderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getArrayResult();
 
         foreach ($matchs as &$m) {
             $score = $m['score'];
@@ -47,17 +46,17 @@ class MatchsRepository extends ServiceEntityRepository
     public function trouveEquipesParCompetitionPagine(int $competitionId, int $limit, int $offset): array
     {
         $matchs = $this->createQueryBuilder('m')
-        ->select('m.id, m.score, m.commentaire, m.forfaitEquipeA, m.forfaitEquipeB, m.statusMatchId,
+            ->select('m.id, m.score, m.commentaire, m.forfaitEquipeA, m.forfaitEquipeB, m.statusMatchId, m.horaire,
                  ea.nom AS equipeA, eb.nom AS equipeB, ea.seqId AS statusA, eb.seqId AS statusB, ea.dateCreation AS dateA, eb.dateCreation AS dateB')
-        ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
-        ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
-        ->where('m.competitionId = :cid')
-        ->setParameter('cid', $competitionId)
-        ->orderBy('m.id', 'DESC')
-        ->setFirstResult($offset)
-        ->setMaxResults($limit)
-        ->getQuery()
-        ->getArrayResult();
+            ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
+            ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
+            ->where('m.competitionId = :cid')
+            ->setParameter('cid', $competitionId)
+            ->orderBy('m.id', 'DESC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
 
         foreach ($matchs as &$m) {
             [$scoreA, $scoreB] = explode('-', $m['score']);
@@ -68,16 +67,31 @@ class MatchsRepository extends ServiceEntityRepository
         return $matchs;
     }
 
-    public function countByCompetition(int $competitionId): int
+    public function compteParCompetition(int $competitionId): int
     {
         return (int) $this->createQueryBuilder('m')
-        ->select('COUNT(m.id)')
-        ->where('m.competitionId = :cid')
-        ->setParameter('cid', $competitionId)
-        ->getQuery()
-        ->getSingleScalarResult();
+            ->select('COUNT(m.id)')
+            ->where('m.competitionId = :cid')
+            ->setParameter('cid', $competitionId)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
+
+
+    public function findMatchsValidesParCompetition(int $competitionId): array
+    {
+        return $this->createQueryBuilder('m')
+        ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
+        ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
+        ->where('m.competitionId = :cid')
+        ->andWhere('m.statusMatchId != 2')
+        ->andWhere('ea.seqId = 1')
+        ->andWhere('eb.seqId = 1')
+        ->setParameter('cid', $competitionId)
+        ->getQuery()
+        ->getResult();
+    }
 
 
 
