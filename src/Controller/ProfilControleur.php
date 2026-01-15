@@ -10,9 +10,15 @@ use Symfony\Component\Routing\Attribute\Route;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ProfilControleur extends AbstractController
 {
+    public function __construct(
+        private TranslatorInterface $translator
+    ) {
+    }
+
     #[Route('/profil', name: 'app_profil')]
     public function index(
         Request $request,
@@ -29,6 +35,7 @@ final class ProfilControleur extends AbstractController
 
         if ($request->isMethod('POST')) {
             $formType = $request->request->get('form_type');
+
             if ($formType === 'motdepasse') {
                 $motDePasseActuel = $request->request->get('mot_de_passe_actuel');
                 $nouveauMotDePasse = $request->request->get('nouveau_mot_de_passe');
@@ -40,12 +47,12 @@ final class ProfilControleur extends AbstractController
                     try {
                         $entityManager->flush();
                     } catch (\Exception $e) {
-                        $this->addFlash('danger', "Une erreur est survenue");
-                        return $this->redirectToRoute(('app_default'));
+                        $this->addFlash('danger', $this->translator->trans('general_error'));
+                        return $this->redirectToRoute('app_default');
                     }
                     $succesMdp = true;
                 } else {
-                    $erreurMdp = 'Mot de passe actuel incorrect';
+                    $erreurMdp = $this->translator->trans('current_password_incorrect');
                 }
             } elseif ($formType === 'email') {
                 $nouvelEmail = $request->request->get('nouvel_email');
@@ -55,21 +62,21 @@ final class ProfilControleur extends AbstractController
                     try {
                         $entityManager->flush();
                     } catch (\Exception $e) {
-                        $this->addFlash('danger', "Une erreur est survenue");
-                        return $this->redirectToRoute(('app_default'));
+                        $this->addFlash('danger', $this->translator->trans('general_error'));
+                        return $this->redirectToRoute('app_default');
                     }
 
                     $email = (new Email())
                         ->from('no-reply@tonsite.fr')
                         ->to($nouvelEmail)
-                        ->subject('Email modifié')
-                        ->text('Ton email a bien été modifié.');
+                        ->subject($this->translator->trans('email_updated_subject'))
+                        ->text($this->translator->trans('email_updated_text'));
 
                     $mailer->send($email);
 
                     $succesEmail = true;
                 } else {
-                    $erreurEmail = 'Email invalide';
+                    $erreurEmail = $this->translator->trans('invalid_email');
                 }
             }
         }

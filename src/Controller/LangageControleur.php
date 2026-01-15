@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class LangageControleur extends AbstractController
 {
@@ -15,21 +16,24 @@ final class LangageControleur extends AbstractController
     public function changeLangue(
         string $langage,
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
-        $languesAutorisees = ['fr', 'en'];
+        $languesAutorisees = ['fr', 'en', 'es', 'ja'];
 
         if (!in_array($langage, $languesAutorisees, true)) {
-            throw $this->createNotFoundException('Langue non supportée');
+            throw $this->createNotFoundException($translator->trans('nav.language.error_unsupported'));
         }
 
         $user = $this->getUser();
 
         if ($user instanceof User) {
             $user->setLangue($langage);
-            $em->flush();
+            try {
+                $em->flush();
+            } catch (\Exception $e) {
+            }
         }
-
         $request->getSession()->set('_locale', $langage);
 
         return $this->redirect(

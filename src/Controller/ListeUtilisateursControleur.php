@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ListeUtilisateursControleur extends AbstractController
 {
@@ -33,33 +34,37 @@ class ListeUtilisateursControleur extends AbstractController
         $utilisateurs = $userRepository->findUsersSearch($q, $field, $limit, $offset);
 
         return $this->render('liste_utilisateurs/index.html.twig', [
-        'utilisateurs' => $utilisateurs,
-        'total' => $total,
-        'page' => $page,
-        'pages' => $pages,
-        'q' => $q,
-        'field' => $field,
+            'utilisateurs' => $utilisateurs,
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'q' => $q,
+            'field' => $field,
         ]);
     }
 
     #[Route('/utilisateurs/{id<\d+>}/rendre-organisateur', name: 'app_rendre_organisateur', methods: ['POST'])]
-    public function rendreOrganisateur(int $id, EntityManagerInterface $em, Request $request): Response
-    {
+    public function rendreOrganisateur(
+        int $id,
+        EntityManagerInterface $em,
+        Request $request,
+        TranslatorInterface $translator
+    ): Response {
         if (!$this->isCsrfTokenValid('promote_user_' . $id, $request->request->get('_token'))) {
             throw $this->createAccessDeniedException();
         }
 
         $user = $em->getRepository(User::class)->find($id);
         if (!$user) {
-            throw $this->createNotFoundException('Utilisateur introuvable (id=' . $id . ')');
+            throw $this->createNotFoundException($translator->trans('user_not_found'));
         }
 
         $user->setRole(1);
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Une erreur est survenue lors du changement de role");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $translator->trans('users_list.flash.role_change_error'));
+            return $this->redirectToRoute('app_default');
         }
 
         return $this->redirectToRoute('app_liste_utilisateurs', $request->query->all());

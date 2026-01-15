@@ -4,16 +4,15 @@ namespace App\Controller;
 
 use App\Entity\Competition;
 use App\Entity\Equipe;
-use App\Entity\User;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\UserRepository;
-use PharIo\Manifest\Email;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class CompetitionControleur extends AbstractController
 {
@@ -21,16 +20,14 @@ final class CompetitionControleur extends AbstractController
     public function index(
         Request $request,
         CompetitionRepository $competitionRepository,
-        UserRepository $userRepository,
         EquipeRepository $equipeRepository
     ): Response {
         $q = trim($request->query->get('q', ''));
         $field = $request->query->get('field', 'all');
-
+        $status = $request->query->get('status', 'all');
         $page = max(1, $request->query->getInt('page', 1));
         $limit = 10;
         $offset = ($page - 1) * $limit;
-        $status = $request->query->get('status', 'all');
 
         $total = $competitionRepository->countCompetitionsByName($q, $status);
         $pages = (int) ceil($total / $limit);
@@ -41,23 +38,27 @@ final class CompetitionControleur extends AbstractController
         }
 
         $competitions = $competitionRepository->findCompetitionsByName($q, $status, $limit, $offset);
-
-        $equipes = $equipeRepository->getAll();
-
-        foreach ($equipes as $equipe) {
-            $membres = json_decode($equipe->getMembres(), true);
-            $equipe->membresArray = $membres ?? [];
+        foreach ($competitions as $competition) {
+            $equipes = $equipeRepository->findBy(['competitionId' => $competition->getId()]);
+            foreach ($equipes as $equipe) {
+                $equipe->membresArray = json_decode($equipe->getMembres(), true) ?? [];
+            }
+            $competition->equipes = $equipes;
         }
-
-        $users = [];
-        foreach ($equipes as $equipe) {
-            $users[$equipe->getId()] = $userRepository->find($equipe->getUserId());
+        $equipesFiltrees = [];
+        $etat = null;
+        if ($field === 'equipe' && !empty($q)) {
+            $equipesFiltrees = $equipeRepository->findEquipesByName($q);
+            foreach ($equipesFiltrees as $equipe) {
+                $equipe->membresArray = json_decode($equipe->getMembres(), true) ?? [];
+            }
+            $etat = 'recherche_equipe';
         }
 
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitions,
-            'equipes' => $equipeRepository->getAll(),
-            'users' => $users,
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
@@ -67,158 +68,223 @@ final class CompetitionControleur extends AbstractController
         ]);
     }
 
-    #[Route('/competition/{id}/modifier', name: 'app_competition_modifier')]
-    public function modifier(int $id, CompetitionRepository $repo)
-    {
-        $competition = $repo->findOneById($id);
 
-        if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+    #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
+    public function getCompetitionAssociee(
+        int $equipeId,
+        EntityManagerInterface $em,
+        CompetitionRepository $competitionRepo,
+        TranslatorInterface $translator
+    ): Response {
+        $equipe = $em->getRepository(Equipe::class)->find($equipeId);
+        if (!$equipe) {
+            throw $this->createNotFoundException($translator->trans('competition.error.team_not_found'));
         }
 
-        return $this->render('competition/modifier.html.twig', [
-            'competition' => $competition,
+        $competitionId = $equipe->getCompetitionId();
+        $competition = $competitionRepo->findOneById($competitionId);
+        if (!$competition) {
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
+        }
+
+        $equipes = $em->getRepository(Equipe::class)->findBy(['competitionId' => $competitionId]);
+        foreach ($equipes as $eq) {
+            $eq->membresArray = json_decode($eq->getMembres(), true) ?? [];
+        }
+
+        return $this->render('competition/index.html.twig', [
+            'competitions' => [['competition' => $competition, 'equipes' => $equipes]],
+            'total' => 1,
+            'page' => 1,
+            'pages' => 1,
+            'q' => '',
+            'field' => 'all',
+            'status' => 'all'
         ]);
     }
-    #[Route('/competition/{id}/enregistrerModif', name: 'app_competition_enregistrerModif', methods: ['POST'])]
-    public function enregistrerModif(
-        int $id,
-        Request $request,
-        CompetitionRepository $competitionRepository,
-        EntityManagerInterface $em
-    ): Response {
-        $competition = $competitionRepository->findOneById($id);
 
-        if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
-        }
-        try {
-            $competition->setNom($request->request->get('nom'));
-            $competition->setDescription($request->request->get('description'));
-            $competition->setLieu($request->request->get('lieu'));
-            $competition->setNbTerrain((int)$request->request->get('nbTerrains'));
-            $competition->setDateDebut(
-                new \DateTime($request->request->get('dateDebut'))
-            );
-            $competition->setDateFin(
-                new \DateTime($request->request->get('dateFin'))
-            );
-            $em->flush();
-        } catch (\Exception $e) {
-            $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
-            return $this->redirectToRoute('app_competition_modifier', [
-                'id' => $id
-            ]);
-        }
-        return $this->redirectToRoute('app_competition');
-    }
-
-    #[Route('/competition/nouvelle', name: 'app_competition_nouvelle', methods: ['GET'])]
-    public function viewNouvelle(): Response
+    #[Route('/competition/creer', name: 'app_competition_creer_page', methods: ['GET'])]
+    public function pageCreer(): Response
     {
-        return $this->render('competition/nouvelle.html.twig');
+        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_competition');
+        }
+        return $this->render('competition/creer.html.twig');
     }
-    #[Route('/competition/creer', name: 'app_competition_enregistrerCompetition', methods: ['POST'])]
-    public function creer(
-        Request $request,
-        EntityManagerInterface $em
-    ): Response {
-        $user = $this->getUser();
-        $nom = $request->request->get('nom');
-        $description = $request->request->get('description');
-        $lieu = $request->request->get('lieu');
-        $dateDebut = $request->request->get('dateDebut');
-        $dateFin = $request->request->get('dateFin');
-        $nbTerrain = $request->request->get('nbTerrain');
 
-        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin || !$nbTerrain) {
-            throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
+    #[Route('/competition/sauvegarder', name: 'app_competition_sauvegarder', methods: ['POST'])]
+    public function sauvegarder(
+        Request $request,
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
+    ): Response {
+        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_competition');
         }
 
-        try {
-            $id = $user->getId();
-            $competition = new Competition();
-            $competition->setNom($nom);
-            $competition->setDescription($description);
-            $competition->setLieu($lieu);
-            $competition->setDateDebut(new \DateTime($dateDebut));
-            $competition->setDateFin(new \DateTime($dateFin));
-            $competition->setUTLId($id);
-            $competition->setNbTerrain((int)$nbTerrain);
+        $competition = new Competition();
+        $competition->setNom($request->request->get('nom'));
+        $competition->setDescription($request->request->get('description'));
+        $competition->setLieu($request->request->get('lieu'));
+        $competition->setNbTerrain((int) $request->request->get('nb_terrains'));
 
+        try {
+            $competition->setDateDebut(new \DateTime($request->request->get('date_debut')));
+            $competition->setDateFin(new \DateTime($request->request->get('date_fin')));
+        } catch (\Exception $e) {
+            $this->addFlash('danger', $translator->trans('competition.flash.error_status'));
+            return $this->redirectToRoute('app_competition_creer_page');
+        }
+
+        $competition->setStatut(1);
+        $competition->setNbEquipesMaxBracket(0);
+        $competition->setArbreGenere(false);
+        $competition->setPetiteFinale(false);
+
+        try {
             $em->persist($competition);
             $em->flush();
+            $this->addFlash('success', $translator->trans('competition.flash.created'));
         } catch (\Exception $e) {
-            $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
-            return $this->redirectToRoute('app_competition_nouvelle');
+            $this->addFlash('danger', $translator->trans('competition.flash.error_create'));
         }
+
         return $this->redirectToRoute('app_competition');
     }
-    #[Route('/competition/supprimer/{id}', name: 'app_competition_supprimer')]
-    public function supprimer(
-        int $id,
-        CompetitionRepository $competitionRepository,
-        EntityManagerInterface $em
-    ): Response {
 
-        $competition = $competitionRepository->find($id);
-        $user = $this->getUser();
-        if ($user == null) {
-            return $this->redirectToRoute('app_competition');
-        } elseif ($user->getRole() != 1) {
+    #[Route('/competition/{id}/modifier', name: 'app_competition_modifier', methods: ['GET'])]
+    public function pageModifier(int $id, CompetitionRepository $repo, TranslatorInterface $translator): Response
+    {
+        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
             return $this->redirectToRoute('app_competition');
         }
 
+        $competition = $repo->find($id);
         if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
         }
 
-        $em->remove($competition);
+        return $this->render('competition/modifier.html.twig', ['competition' => $competition]);
+    }
+
+    #[Route('/competition/{id}/maj', name: 'app_competition_maj', methods: ['POST'])]
+    public function maj(
+        int $id,
+        Request $request,
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
+    ): Response {
+        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_competition');
+        }
+
+        $competition = $em->getRepository(Competition::class)->find($id);
+        if (!$competition) {
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
+        }
+
+        $competition->setNom($request->request->get('nom'));
+        $competition->setDescription($request->request->get('description'));
+        $competition->setLieu($request->request->get('lieu'));
+        $competition->setNbTerrain((int) $request->request->get('nb_terrains'));
+
+        try {
+            $competition->setDateDebut(new \DateTime($request->request->get('date_debut')));
+            $competition->setDateFin(new \DateTime($request->request->get('date_fin')));
+        } catch (\Exception $e) {
+            $this->addFlash('danger', $translator->trans('competition.flash.error_status'));
+            return $this->redirectToRoute('app_competition_modifier', ['id' => $id]);
+        }
+
         try {
             $em->flush();
+            $this->addFlash('success', $translator->trans('competition.flash.status_updated'));
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $translator->trans('competition.flash.error_status'));
         }
 
         return $this->redirectToRoute('app_competition');
     }
-    #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
-    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository)
+
+    #[Route('/competition/{id}/supprimer', name: 'app_competition_supprimer', methods: ['POST'])]
+    public function supprimer(
+        int $id,
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
+    ): Response {
+        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_competition');
+        }
+
+        $competition = $em->getRepository(Competition::class)->find($id);
+        if (!$competition) {
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
+        }
+
+        try {
+            $em->remove($competition);
+            $em->flush();
+            $this->addFlash('success', $translator->trans('competition.flash.deleted'));
+        } catch (\Exception $e) {
+            $this->addFlash('danger', $translator->trans('competition.flash.error_delete'));
+        }
+
+        return $this->redirectToRoute('app_competition');
+    }
+
+    #[Route('/competition/{id}/gestion-inscriptions', name: 'app_gestion_inscriptions')]
+    public function gestionInscriptions(int $id, EquipeRepository $equipeRepo, CompetitionRepository $compRepo, TranslatorInterface $translator): Response
     {
-        return $this->render('inscription_equipe/gestionInscr.html.twig', [
-            'equipes' => $competitionRepository->findCompetionInscription($id)
+        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_competition');
+        }
+
+        $competition = $compRepo->find($id);
+        if (!$competition) {
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
+        }
+
+        $equipes = $equipeRepo->findBy(['competitionId' => $id]);
+        foreach ($equipes as $eq) {
+            $eq->membresArray = json_decode($eq->getMembres(), true) ?? [];
+        }
+
+        return $this->render('competition/gestion_inscriptions.html.twig', [
+            'competition' => $competition,
+            'equipes' => $equipes
         ]);
     }
 
-    #[Route('/competition/enregistrerEquipe', name: 'app_competition_enregistrer_statut_inscription_equipe')]
-    public function updateEquipeStatus(Request $request, EntityManagerInterface $entityManager): Response
-    {
-        $statuts = $request->request->all('statut');
-
-        if (!is_array($statuts)) {
-            throw new \Exception('Les données de statut sont incorrectes.');
+    #[Route('/competition/{id}/valider-inscriptions', name: 'app_valider_inscriptions', methods: ['POST'])]
+    public function validerInscriptions(
+        int $id,
+        Request $request,
+        EntityManagerInterface $em,
+        EquipeRepository $equipeRepo,
+        TranslatorInterface $translator
+    ): Response {
+        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_competition');
         }
 
-        foreach ($statuts as $idEquipe => $statut) {
-            $statut = (int) $statut;
-
-            $equipe = $entityManager->getRepository(Equipe::class)->find($idEquipe);
-
+        $statuts = $request->request->all('statut');
+        foreach ($statuts as $equipeId => $nouveauStatut) {
+            $equipe = $equipeRepo->find($equipeId);
             if ($equipe) {
-                $equipe->setSeqId($statut);
-                $entityManager->persist($equipe);
+                $equipe->setSeqId((int) $nouveauStatut);
             }
         }
+
         try {
-            $entityManager->flush();
+            $em->flush();
+            $this->addFlash('success', $translator->trans('registration_management.save_reminder'));
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $translator->trans('flash.error'));
         }
 
-        return $this->redirectToRoute('app_competition');
+        return $this->redirectToRoute('app_gestion_inscriptions', ['id' => $id]);
     }
+
     #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
     public function getMesCompetitions(Request $request, CompetitionRepository $competitionRepository, EquipeRepository $equipeRepository): Response
     {
@@ -252,9 +318,9 @@ final class CompetitionControleur extends AbstractController
 
             return match ($etat) {
                 'accepted' => $seq === 1,
-                'pending'  => $seq === 2 || $seq === null,
-                'refused'  => $seq === 3,
-                default    => true,
+                'pending' => $seq === 2 || $seq === null,
+                'refused' => $seq === 3,
+                default => true,
             };
         });
 
@@ -276,36 +342,88 @@ final class CompetitionControleur extends AbstractController
         ]);
     }
 
-    #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
-    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo): Response
+    #[Route('/competition/nouvelle', name: 'app_competition_nouvelle', methods: ['GET'])]
+    public function viewNouvelle(): Response
     {
-        $equipe = $em->getRepository(Equipe::class)->find($equipeId);
-        if (!$equipe) {
-            throw $this->createNotFoundException('Équipe introuvable');
+        return $this->render('competition/nouvelle.html.twig');
+    }
+    #[Route('/competition/creer', name: 'app_competition_enregistrerCompetition', methods: ['POST'])]
+    public function creer(
+        Request $request,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        $nom = $request->request->get('nom');
+        $description = $request->request->get('description');
+        $lieu = $request->request->get('lieu');
+        $dateDebut = $request->request->get('dateDebut');
+        $dateFin = $request->request->get('dateFin');
+        $nbTerrain = $request->request->get('nbTerrain');
+
+        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin || !$nbTerrain) {
+            throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
 
-        $competitionId = $equipe->getCompetitionId();
-        $competition = $competitionRepo->findOneById($competitionId);
-        if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+        try {
+            $id = $user->getId();
+            $competition = new Competition();
+            $competition->setNom($nom);
+            $competition->setDescription($description);
+            $competition->setLieu($lieu);
+            $competition->setDateDebut(new \DateTime($dateDebut));
+            $competition->setDateFin(new \DateTime($dateFin));
+            $competition->setUTLId($id);
+            $competition->setNbTerrain((int) $nbTerrain);
+
+            $em->persist($competition);
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
+            return $this->redirectToRoute('app_competition_nouvelle');
         }
+        return $this->redirectToRoute('app_competition');
+    }
 
-        $equipes = $em->getRepository(Equipe::class)->findBy(['competitionId' => $competitionId]);
-
-        foreach ($equipes as $eq) {
-            $membres = json_decode($eq->getMembres(), true);
-            $eq->membresArray = $membres ?? [];
-        }
-
-        return $this->render('competition/index.html.twig', [
-            'competitions' => [$competition],
-            'equipes' => $equipes,
-            'total' => 1,
-            'page' => 1,
-            'pages' => 1,
-            'q' => '',
-            'field' => 'all',
-            'mode_associee' => true,
+    #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
+    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository)
+    {
+        return $this->render('inscription_equipe/gestionInscr.html.twig', [
+            'equipes' => $competitionRepository->findCompetionInscription($id)
         ]);
     }
+
+    #[Route('/competition/enregistrerEquipe', name: 'app_competition_enregistrer_statut_inscription_equipe')]
+    public function updateEquipeStatus(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        TranslatorInterface $translator
+    ): Response {
+        $statuts = $request->request->all('statut');
+
+        if (!is_array($statuts)) {
+            throw new \Exception('Les données de statut sont incorrectes.');
+        }
+
+        foreach ($statuts as $idEquipe => $statut) {
+            $statut = (int) $statut;
+
+            $equipe = $entityManager->getRepository(Equipe::class)->find($idEquipe);
+
+            if ($equipe) {
+                $equipe->setSeqId($statut);
+                $entityManager->persist($equipe);
+            }
+        }
+        try {
+            $entityManager->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', $translator->trans("competition.error.save_failed", [], "messages"));
+            return $this->redirectToRoute(('app_default'));
+        }
+
+        return $this->redirectToRoute('app_competition');
+    }
+
+
 }
+
