@@ -38,25 +38,25 @@
 						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: competition.id, etat: 'all' })) }}"
 							class="rounded-full px-4 py-2 text-xs font-semibold
 									{{ etat == 'all' ? 'bg-emerald-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
-							Toutes
+							{{ 'registration_management.filter.all'|trans }}
 						</a>
 
 						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: competition.id, etat: 'pending' })) }}"
 							class="rounded-full px-4 py-2 text-xs font-semibold
 									{{ etat == 'pending' ? 'bg-yellow-500 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
-							En attente
+							{{ 'registration_management.filter.pending'|trans }}
 						</a>
 
 						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: competition.id, etat: 'accepted' })) }}"
 							class="rounded-full px-4 py-2 text-xs font-semibold
 									{{ etat == 'accepted' ? 'bg-green-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
-							Acceptées
+							{{ 'registration_management.filter.accepted'|trans }}
 						</a>
 
 						<a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: competition.id, etat: 'refused' })) }}"
 							class="rounded-full px-4 py-2 text-xs font-semibold
 									{{ etat == 'refused' ? 'bg-red-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
-							Refusées
+							{{ 'registration_management.filter.refused'|trans }}
 						</a>
 						</div>
 
