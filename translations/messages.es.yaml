@@ -46,6 +46,7 @@ nav:
     english: "Inglés"
     spanish: "Español"
     japanese: "Japonés"
+    dutch: "Neerlandés"
     error_unsupported: "Idioma no admitido"
   mobile:
     explore_title: "Encuentro / Estadística"

@@ -46,6 +46,7 @@ nav:
     english: "English"
     spanish: "Spanish"
     japanese: "Japanese"
+    dutch: "Dutch"
     error_unsupported: "Unsupported language"
   mobile:
     explore_title: "Match / Statistic"
