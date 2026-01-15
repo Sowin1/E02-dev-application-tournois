@@ -110,19 +110,33 @@ class CompetitionRepository extends ServiceEntityRepository
         return array_values($data);
     }
 
-    public function countCompetitionsByName(string $q): int
+    public function countCompetitionsByName(string $q, string $status = 'all'): int
     {
         $qb = $this->createQueryBuilder('c')
-            ->select('COUNT(c.id)');
+        ->select('COUNT(c.id)');
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-                ->setParameter('q', $q . '%');
+            ->setParameter('q', $q . '%');
+        }
+
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
-    public function countCompetitionsByNameByOrga(string $q, int $id): int
+    public function countCompetitionsByNameByOrga(string $q, int $id, string $status = 'all'): int
     {
         $qb = $this->createQueryBuilder('c')
             ->select('COUNT(c.id)');
@@ -134,32 +148,61 @@ class CompetitionRepository extends ServiceEntityRepository
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
 
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
+        }
+
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
-    public function findCompetitionsByName(string $q, int $limit, int $offset): array
+    public function findCompetitionsByName(string $q, string $status = 'all', int $limit = 10, int $offset = 0): array
     {
         $qb = $this->createQueryBuilder('c')
             ->addSelect(
                 "(CASE 
-                WHEN c.dateDebut <= CURRENT_DATE() AND c.dateFin >= CURRENT_DATE() THEN 1
-                WHEN c.dateDebut > CURRENT_DATE() THEN 2
-                ELSE 3
-            END) AS HIDDEN competitionStatus"
+                    WHEN c.dateDebut <= CURRENT_DATE() AND c.dateFin >= CURRENT_DATE() THEN 1
+                    WHEN c.dateDebut > CURRENT_DATE() THEN 2
+                    ELSE 3
+                END) AS HIDDEN competitionStatus"
             )
-            ->orderBy('competitionStatus', 'ASC') // en cours -> à venir -> finies
-            ->addOrderBy('c.dateDebut', 'ASC')   // puis par date de début
+            ->orderBy('competitionStatus', 'ASC')
+            ->addOrderBy('c.dateDebut', 'ASC')
             ->setMaxResults($limit)
             ->setFirstResult($offset);
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-                ->setParameter('q', $q . '%');
+            ->setParameter('q', $q . '%');
+        }
+
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
         }
 
         return $qb->getQuery()->getResult();
     }
-    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id)
+
+    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id, string $status = 'all')
     {
         $qb = $this->createQueryBuilder('c')
             ->orderBy('c.id', 'DESC')
@@ -172,6 +215,20 @@ class CompetitionRepository extends ServiceEntityRepository
         }
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
+
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
+        }
 
         return $qb->getQuery()->getResult();
     }
