@@ -43,7 +43,7 @@
 										method="post" action="{{ path('app_competition_enregistrerCompetition') }}" class="mt-6 space-y-5">
 										<div>
 											<label for="nom" class="mb-2 block text-xs font-semibold tracking-wide text-slate-700">
-												Nom
+												{{ 'competition.name'|trans }}
 												<span class="text-red-600">*</span>
 											</label>
 											<input id="nom" type="text" name="nom" placeholder="Ex: Robot Clash Cup" required class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm
@@ -52,17 +52,17 @@
 
 										<div>
 											<label for="description" class="mb-2 block text-xs font-semibold tracking-wide text-slate-700">
-												Description
+												{{ 'competition.description'|trans }}
 												<span class="text-red-600">*</span>
 											</label>
-											<textarea id="description" name="description" rows="4" placeholder="Décris rapidement l’objectif, les règles, ou le format." required class="block w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm
+											<textarea id="description" name="description" rows="4" placeholder="{{ 'competition.description_placeholder'|trans }}" required class="block w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm
 																								                         placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"></textarea>
 										</div>
 
 										<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 											<div>
 												<label for="lieu" class="mb-2 block text-xs font-semibold tracking-wide text-slate-700">
-													Lieu
+													{{ 'competition.location'|trans }}
 													<span class="text-red-600">*</span>
 												</label>
 												<input id="lieu" type="text" name="lieu" placeholder="Ex: Gymnase A" required class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm
@@ -71,7 +71,7 @@
 
 											<div>
 												<label for="nbTerrain" class="mb-2 block text-xs font-semibold tracking-wide text-slate-700">
-													Nombre de Terrains
+													{{ 'competition.nb_terrains'|trans }}
 													<span class="text-red-600">*</span>
 												</label>
 												<input id="nbTerrain" type="number" name="nbTerrain" min="1" placeholder="1" required class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm
@@ -82,7 +82,7 @@
 										<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 											<div>
 												<label for="dateDebut" class="mb-2 block text-xs font-semibold tracking-wide text-slate-700">
-													Date début
+													{{ 'competition.start_date'|trans }}
 													<span class="text-red-600">*</span>
 												</label>
 												<input id="dateDebut" type="date" name="dateDebut" required class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm
@@ -91,7 +91,7 @@
 
 											<div>
 												<label for="dateFin" class="mb-2 block text-xs font-semibold tracking-wide text-slate-700">
-													Date fin
+													{{ 'competition.end_date'|trans }}
 													<span class="text-red-600">*</span>
 												</label>
 												<input id="dateFin" type="date" name="dateFin" required class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm
