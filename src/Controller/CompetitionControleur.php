@@ -29,7 +29,7 @@ final class CompetitionControleur extends AbstractController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        $total = $competitionRepository->countCompetitionsByName($q, $status);
+        $total = $competitionRepository->compteCompetitionParNom($q, $status);
         $pages = (int) ceil($total / $limit);
 
         if ($pages > 0 && $page > $pages) {
@@ -68,6 +68,10 @@ final class CompetitionControleur extends AbstractController
         ]);
     }
 
+    #[Route('/competition/{id}/modifier', name: 'app_competition_modifier')]
+    public function modifier(int $id, CompetitionRepository $repo)
+    {
+        $competition = $repo->trouveUnParId($id);
 
     #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
     public function getCompetitionAssociee(
@@ -102,6 +106,14 @@ final class CompetitionControleur extends AbstractController
             'status' => 'all'
         ]);
     }
+    #[Route('/competition/{id}/enregistrerModif', name: 'app_competition_enregistrerModif', methods: ['POST'])]
+    public function enregistrerModif(
+        int $id,
+        Request $request,
+        CompetitionRepository $competitionRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $competition = $competitionRepository->trouveUnParId($id);
 
     #[Route('/competition/creer', name: 'app_competition_creer_page', methods: ['GET'])]
     public function pageCreer(): Response
@@ -238,7 +250,7 @@ final class CompetitionControleur extends AbstractController
 
         $competition = $competitionRepository->find($id);
 
-        $equipes = $competitionRepository->findCompetionInscription($id);
+        $equipes = $competitionRepository->trouveCompetionInscription($id);
 
         $equipesFiltrees = array_values(array_filter($equipes, function ($equipe) use ($etat) {
             $seq = $equipe['seqId'] ?? $equipe['SEQ_ID'] ?? null;
@@ -305,7 +317,7 @@ final class CompetitionControleur extends AbstractController
         $offset = ($page - 1) * $limit;
         $status = $request->query->get('status', 'all');
 
-        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id, $status);
+        $total = $competitionRepository->compteCompetitionParNomParOrga($q, $id, $status);
         $pages = (int) ceil($total / $limit);
         $etat = $request->query->get('etat', 'all');
 
@@ -314,7 +326,7 @@ final class CompetitionControleur extends AbstractController
             $offset = ($page - 1) * $limit;
         }
 
-        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id, $status);
+        $competitions = $competitionRepository->trouveCompetitionParNomParCreateur($q, $limit, $offset, $id, $status);
 
         $equipes = $equipeRepository->getAll();
         $equipesFiltrees = array_filter($equipes, function ($equipe) use ($etat) {
