@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\EquipeRepository;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class InscriptionEquipeControleur extends AbstractController
@@ -52,15 +53,28 @@ final class InscriptionEquipeControleur extends AbstractController
         ]);
     }
 
-    #[Route('/mesEquipes/{id}', name: 'app_utilisateur_equipe', methods: ['GET', 'POST'])]
-    public function getMesEquipes(Request $request, EntityManagerInterface $entityManager, $id): Response
+    #[Route('/mesEquipes/{id}/equipes', name: 'app_utilisateur_equipe', methods: ['GET', 'POST'])]
+    public function getMesEquipes(Request $request, EquipeRepository $equipeRepository, $id): Response
     {
-        $equipes = $entityManager
-            ->getRepository(Equipe::class)
-            ->findByUserId($id);
+        $etat = $request->query->get('etat', 'all');
+
+        $equipes = $equipeRepository->findBy(['userId' => $id]);
+
+        $equipesFiltrees = array_values(array_filter($equipes, function (Equipe $equipe) use ($etat) {
+            $seq = $equipe->getSeqId();
+
+            return match ($etat) {
+                'accepted' => (int) $seq === 1,
+                'pending'  => $seq === null || (int) $seq === 2,
+                'refused'  => (int) $seq === 3,
+                default    => true,
+            };
+        }));
 
         return $this->render('inscription_equipe/mesEquipes.html.twig', [
-            'equipes' => $equipes
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
+            'userId' => $id,
         ]);
     }
 
