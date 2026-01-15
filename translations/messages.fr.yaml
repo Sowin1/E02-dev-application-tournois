@@ -46,6 +46,7 @@ nav:
     english: "Anglais"
     spanish: "Espagnol"
     japanese: "Japonais"
+    dutch: "Néerlandais"
     error_unsupported: "Langue non supportée"
   mobile:
     explore_title: "Rencontre / Statistique"
