@@ -31,15 +31,34 @@ final class MatchsControleur extends AbstractController
         MatchsRepository $rep,
         CompetitionRepository $competitionRepository
     ): Response {
-        $matchs = $rep->trouveEquipesParCompetition($competitionId);
-        $classement = $this->calculerClassementData($matchs);
-
+        $tousLesMatchs = $rep->trouveEquipesParCompetition($competitionId);
+        $classement = $this->calculerClassementData($tousLesMatchs);
         $competitionRepo = $competitionRepository->trouveUnParId($competitionId);
+        $matchsAAfficher = $tousLesMatchs;
+
+        if ($competitionRepo && $competitionRepo->isArbreGenere()) {
+            $matchsAAfficher = array_filter($tousLesMatchs, function ($m) {
+                $commentaire = $m['commentaire'] ?? '';
+                if (empty($commentaire)) {
+                    return false;
+                }
+                foreach (self::PHASES as $phase) {
+                    if (str_contains($commentaire, $phase)) {
+                        return true;
+                    }
+                }
+                if (str_contains($commentaire, 'PETITE_FINALE')) {
+                    return true;
+                }
+
+                return false;
+            });
+        }
 
         return $this->render('matchs/index.html.twig', [
-            'matchs' => $matchs,
+            'matchs' => $matchsAAfficher, 
             'competitionId' => $competitionId,
-            'classement' => $classement,
+            'classement' => $classement, 
             'competition' => $competitionRepo
         ]);
     }
