@@ -184,10 +184,30 @@ final class CompetitionControleur extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
-    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository)
+    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository, Request $request): Response
     {
+        $etat = $request->query->get('etat', 'all');
+
+        $competition = $competitionRepository->find($id);
+
+        $equipes = $competitionRepository->findCompetionInscription($id);
+
+        $equipesFiltrees = array_values(array_filter($equipes, function ($equipe) use ($etat) {
+            $seq = $equipe['seqId'] ?? $equipe['SEQ_ID'] ?? null;
+
+            return match ($etat) {
+                'accepted' => (int) $seq === 1,
+                'pending'  => $seq === null || (int) $seq === 2,
+                'refused'  => (int) $seq === 3,
+                default    => true,
+            };
+        }));
+
         return $this->render('inscription_equipe/gestionInscr.html.twig', [
-            'equipes' => $competitionRepository->findCompetionInscription($id)
+            'competition' => $competition,
+            'competitionId' => $id,
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
         ]);
     }
 
