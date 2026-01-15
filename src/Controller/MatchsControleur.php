@@ -184,7 +184,7 @@ final class MatchsControleur extends AbstractController
     ): Response {
         $TERMINED_STATUS = 3;
 
-     
+
         $matchs = $matchRepo->findMatchsValidesParCompetition($competitionId);
 
         if (!$matchs) {
