@@ -198,6 +198,11 @@ registration_management:
     pending: "En attente"
     accepted: "Acceptées"
     refused: "Refusées"
+competition_filter:
+  all: "Tous"
+  ongoing: "En cours"
+  upcoming: "À venir"
+  finished: "Terminées"
 my_teams:
   title: "Mes équipes"
   heading: "Mes équipes"
