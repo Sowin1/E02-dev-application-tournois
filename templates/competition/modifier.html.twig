@@ -1,6 +1,8 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'competition.edit_title'|trans }}{% endblock %}
+{% block title %}
+	{{ 'competition.edit_title'|trans }}
+{% endblock %}
 
 {% block body %}
 	<div class="min-h-screen w-screen bg-[#9ECFC2]">
@@ -54,41 +56,41 @@
 								<div class="group">
 									<label class="text-xs font-semibold tracking-wide text-slate-700">{{ 'competition.name'|trans }}</label>
 									<input type="text" name="nom" value="{{ competition.nom }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
-										                       focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="{{ 'competition.name_placeholder'|trans }}"/>
+																				                       focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="{{ 'competition.name_placeholder'|trans }}"/>
 								</div>
 
 								<div class="group">
 									<label class="text-xs font-semibold tracking-wide text-slate-700">{{ 'competition.description'|trans }}</label>
 									<textarea name="description" rows="4" required class="mt-2 w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
-										                       focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="{{ 'competition.description_placeholder'|trans }}">{{ competition.description }}</textarea>
+																				                       focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="{{ 'competition.description_placeholder'|trans }}">{{ competition.description }}</textarea>
 								</div>
 
 								<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 									<div class="md:col-span-1">
 										<label class="text-xs font-semibold tracking-wide text-slate-700">{{ 'competition.location'|trans }}</label>
 										<input type="text" name="lieu" value="{{ competition.lieu }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
-											                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="{{ 'competition.location_placeholder'|trans }}"/>
+																						                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15" placeholder="{{ 'competition.location_placeholder'|trans }}"/>
 									</div>
 
 									<div class="md:col-span-1">
 										<label class="text-xs font-semibold tracking-wide text-slate-700">{{ 'competition.nb_terrains'|trans }}</label>
-										<input type="number" name="nbTerrains" min=1 value="{{ competition.nbTerrain }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
-											                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"/>
+										<input type="number" name="nbTerrains" min="1" value="{{ competition.nbTerrain }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
+																					                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"/>
 									</div>
-									
+
 								</div>
 
 								<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 									<div class="md:col-span-1">
 										<label class="text-xs font-semibold tracking-wide text-slate-700">{{ 'competition.start_date'|trans }}</label>
 										<input type="date" name="dateDebut" value="{{ competition.dateDebut ? competition.dateDebut|date('Y-m-d') : '' }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
-										                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"/>
+																				                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"/>
 									</div>
 
 									<div class="md:col-span-1">
 										<label class="text-xs font-semibold tracking-wide text-slate-700">{{ 'competition.end_date'|trans }}</label>
 										<input type="date" name="dateFin" value="{{ competition.dateFin ? competition.dateFin|date('Y-m-d') : '' }}" required class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none
-										                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"/>
+																				                         focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"/>
 									</div>
 								</div>
 
@@ -100,7 +102,7 @@
 								</a>
 
 								<button type="submit" class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white
-										                     hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-white/40">
+																				                     hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-white/40">
 									{{ 'button.save_changes'|trans }}
 								</button>
 							</div>
