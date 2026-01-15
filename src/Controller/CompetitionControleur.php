@@ -423,7 +423,4 @@ final class CompetitionControleur extends AbstractController
 
         return $this->redirectToRoute('app_competition');
     }
-
-
 }
-

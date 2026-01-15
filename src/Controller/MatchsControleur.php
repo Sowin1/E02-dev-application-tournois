@@ -155,8 +155,9 @@ final class MatchsControleur extends AbstractController
         $updated = 0;
         foreach ($scores as $matchId => $data) {
             $match = $matchRepo->find((int) $matchId);
-            if (!$match)
+            if (!$match) {
                 continue;
+            }
 
             $scoreA = isset($data['scoreA']) ? (int) $data['scoreA'] : 0;
             $scoreB = isset($data['scoreB']) ? (int) $data['scoreB'] : 0;
@@ -190,8 +191,9 @@ final class MatchsControleur extends AbstractController
 
         $updated = 0;
         foreach ($matchs as $match) {
-            if ($match->getStatusMatchId() === $TERMINED_STATUS)
+            if ($match->getStatusMatchId() === $TERMINED_STATUS) {
                 continue;
+            }
             $match->setStatusMatchId($TERMINED_STATUS);
             $updated++;
         }
@@ -274,8 +276,9 @@ final class MatchsControleur extends AbstractController
     public function majScore(int $id, Request $request, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $match = $em->getRepository(Matchs::class)->find($id);
-        if (!$match)
+        if (!$match) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $scoreEquipeA = $request->request->get('scoreA', 0);
         $scoreEquipeB = $request->request->get('scoreB', 0);
@@ -313,8 +316,9 @@ final class MatchsControleur extends AbstractController
     public function majSCommentaires(int $id, Request $request, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $match = $em->getRepository(Matchs::class)->find($id);
-        if (!$match)
+        if (!$match) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $nouveauCommentaire = $request->request->get('commentaire');
         if ($nouveauCommentaire) {
@@ -334,12 +338,14 @@ final class MatchsControleur extends AbstractController
     public function mettreEquipeForfaitA(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $user = $this->getUser();
-        if ($user == null || $user->getRole() != 1)
+        if ($user == null || $user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
+        }
 
         $match = $em->getRepository(Matchs::class)->find($id);
-        if (!$match)
+        if (!$match) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $match->setForfaitEquipeA(1);
         try {
@@ -355,12 +361,14 @@ final class MatchsControleur extends AbstractController
     public function mettreEquipeForfaitB(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $user = $this->getUser();
-        if ($user == null || $user->getRole() != 1)
+        if ($user == null || $user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
+        }
 
         $match = $em->getRepository(Matchs::class)->find($id);
-        if (!$match)
+        if (!$match) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $match->setForfaitEquipeB(1);
         try {
@@ -376,8 +384,9 @@ final class MatchsControleur extends AbstractController
     public function terminerMatch(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $match = $em->getRepository(Matchs::class)->find($id);
-        if (!$match)
+        if (!$match) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $match->setStatusMatchId(3);
         try {
@@ -393,8 +402,9 @@ final class MatchsControleur extends AbstractController
     public function supprimerMatch(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $match = $em->getRepository(Matchs::class)->find($id);
-        if (!$match)
+        if (!$match) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $match->setStatusMatchId(2);
         try {
@@ -477,8 +487,9 @@ final class MatchsControleur extends AbstractController
     public function majHoraire(int $id, Request $request, EntityManagerInterface $em, MatchsRepository $matchsRepository, TranslatorInterface $translator): Response
     {
         $match = $matchsRepository->find($id);
-        if (!$match)
+        if (!$match) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $nouvelHoraire = $request->request->get('horaire');
         if ($nouvelHoraire) {
@@ -551,8 +562,9 @@ final class MatchsControleur extends AbstractController
     public function miseAJourBracket(int $competitionId, Request $request, EntityManagerInterface $em, TranslatorInterface $translator)
     {
         $competition = $em->getRepository(Competition::class)->find($competitionId);
-        if (!$competition)
+        if (!$competition) {
             throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
+        }
 
         $nbEquipesMax = (int) $request->request->get('nbEquipesMax', 0);
         $competition->setNbEquipesMaxBracket($nbEquipesMax);
