@@ -325,7 +325,7 @@ creationOrga(){
   read -p "Renseignez le nom de l'organisateur : " nomOrg
 
   while true; do
-  read -p "Renseignez le mot de passe de l'organisateur (6 caractères minimum) : " mdpOrg
+  read -s -p "Renseignez le mot de passe de l'organisateur (6 caractères minimum) : " mdpOrg
   echo ""
 
   if [[ ${#mdpOrg} -ge 6 ]]; then
