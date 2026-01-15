@@ -53,7 +53,7 @@ class CompetitionRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findOneById($Id): ?Competition
+    public function trouveUnParId($Id): ?Competition
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.id = :id')
@@ -63,7 +63,7 @@ class CompetitionRepository extends ServiceEntityRepository
         ;
     }
 
-    public function findCompetionInscription($Id): array
+    public function trouverCompetitionInscription($Id): array
     {
         $query = $this->getEntityManager()->createQuery(
             '
@@ -77,7 +77,7 @@ class CompetitionRepository extends ServiceEntityRepository
         return $query->getResult(Query::HYDRATE_ARRAY);
     }
 
-    public function findCompetitionsWithEquipes(): array
+    public function trouveCompetitionAvecEquipes(): array
     {
         $query = $this->getEntityManager()->createQuery(
             '
@@ -110,7 +110,7 @@ class CompetitionRepository extends ServiceEntityRepository
         return array_values($data);
     }
 
-    public function countCompetitionsByName(string $q, string $status = 'all'): int
+    public function compteCompetitionParNom(string $q, string $status = 'all'): int
     {
         $qb = $this->createQueryBuilder('c')
         ->select('COUNT(c.id)');
@@ -136,7 +136,7 @@ class CompetitionRepository extends ServiceEntityRepository
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
-    public function countCompetitionsByNameByOrga(string $q, int $id, string $status = 'all'): int
+    public function compteCompetitionParNomParOrga(string $q, int $id, string $status = 'all'): int
     {
         $qb = $this->createQueryBuilder('c')
             ->select('COUNT(c.id)');
@@ -202,7 +202,7 @@ class CompetitionRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
-    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id, string $status = 'all')
+    public function trouveCompetitionParNomParCreateur(string $q, int $limit, int $offset, int $id, string $status = 'all')
     {
         $qb = $this->createQueryBuilder('c')
             ->orderBy('c.id', 'DESC')
@@ -233,7 +233,7 @@ class CompetitionRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
-    public function findCompetitionByEquipe(int $equipeId)
+    public function trouveCompetitionParEquipe(int $equipeId)
     {
         return $this->createQueryBuilder('c')
             ->join('c.equipes', 'e')
@@ -243,7 +243,7 @@ class CompetitionRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
-    public function getAllByDate()
+    public function getAllParDate()
     {
         return $this->createQueryBuilder('c')
             ->orderBy('c.dateDebut', 'ASC')

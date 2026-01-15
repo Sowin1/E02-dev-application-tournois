@@ -14,12 +14,14 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/motdepasse')]
 class ReinitialisationMotDePasseControleur extends AbstractController
 {
     public function __construct(
-        private EntityManagerInterface $entityManager
+        private EntityManagerInterface $entityManager,
+        private TranslatorInterface $translator
     ) {
     }
 
@@ -40,17 +42,18 @@ class ReinitialisationMotDePasseControleur extends AbstractController
             if ($user) {
                 $temporaryPassword = bin2hex(random_bytes(4)); // 8 caractères
                 $user->setMotDePasse($passwordHasher->hashPassword($user, $temporaryPassword));
+
                 try {
-                        $this->entityManager->flush();
+                    $this->entityManager->flush();
                 } catch (\Exception $e) {
-                    $this->addFlash('danger', "Une erreur est survenue");
-                    return $this->redirectToRoute(('app_default'));
+                    $this->addFlash('danger', $this->translator->trans('general_error'));
+                    return $this->redirectToRoute('app_default');
                 }
 
                 $emailMessage = (new TemplatedEmail())
                     ->from(new Address($_ENV['MAILER_FROM'], 'Robot Clash'))
                     ->to($user->getEmail())
-                    ->subject('Réinitialisation de votre mot de passe')
+                    ->subject($this->translator->trans('password_reset_subject'))
                     ->htmlTemplate('reinitialisation_motdepasse/email_temp.html.twig')
                     ->context([
                         'temporaryPassword' => $temporaryPassword,
@@ -59,7 +62,7 @@ class ReinitialisationMotDePasseControleur extends AbstractController
                 $mailer->send($emailMessage);
             }
 
-            $this->addFlash('success', 'Si votre email existe, un mot de passe temporaire vous a été envoyé.');
+            $this->addFlash('success', $this->translator->trans('temporary_password_sent'));
             return $this->redirectToRoute('app_check_email');
         }
 
@@ -79,35 +82,40 @@ class ReinitialisationMotDePasseControleur extends AbstractController
         $user = $userRepository->find($id);
 
         if (!$user) {
-            $this->addFlash('error', "Utilisateur non trouvé.");
+            $this->addFlash('error', $this->translator->trans('user_not_found'));
             return $this->redirectToRoute('app_liste_utilisateurs');
         }
+
         $temporaryPassword = bin2hex(random_bytes(4));
         $user->setMotDePasse($passwordHasher->hashPassword($user, $temporaryPassword));
 
         try {
-                       $this->entityManager->flush();
+            $this->entityManager->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Une erreur est survenue");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $this->translator->trans('general_error'));
+            return $this->redirectToRoute('app_default');
         }
-        $organisateur = $this->getUser();
 
+        $organisateur = $this->getUser();
 
         $emailMessage = (new TemplatedEmail())
             ->from(new Address($_ENV['MAILER_FROM'], 'Robot Clash'))
             ->to($user->getEmail())
-            ->subject('Réinitialisation de votre mot de passe')
+            ->subject($this->translator->trans('password_reset_subject'))
             ->htmlTemplate('reinitialisation_motdepasse/email.html.twig')
             ->context([
                 'temporaryPassword' => $temporaryPassword,
                 'user' => $user,
                 'organisateur' => $organisateur,
-
             ]);
+
         $mailer->send($emailMessage);
 
-        $this->addFlash('success', 'Email de réinitialisation envoyé à ' . $user->getEmail());
+        $this->addFlash(
+            'success',
+            $this->translator->trans('password_reset_email_sent', ['%email%' => $user->getEmail()])
+        );
+
         return $this->redirectToRoute('app_liste_utilisateurs');
     }
 

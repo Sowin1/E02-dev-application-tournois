@@ -67,7 +67,7 @@ class MatchsRepository extends ServiceEntityRepository
         return $matchs;
     }
 
-    public function countByCompetition(int $competitionId): int
+    public function compteParCompetition(int $competitionId): int
     {
         return (int) $this->createQueryBuilder('m')
             ->select('COUNT(m.id)')
@@ -76,6 +76,21 @@ class MatchsRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    public function findMatchsValidesParCompetition(int $competitionId): array
+    {
+        return $this->createQueryBuilder('m')
+            ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
+            ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
+            ->where('m.competitionId = :cid')
+            ->andWhere('m.statusMatchId != 2')
+            ->andWhere('ea.seqId = 1')
+            ->andWhere('eb.seqId = 1')
+            ->setParameter('cid', $competitionId)
+            ->getQuery()
+            ->getResult();
+    }
+
 
 
 

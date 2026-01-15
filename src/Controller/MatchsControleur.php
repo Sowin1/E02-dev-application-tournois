@@ -2,14 +2,17 @@
 
 namespace App\Controller;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
 use App\Entity\Competition;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
+use DateTime;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
+use phpDocumentor\Reflection\Types\Null_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -127,7 +130,7 @@ final class MatchsControleur extends AbstractController
             return 0;
         });
 
-        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $competitionRepo = $competitionRepository->trouveUnParId($competitionId);
 
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
@@ -142,17 +145,17 @@ final class MatchsControleur extends AbstractController
         int $competitionId,
         Request $request,
         MatchsRepository $matchRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
         $scores = $request->request->all('scores');
 
         if (!$scores) {
-            $this->addFlash('danger', 'Aucun score à enregistrer.');
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.no_scores'));
             return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
         }
 
         $updated = 0;
-
         foreach ($scores as $matchId => $data) {
             $match = $matchRepo->find((int) $matchId);
             if (!$match) {
@@ -167,7 +170,7 @@ final class MatchsControleur extends AbstractController
         }
 
         $em->flush();
-        $this->addFlash('success', $updated . ' score(s) enregistré(s) ');
+        $this->addFlash('success', $translator->trans('matchs_list.flash.scores_updated', ['%count%' => $updated]));
 
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
@@ -178,56 +181,42 @@ final class MatchsControleur extends AbstractController
     public function terminerTout(
         int $competitionId,
         EntityManagerInterface $em,
-        MatchsRepository $matchRepo
+        MatchsRepository $matchRepo,
+        TranslatorInterface $translator
     ): Response {
-
         $TERMINED_STATUS = 3;
-
-
         $matchs = $matchRepo->findBy(['competitionId' => $competitionId]);
 
         if (!$matchs) {
-            $this->addFlash('danger', "Aucun match trouvé pour cette compétition");
-            return $this->redirectToRoute('app_matchs', [
-                'competitionId' => $competitionId
-            ]);
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.no_match_found'));
+            return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
         }
 
         $updated = 0;
-
         foreach ($matchs as $match) {
             if ($match->getStatusMatchId() === $TERMINED_STATUS) {
                 continue;
             }
-
             $match->setStatusMatchId($TERMINED_STATUS);
             $updated++;
         }
 
         try {
             $em->flush();
-            $this->addFlash('success', $updated . ' match(s) terminé(s)');
+            $this->addFlash('success', $translator->trans('matchs_list.flash.all_finished', ['%count%' => $updated]));
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de terminer tous les matchs");
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.error_finishing'));
             return $this->redirectToRoute('app_default');
         }
 
-        return $this->redirectToRoute('app_matchs', [
-            'competitionId' => $competitionId
-        ]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
-
-
-
-
-
-
-
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
     public function genererMatchsAleatoires(
         int $competitionId,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
         $user = $this->getUser();
         if ($user == null) {
@@ -239,7 +228,7 @@ final class MatchsControleur extends AbstractController
             ->findBy(['competitionId' => $competitionId]);
 
         if (count($equipes) < 2) {
-            return new Response("Pas assez d'équipes pour générer des matchs");
+            return new Response($translator->trans('matchs_list.flash.not_enough_teams'));
         }
         $competition = $em->getRepository(Competition::class)->find($competitionId);
         $nbTerrains = $competition->getNbTerrain();
@@ -269,7 +258,7 @@ final class MatchsControleur extends AbstractController
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', 'Génération des matchs impossible');
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.generation_error'));
         }
 
         return $this->redirectToRoute('app_matchs', [
@@ -287,30 +276,27 @@ final class MatchsControleur extends AbstractController
     }
 
     #[Route('/matchs/{id}/score/maj', name: 'app_score_maj', methods: ['POST'])]
-    public function majScore(int $id, Request $request, EntityManagerInterface $em): Response
+    public function majScore(int $id, Request $request, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
-        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
-
+        $match = $em->getRepository(Matchs::class)->find($id);
         if (!$match) {
-            throw $this->createNotFoundException('Match introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
 
         $scoreEquipeA = $request->request->get('scoreA', 0);
         $scoreEquipeB = $request->request->get('scoreB', 0);
 
-        if ($scoreEquipeA != null && $scoreEquipeB != null) {
+        if ($scoreEquipeA !== null && $scoreEquipeB !== null) {
             $match->setScore($scoreEquipeA . '-' . $scoreEquipeB);
             try {
                 $em->flush();
             } catch (\Exception $e) {
-                $this->addFlash('danger', "Impossible de mettre à jour le score");
-                return $this->redirectToRoute(('app_default'));
+                $this->addFlash('danger', $translator->trans('matchs_list.flash.score_update_error'));
+                return $this->redirectToRoute('app_default');
             }
         }
 
-        return $this->redirectToRoute(route: 'app_matchs', parameters: [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $match->getCompetitionId()]);
     }
 
     #[Route('/matchs/{competitionId}/commentaire', name: 'app_matchs_comm', methods: ['GET'])]
@@ -330,123 +316,107 @@ final class MatchsControleur extends AbstractController
     }
 
     #[Route('/matchs/{id}/commentaire/maj', name: 'app_comm_maj', methods: ['POST'])]
-    public function majSCommentaires(int $id, Request $request, EntityManagerInterface $em): Response
+    public function majSCommentaires(int $id, Request $request, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
-        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
-
+        $match = $em->getRepository(Matchs::class)->find($id);
         if (!$match) {
-            throw $this->createNotFoundException('Match introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
 
         $nouveauCommentaire = $request->request->get('commentaire');
         if ($nouveauCommentaire) {
-            $match->setCommentaire(commentaire: $nouveauCommentaire);
+            $match->setCommentaire($nouveauCommentaire);
             try {
                 $em->flush();
             } catch (\Exception $e) {
-                $this->addFlash('danger', "Impossible de mettre à jour les commentaires");
-                return $this->redirectToRoute(('app_default'));
+                $this->addFlash('danger', $translator->trans('matchs_list.flash.comment_update_error'));
+                return $this->redirectToRoute('app_default');
             }
         }
 
-        return $this->redirectToRoute('app_matchs_comm', [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+        return $this->redirectToRoute('app_matchs_comm', ['competitionId' => $match->getCompetitionId()]);
     }
+
     #[Route('/matchs/{id}/setForfaitA', name: 'app_equipe_forfaitA', methods: ['GET'])]
-    public function mettreEquipeForfaitA(int $id, Request $request, EntityManagerInterface $em): Response
+    public function mettreEquipeForfaitA(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $user = $this->getUser();
-        if ($user == null) {
-            return $this->redirectToRoute('app_competition');
-        } elseif ($user->getRole() != 1) {
+        if ($user == null || $user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
         }
-        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+
+        $match = $em->getRepository(Matchs::class)->find($id);
         if (!$match) {
-            throw $this->createNotFoundException('Match introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
+
         $match->setForfaitEquipeA(1);
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de mettre l'equipe A forfait");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.forfeit_error_a'));
+            return $this->redirectToRoute('app_default');
         }
-        return $this->redirectToRoute(route: 'app_matchs', parameters: [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $match->getCompetitionId()]);
     }
+
     #[Route('/matchs/{id}/setForfaitB', name: 'app_equipe_forfaitB', methods: ['GET'])]
-    public function mettreEquipeForfaitB(int $id, Request $request, EntityManagerInterface $em): Response
+    public function mettreEquipeForfaitB(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $user = $this->getUser();
-        if ($user == null) {
-            return $this->redirectToRoute('app_competition');
-        } elseif ($user->getRole() != 1) {
+        if ($user == null || $user->getRole() != 1) {
             return $this->redirectToRoute('app_competition');
         }
-        $match = $em->getRepository(className: Matchs::class)->find(id: $id);
+
+        $match = $em->getRepository(Matchs::class)->find($id);
         if (!$match) {
-            throw $this->createNotFoundException('Match introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
+
         $match->setForfaitEquipeB(1);
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de mettre forfait l'équipe B");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.forfeit_error_b'));
+            return $this->redirectToRoute('app_default');
         }
-        return $this->redirectToRoute(route: 'app_matchs', parameters: [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $match->getCompetitionId()]);
     }
-    #[Route('/matchs/{id}/terminer', name: 'app_match_terminer', methods: ['POST'])]
-    public function terminerMatch(
-        int $id,
-        EntityManagerInterface $em,
-        MatchsRepository $matchsRepository,
-        CompetitionRepository $competitionRepository
-    ): Response {
-        $match = $em->getRepository(Matchs::class)->find($id);
 
+    #[Route('/matchs/{id}/terminer', name: 'app_match_terminer', methods: ['POST'])]
+    public function terminerMatch(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
+    {
+        $match = $em->getRepository(Matchs::class)->find($id);
         if (!$match) {
-            throw $this->createNotFoundException('Match introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
 
         $match->setStatusMatchId(3);
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de terminer le match");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.finish_error'));
+            return $this->redirectToRoute('app_default');
         }
-
-        return $this->redirectToRoute('app_matchs', [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $match->getCompetitionId()]);
     }
 
     #[Route('/matchs/{id}/supprimer', name: 'app_match_supprimer', methods: ['POST'])]
-    public function supprimerMatch(int $id, EntityManagerInterface $em): Response
+    public function supprimerMatch(int $id, EntityManagerInterface $em, TranslatorInterface $translator): Response
     {
         $match = $em->getRepository(Matchs::class)->find($id);
-
         if (!$match) {
-            throw $this->createNotFoundException('Match introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
 
         $match->setStatusMatchId(2);
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', "Impossible de supprimer le match");
-            return $this->redirectToRoute(('app_default'));
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.delete_error'));
+            return $this->redirectToRoute('app_default');
         }
-
-        return $this->redirectToRoute('app_matchs', [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $match->getCompetitionId()]);
     }
 
     #[Route('/matchs/{competitionId}/horaire/generer', name: 'app_horaire_generer', methods: ['POST'])]
@@ -517,55 +487,43 @@ final class MatchsControleur extends AbstractController
     }
 
     #[Route('/matchs/{id}/horaire/maj', name: 'app_horaire_maj', methods: ['POST'])]
-    public function majHoraire(
-        int $id,
-        Request $request,
-        EntityManagerInterface $em,
-        MatchsRepository $matchsRepository
-    ): Response {
+    public function majHoraire(int $id, Request $request, EntityManagerInterface $em, MatchsRepository $matchsRepository, TranslatorInterface $translator): Response
+    {
         $match = $matchsRepository->find($id);
         if (!$match) {
-            throw $this->createNotFoundException('Match introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
+
         $nouvelHoraire = $request->request->get('horaire');
         if ($nouvelHoraire) {
             try {
                 $date = new \DateTime($nouvelHoraire);
                 $match->setHoraire($date);
-                $em->persist($match);
                 $em->flush();
             } catch (\Exception $e) {
-                $this->addFlash('danger', 'Impossible de sauvegarder : un autre match est déjà prévu sur ce terrain à cette heure précise.');
+                $this->addFlash('danger', $translator->trans('matchs_list.flash.schedule_conflict'));
             }
         }
-        return $this->redirectToRoute('app_matchs', [
-            'competitionId' => $match->getCompetitionId()
-        ]);
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $match->getCompetitionId()]);
     }
+
     #[Route('/matchs/{competitionId}/horaire/sauvegarder', name: 'app_horaire_sauvegarder', methods: ['POST'])]
-    public function sauvegarderHoraireGenere(
-        int $competitionId,
-        Request $request,
-        EntityManagerInterface $em,
-        MatchsRepository $matchsRepository
-    ): Response {
-
+    public function sauvegarderHoraireGenere(int $competitionId, Request $request, EntityManagerInterface $em, MatchsRepository $matchsRepository, TranslatorInterface $translator): Response
+    {
         $matchs = $matchsRepository->trouveEquipesParCompetition($competitionId);
-
         foreach ($matchs as $m) {
             $horaireStr = $request->request->get('horaire_' . $m['id']);
             if ($horaireStr) {
                 $matchEntity = $em->getRepository(Matchs::class)->find($m['id']);
                 if ($matchEntity) {
                     $matchEntity->setHoraire(new \DateTime($horaireStr));
-                    $em->persist($matchEntity);
                 }
             }
         }
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', '2 matchs ne peuvent pas avoir exactement la même heure.');
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.schedule_duplicate_error'));
         }
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
     }
@@ -575,7 +533,8 @@ final class MatchsControleur extends AbstractController
         int $competitionId,
         CompetitionRepository $competitionRepository,
         EquipeRepository $equipeRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
         $user = $this->getUser();
         if ($user == null) {
@@ -584,14 +543,14 @@ final class MatchsControleur extends AbstractController
             return $this->redirectToRoute('app_competition');
         }
 
-        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $competitionRepo = $competitionRepository->trouveUnParId($competitionId);
         $petiteFinale = $competitionRepo->isPetiteFinale();
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
         try {
             $em->flush();
         } catch (\Exception $e) {
-            $this->addFlash('danger', 'Impossible de modifier les paramètres du tournois');
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.params_update_error'));
         }
 
         return $this->render('matchs/parametres.html.twig', [
@@ -603,25 +562,26 @@ final class MatchsControleur extends AbstractController
     }
 
     #[Route('/competition/{competitionId}/miseAJourBracket', name: 'app_competition_mise_a_jour_bracket', methods: ['POST'])]
-    public function miseAJourBracket(int $competitionId, Request $request, EntityManagerInterface $em)
+    public function miseAJourBracket(int $competitionId, Request $request, EntityManagerInterface $em, TranslatorInterface $translator)
     {
         $competition = $em->getRepository(Competition::class)->find($competitionId);
-
         if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+            throw $this->createNotFoundException($translator->trans('matchs_list.flash.not_found'));
         }
+
         $nbEquipesMax = (int) $request->request->get('nbEquipesMax', 0);
         $competition->setNbEquipesMaxBracket($nbEquipesMax);
         $em->flush();
 
-        $this->addFlash('success', 'Format du tournoi mis à jour ');
+        $this->addFlash('success', $translator->trans('matchs_list.flash.bracket_format_updated'));
         return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
     }
 
     private function genererArbre(
         Competition $competition,
         array $classement,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): void {
         $statutsAcceptees = [1];
         $equipesClassees = [];
@@ -640,9 +600,13 @@ final class MatchsControleur extends AbstractController
         $nbBracket = $competition->getNbEquipesMaxBracket();
 
         if ($nbEquipes < $nbBracket || $nbBracket == 0) {
-            $this->addFlash('danger', "Génération impossible : seulement $nbEquipes équipes acceptées pour un bracket de $nbBracket.");
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.bracket_gen_impossible', [
+                '%teams%' => $nbEquipes,
+                '%bracket%' => $nbBracket
+            ]));
             return;
         }
+
         $genererTour = function (array $equipes, string $type) {
             $res = [];
             $nb = count($equipes);
@@ -663,7 +627,7 @@ final class MatchsControleur extends AbstractController
         };
 
         if (empty($tourTypes)) {
-            $this->addFlash('danger', "Bracket non supporté : $nbBracket équipes.");
+            $this->addFlash('danger', $translator->trans('matchs_list.flash.bracket_not_supported', ['%bracket%' => $nbBracket]));
             return;
         }
 
@@ -708,10 +672,10 @@ final class MatchsControleur extends AbstractController
         $competition->setArbreGenere(true);
         $em->flush();
 
-        $this->addFlash('success', "L'arbre de la phase finale a été généré avec succès !");
+        $this->addFlash('success', $translator->trans('matchs_list.flash.bracket_success'));
     }
 
-    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST', 'GET'])]
+    #[Route('/matchs/{id}/export', name: 'app_matchs_export', methods: ['GET'])]
     public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
     {
         $fichier = 'monfichier.ics';
@@ -848,12 +812,49 @@ final class MatchsControleur extends AbstractController
             return 0;
         });
 
-        $competition = $competitionRepository->findOneById($competitionId);
+        $competition = $competitionRepository->trouveUnParId($competitionId);
 
         return $this->render('matchs/classement.html.twig', [
             'competitionId' => $competitionId,
             'classement' => $classement,
             'competition' => $competition,
+        ]);
+    }
+
+    #[Route('/matchs/{id}/projection', name: 'app_matchs_projection', methods: ['GET'])]
+    public function projection(int $id, MatchsRepository $rep): Response
+    {
+        $tousLesMatchs = $rep->trouveEquipesParCompetition($id);
+        $maintenant = new DateTime();
+        $maintenant = $maintenant->modify('+60 minutes');
+        $matchsPasses = [];
+        $matchsEnCours = [];
+        $matchsFuturs = [];
+        foreach ($tousLesMatchs as $match) {
+            if (!isset($match['horaire']) || !$match['horaire'] instanceof \DateTimeInterface) {
+                continue;
+            }
+
+            $debut = $match['horaire'];
+            $fin = (clone $debut)->modify('+60 minutes');
+
+            if ($fin < $maintenant) {
+                $matchsPasses[] = $match;
+            } elseif ($debut > $maintenant) {
+                $matchsFuturs[] = $match;
+            } else {
+                $matchsEnCours[] = $match;
+            }
+        }
+        usort($matchsPasses, fn($a, $b) => $b['horaire'] <=> $a['horaire']);
+        usort($matchsFuturs, fn($a, $b) => $a['horaire'] <=> $b['horaire']);
+
+        return $this->render('projeter/projeter.html.twig', [
+            'matchsPasses'  => array_slice($matchsPasses, 0, 2),
+            'matchsEnCours' => $matchsEnCours,
+            'matchsFuturs'  => array_slice($matchsFuturs, 0, 2),
+            'competitionId' => $id,
+            'matchs'        => $tousLesMatchs
         ]);
     }
 
