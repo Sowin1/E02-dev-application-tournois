@@ -28,25 +28,25 @@
 						<a href="{{ path('app_competition_organisateur_competition', { status: 'all', q: q, field: field, page: 1 }) }}"
 						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
 								{{ status == 'all' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
-						Toutes
+						{{ 'competition_filter.all'|trans }}
 						</a>
 
 						<a href="{{ path('app_competition_organisateur_competition', { status: 'upcoming', q: q, field: field, page: 1 }) }}"
 						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
 								{{ status == 'upcoming' ? 'bg-blue-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
-						À venir
+						{{ 'competition_filter.upcoming'|trans }}
 						</a>
 
 						<a href="{{ path('app_competition_organisateur_competition', { status: 'ongoing', q: q, field: field, page: 1 }) }}"
 						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
 								{{ status == 'ongoing' ? 'bg-green-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
-						En cours
+						{{ 'competition_filter.ongoing'|trans }}
 						</a>
 
 						<a href="{{ path('app_competition_organisateur_competition', { status: 'finished', q: q, field: field, page: 1 }) }}"
 						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
 								{{ status == 'finished' ? 'bg-red-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
-						Terminées
+						{{ 'competition_filter.finished'|trans }}
 						</a>
 					</div>
 				{% endif %}
