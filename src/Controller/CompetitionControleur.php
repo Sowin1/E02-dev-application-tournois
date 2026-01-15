@@ -299,7 +299,7 @@ final class CompetitionControleur extends AbstractController
     }
 
     #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
-    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo,TranslatorInterface $translator): Response
+    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo, TranslatorInterface $translator): Response
     {
         $equipe = $em->getRepository(Equipe::class)->find($equipeId);
         if (!$equipe) {
