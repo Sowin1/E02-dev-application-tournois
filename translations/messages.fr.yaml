@@ -193,6 +193,11 @@ registration_management:
   empty:
     title: "Aucune demande pour le moment"
     subtitle: "Aucune équipe n’a demandé l’inscription à cette compétition."
+  filter:
+    all: "Toutes"
+    pending: "En attente"
+    accepted: "Acceptées"
+    refused: "Refusées"
 my_teams:
   title: "Mes équipes"
   heading: "Mes équipes"
@@ -433,6 +438,8 @@ matches_list:
     bracket:
       title: "Bracket"
       subtitle: "Gérer les paramètres de la finale"
+    projection:
+      title: "Projection"
   quick_action:
     finish_all_label: "Action rapide : terminer tous les matchs affichés"
     finish_all_button: "Tout terminer"
@@ -580,3 +587,13 @@ matchs_list:
     bracket_gen_impossible: "Génération impossible : seulement %teams% équipes acceptées pour un bracket de %bracket%."
     bracket_not_supported: "Bracket non supporté : %bracket% équipes."
     bracket_success: "L'arbre de la phase finale a été généré avec succès !"
+live_matches:
+  title: "Projection des matchs"
+  heading: "Matchs en Direct"
+  subheading: "Suivi de la compétition en temps réel"
+  current: "Actuellement"
+  live_label: "EN DIRECT"
+  last_results: "Derniers Résultats"
+  no_recent: "Aucun match terminé récemment."
+  upcoming: "À Suivre"
+  no_upcoming: "Aucun match prévu pour le moment."
