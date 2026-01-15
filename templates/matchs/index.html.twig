@@ -227,6 +227,12 @@
       {{ 'matches_list.quick_action.finish_all_label'|trans }}
     </div>
 
+    <a href="{{ path('app_competition_classement', { competitionId: competition.id }) }}"
+        class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-600 transition">
+        <span aria-hidden="true">🏆</span>
+        Classement
+    </a>
+
     <form method="post"
           action="{{ path('app_matchs_terminer_tout', { competitionId: competitionId }) }}"
     
