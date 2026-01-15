@@ -79,6 +79,21 @@ class MatchsRepository extends ServiceEntityRepository
 
 
 
+    public function findMatchsValidesParCompetition(int $competitionId): array
+    {
+        return $this->createQueryBuilder('m')
+        ->join('App\Entity\Equipe', 'ea', 'WITH', 'ea.id = m.equipeAId')
+        ->join('App\Entity\Equipe', 'eb', 'WITH', 'eb.id = m.equipeBId')
+        ->where('m.competitionId = :cid')
+        ->andWhere('m.statusMatchId != 2')
+        ->andWhere('ea.seqId = 1')
+        ->andWhere('eb.seqId = 1')
+        ->setParameter('cid', $competitionId)
+        ->getQuery()
+        ->getResult();
+    }
+
+
 
     //    /**
     //     * @return Matchs[] Returns an array of Matchs objects
