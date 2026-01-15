@@ -860,16 +860,16 @@ final class MatchsControleur extends AbstractController
 
 
     #[Route('/matchs/{id}/exportJson', name: 'app_matchs_export_json', methods: ['GET'])]
-    public function exportJsaon(int $id, MatchsRepository $rep, EntityManagerInterface $em, CompetitionRepository $comp){
+    public function exportJsaon(int $id, MatchsRepository $rep, EntityManagerInterface $em, CompetitionRepository $comp)
+    {
         $fichier = 'exportMatch.json';
         $f = fopen($fichier, 'w+');
         $matchs = $rep->trouveEquipesParCompetition($id);
         $competition = $comp->findOneById($id);
         $json = "{";
-        $json .= "\"NomCompetition\" : {\"".  $competition->getNom()."\":";
+        $json .= "\"NomCompetition\" : {\"" .  $competition->getNom() . "\":";
         $json .= "[";
         foreach ($matchs as $match) {
-           
             $date_debut = $match["horaire"];
             if (isset($date_debut)) {
                  $json .= "{";
@@ -879,12 +879,12 @@ final class MatchsControleur extends AbstractController
                 $dtEnd = $date_fin->format('d/m/Y à H\hi');
                 $objet = $match["equipeA"] . " VS " . $match["equipeB"];
                 $lieu = $competition->getLieu();
-                
-                
-                $json .= "\"Equipes\" :\"" . $objet ."\",";
-                $json .= "\"DebutMatch\" : \"". $dtStart."\","; //date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
-                $json .= "\"FinMatch\" : \"". $dtEnd."\","; //date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
-                
+
+
+                $json .= "\"Equipes\" :\"" . $objet . "\",";
+                $json .= "\"DebutMatch\" : \"" . $dtStart . "\","; //date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+                $json .= "\"FinMatch\" : \"" . $dtEnd . "\","; //date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+
                 $json .= "\"Lieu\" :\"" . $lieu . "\"";
                 $json .= "},";
             }
