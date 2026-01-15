@@ -63,7 +63,7 @@ class CompetitionRepository extends ServiceEntityRepository
         ;
     }
 
-    public function trouverCompetitionInscription($Id): array
+    public function trouveCompetionInscription($Id): array
     {
         $query = $this->getEntityManager()->createQuery(
             '
