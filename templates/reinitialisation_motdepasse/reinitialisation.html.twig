@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Réinitialiser le mot de passe{% endblock %}
+{% block title %}{{ 'reset_password.request.title'|trans }}{% endblock %}
 
 {% block body %}
 <div class="min-h-screen w-screen bg-[#9ECFC2] flex items-center justify-center px-6">
@@ -14,11 +14,11 @@
     {% endfor %}
 
     <h1 class="mb-2 text-2xl font-bold text-slate-900 text-center">
-      Mot de passe oublié
+      {{ 'reset_password.request.heading'|trans }}
     </h1>
 
     <p class="mb-6 text-sm text-slate-600 text-center">
-      Entre ton adresse email pour recevoir un lien de réinitialisation.
+      {{ 'reset_password.request.subheading'|trans }}
     </p>
 
     {{ form_start(requestForm, { attr: { class: 'space-y-5' } }) }}
@@ -32,19 +32,17 @@
           attr: {
             class: 'mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900
                      focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15 outline-none',
-            placeholder: 'exemple@email.com'
+            placeholder: 'reset_password.request.email_placeholder'|trans
           }
         }) }}
-
-        {{ form_errors(requestForm.email) }}
       </div>
 
       <button
         type="submit"
-        class="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white
-               hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/30 transition"
+        class="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-lg
+               hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 transition"
       >
-        Envoyer le lien
+        {{ 'reset_password.request.button'|trans }}
       </button>
 
     {{ form_end(requestForm) }}

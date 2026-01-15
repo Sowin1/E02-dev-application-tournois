@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscription
+{% block title %}{{ 'auth.register.title'|trans }}
 {% endblock %}
 
 {% block body %}
@@ -21,13 +21,13 @@
 					<div class="w-full max-w-md py-8 lg:py-0">
 
 						<h1 class="mb-8 text-4xl sm:text-5xl lg:text-6xl font-semibold text-white text-center">
-							Inscription
+							{{ 'auth.register.heading'|trans }}
 						</h1>
 						{% if not app.user %}
 							{% for label, messages in app.flashes %}
 								{% for message in messages %}
 									<div class="alert alert-{{ label == 'danger' ? 'danger' : 'success' }} p-4 mb-4 rounded border shadow-sm">
-										<strong>{{ label == 'danger' ? 'Erreur :' : 'Succès :' }}</strong>
+										<strong>{{ label == 'danger' ? 'flash.error'|trans : 'flash.success'|trans }}</strong>
 										{{ message }}
 									</div>
 								{% endfor %}
@@ -39,14 +39,16 @@
 									{{ form_widget(FormulaireInscription.prenom, {
               'attr': {
                 'class': 'block py-2.5 px-0 w-full text-sm text-black bg-transparent border-0 border-b-2 border-black/30 appearance-none focus:outline-none focus:ring-0 focus:border-[#07b98e] peer',
-                'placeholder': ' '
+              
+   'placeholder': ' '
               }
             }) }}
-									{{ form_label(FormulaireInscription.prenom, 'Prénom', {
+									{{ form_label(FormulaireInscription.prenom, 'auth.register.firstname'|trans, {
               'label_attr': {
                 'class': 'absolute text-sm text-black/70 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-[#07b98e] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6'
               }
-            }) }}
+     
+        }) }}
 									{{ form_errors(FormulaireInscription.prenom) }}
 								</div>
 
@@ -56,8 +58,9 @@
                 'class': 'block py-2.5 px-0 w-full text-sm text-black bg-transparent border-0 border-b-2 border-black/30 appearance-none focus:outline-none focus:ring-0 focus:border-[#07b98e] peer',
                 'placeholder': ' '
               }
-            }) }}
-									{{ form_label(FormulaireInscription.nom, 'Nom', {
+     
+        }) }}
+									{{ form_label(FormulaireInscription.nom, 'auth.register.lastname'|trans, {
               'label_attr': {
                 'class': 'absolute text-sm text-black/70 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-[#07b98e] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6'
               }
@@ -68,14 +71,16 @@
 
 							<div class="relative z-0 w-full mb-5 group">
 								{{ form_widget(FormulaireInscription.email, {
-            'attr': {
+      
+       'attr': {
               'class': 'block py-2.5 px-0 w-full text-sm text-black bg-transparent border-0 border-b-2 border-black/30 appearance-none focus:outline-none focus:ring-0 focus:border-[#07b98e] peer',
               'placeholder': ' '
             }
           }) }}
-								{{ form_label(FormulaireInscription.email, 'Email', {
+								{{ form_label(FormulaireInscription.email, 'auth.register.email'|trans, {
             'label_attr': {
-              'class': 'absolute text-sm text-black/70 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-[#07b98e] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6'
+         
+      'class': 'absolute text-sm text-black/70 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-[#07b98e] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6'
             }
           }) }}
 								{{ form_errors(FormulaireInscription.email) }}
@@ -85,19 +90,21 @@
 								{{ form_widget(FormulaireInscription.motDePasse, {
             'attr': {
               'id': 'register_password',
-              'class': 'block py-2.5 px-0 w-full text-sm text-black bg-transparent
+              'class': 'block py-2.5 px-0 w-full 
+ text-sm text-black bg-transparent
                         border-0 border-b-2 border-black/30 appearance-none
                         focus:outline-none focus:ring-0 focus:border-[#07b98e] peer pr-10',
               'placeholder': ' '
             }
           }) }}
 
-								{{ form_label(FormulaireInscription.motDePasse, 'Mot de passe', {
+								{{ form_label(FormulaireInscription.motDePasse, 'auth.register.password'|trans, {
             'label_attr': {
               'class': 'absolute text-sm text-black/70 duration-300 transform
                         -translate-y-6 scale-75 top-3 -z-10 origin-[0]
                         peer-focus:start-0 peer-focus:text-[#07b98e]
-                        peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0
+              
+           peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0
                         peer-focus:scale-75 peer-focus:-translate-y-6'
             }
           }) }}
@@ -105,7 +112,8 @@
 								<button type="button" id="toggleRegisterPassword" class="absolute right-0 top-1/2 -translate-y-1/2 text-black/60 hover:text-black">
 									<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewbox="0 0 24 24" stroke="currentColor">
 										<path d="M2.458 12C3.732 7.943 7.523 5 12 5
-																																																																		                      c4.478 0 8.268 2.943 9.542 7
+																																																																		                 
+      c4.478 0 8.268 2.943 9.542 7
 																																																																		                      -1.274 4.057-5.064 7-9.542 7
 																																																																		                      -4.477 0-8.268-2.943-9.542-7z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 										<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -117,14 +125,15 @@
 							</div>
 
 							<button type="submit" class="w-full text-white bg-[#07b98e] hover:bg-[#059e79] focus:ring-4 focus:ring-white/40 font-medium rounded-xl text-sm px-4 py-3 focus:outline-none transition">
-								S’inscrire
+								{{ 'auth.register.submit'|trans }}
 							</button>
 
-							{{ form_end(FormulaireInscription) }}
+							{{ 
+ form_end(FormulaireInscription) }}
 						{% else %}
 							<p class="text-center text-white text-lg">
-								⛔ Vous avez déjà un compte !
-							</p>
+								{{ 'auth.register.already_logged'|trans }}
+ </p>
 						{% endif %}
 					</div>
 				</div>
@@ -134,16 +143,15 @@
 		 <script>
 												  const btnRegister = document.getElementById('toggleRegisterPassword');
 												  const slashRegister = document.getElementById('registerEyeSlash');
-												  const inputRegister = document.querySelector('#register_password') 
+const inputRegister = document.querySelector('#register_password') 
 												    || document.querySelector('input[type="password"][name*="motDePasse"]');
-												
-												  if (btnRegister && slashRegister && inputRegister) {
+if (btnRegister && slashRegister && inputRegister) {
 												    btnRegister.addEventListener('click', () => {
 												      const visible = inputRegister.type === 'text';
 												      inputRegister.type = visible ? 'password' : 'text';
 												      slashRegister.classList.toggle('hidden', visible);
 												    });
-												  }
+}
 												</script>
 
 	{% endblock %}

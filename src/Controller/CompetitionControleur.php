@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class CompetitionControleur extends AbstractController
 {
@@ -32,7 +33,7 @@ final class CompetitionControleur extends AbstractController
         $offset = ($page - 1) * $limit;
         $status = $request->query->get('status', 'all');
 
-        $total = $competitionRepository->countCompetitionsByName($q, $status);
+        $total = $competitionRepository->compteCompetitionParNom($q, $status);
         $pages = (int) ceil($total / $limit);
 
         if ($pages > 0 && $page > $pages) {
@@ -68,12 +69,12 @@ final class CompetitionControleur extends AbstractController
     }
 
     #[Route('/competition/{id}/modifier', name: 'app_competition_modifier')]
-    public function modifier(int $id, CompetitionRepository $repo)
+    public function modifier(int $id, CompetitionRepository $repo, TranslatorInterface $translator)
     {
-        $competition = $repo->findOneById($id);
+        $competition = $repo->trouveUnParId($id);
 
         if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
         }
 
         return $this->render('competition/modifier.html.twig', [
@@ -87,7 +88,7 @@ final class CompetitionControleur extends AbstractController
         CompetitionRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
-        $competition = $competitionRepository->findOneById($id);
+        $competition = $competitionRepository->trouveUnParId($id);
 
         if (!$competition) {
             throw $this->createNotFoundException('Compétition introuvable');
@@ -158,7 +159,8 @@ final class CompetitionControleur extends AbstractController
     public function supprimer(
         int $id,
         CompetitionRepository $competitionRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
 
         $competition = $competitionRepository->find($id);
@@ -170,7 +172,7 @@ final class CompetitionControleur extends AbstractController
         }
 
         if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
         }
 
         $em->remove($competition);
@@ -184,10 +186,30 @@ final class CompetitionControleur extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
-    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository)
+    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository, Request $request): Response
     {
+        $etat = $request->query->get('etat', 'all');
+
+        $competition = $competitionRepository->find($id);
+
+        $equipes = $competitionRepository->trouveCompetionInscription($id);
+
+        $equipesFiltrees = array_values(array_filter($equipes, function ($equipe) use ($etat) {
+            $seq = $equipe['seqId'] ?? $equipe['SEQ_ID'] ?? null;
+
+            return match ($etat) {
+                'accepted' => (int) $seq === 1,
+                'pending'  => $seq === null || (int) $seq === 2,
+                'refused'  => (int) $seq === 3,
+                default    => true,
+            };
+        }));
+
         return $this->render('inscription_equipe/gestionInscr.html.twig', [
-            'equipes' => $competitionRepository->findCompetionInscription($id)
+            'competition' => $competition,
+            'competitionId' => $id,
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
         ]);
     }
 
@@ -235,26 +257,38 @@ final class CompetitionControleur extends AbstractController
         $offset = ($page - 1) * $limit;
         $status = $request->query->get('status', 'all');
 
-        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id, $status);
+        $total = $competitionRepository->compteCompetitionParNomParOrga($q, $id, $status);
         $pages = (int) ceil($total / $limit);
+        $etat = $request->query->get('etat', 'all');
 
         if ($pages > 0 && $page > $pages) {
             $page = $pages;
             $offset = ($page - 1) * $limit;
         }
 
-        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id, $status);
+        $competitions = $competitionRepository->trouveCompetitionParNomParCreateur($q, $limit, $offset, $id, $status);
 
         $equipes = $equipeRepository->getAll();
+        $equipesFiltrees = array_filter($equipes, function ($equipe) use ($etat) {
+            $seq = $equipe->getSeqId();
 
-        foreach ($equipes as $equipe) {
+            return match ($etat) {
+                'accepted' => $seq === 1,
+                'pending'  => $seq === 2 || $seq === null,
+                'refused'  => $seq === 3,
+                default    => true,
+            };
+        });
+
+        foreach ($equipesFiltrees as $equipe) {
             $membres = json_decode($equipe->getMembres(), true);
             $equipe->membresArray = $membres ?? [];
         }
 
         return $this->render('competition/mesCompetitions.html.twig', [
             'competitions' => $competitions,
-            'equipes' => $equipeRepository->getAll(),
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
@@ -265,7 +299,7 @@ final class CompetitionControleur extends AbstractController
     }
 
     #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
-    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo): Response
+    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo, TranslatorInterface $translator): Response
     {
         $equipe = $em->getRepository(Equipe::class)->find($equipeId);
         if (!$equipe) {
@@ -273,9 +307,9 @@ final class CompetitionControleur extends AbstractController
         }
 
         $competitionId = $equipe->getCompetitionId();
-        $competition = $competitionRepo->findOneById($competitionId);
+        $competition = $competitionRepo->trouveUnParId($competitionId);
         if (!$competition) {
-            throw $this->createNotFoundException('Compétition introuvable');
+            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
         }
 
         $equipes = $em->getRepository(Equipe::class)->findBy(['competitionId' => $competitionId]);

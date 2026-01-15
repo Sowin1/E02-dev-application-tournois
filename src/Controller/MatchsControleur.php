@@ -8,8 +8,10 @@ use App\Entity\Competition;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
+use DateTime;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
+use phpDocumentor\Reflection\Types\Null_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -127,7 +129,7 @@ final class MatchsControleur extends AbstractController
             return 0;
         });
 
-        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $competitionRepo = $competitionRepository->trouveUnParId($competitionId);
 
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
@@ -136,6 +138,91 @@ final class MatchsControleur extends AbstractController
             'competition' => $competitionRepo
         ]);
     }
+
+    #[Route('/matchs/{competitionId}/scores/update-all', name: 'app_scores_maj_all', methods: ['POST'])]
+    public function updateAllScores(
+        int $competitionId,
+        Request $request,
+        MatchsRepository $matchRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $scores = $request->request->all('scores');
+
+        if (!$scores) {
+            $this->addFlash('danger', 'Aucun score à enregistrer.');
+            return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
+        }
+
+        $updated = 0;
+
+        foreach ($scores as $matchId => $data) {
+            $match = $matchRepo->find((int) $matchId);
+            if (!$match) {
+                continue;
+            }
+
+            $scoreA = isset($data['scoreA']) ? (int) $data['scoreA'] : 0;
+            $scoreB = isset($data['scoreB']) ? (int) $data['scoreB'] : 0;
+
+            $match->setScore($scoreA . '-' . $scoreB);
+            $updated++;
+        }
+
+        $em->flush();
+        $this->addFlash('success', $updated . ' score(s) enregistré(s) ');
+
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
+    }
+
+
+    #[Route('/matchs/{competitionId}/terminer-tout', name: 'app_matchs_terminer_tout', methods: ['POST'])]
+    public function terminerTout(
+        int $competitionId,
+        EntityManagerInterface $em,
+        MatchsRepository $matchRepo
+    ): Response {
+        $TERMINED_STATUS = 3;
+
+
+        $matchs = $matchRepo->findMatchsValidesParCompetition($competitionId);
+
+        if (!$matchs) {
+            $this->addFlash('danger', "Aucun match validé trouvé pour cette compétition");
+            return $this->redirectToRoute('app_matchs', [
+                'competitionId' => $competitionId
+            ]);
+        }
+
+        $updated = 0;
+
+        foreach ($matchs as $match) {
+            if ($match->getStatusMatchId() === $TERMINED_STATUS) {
+                continue;
+            }
+
+            $match->setStatusMatchId($TERMINED_STATUS);
+            $updated++;
+        }
+
+        try {
+            $em->flush();
+            $this->addFlash('success', $updated . ' match(s) terminé(s)');
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de terminer tous les matchs");
+            return $this->redirectToRoute('app_default');
+        }
+
+        return $this->redirectToRoute('app_matchs', [
+            'competitionId' => $competitionId
+        ]);
+    }
+
+
+
+
+
+
+
 
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
@@ -498,7 +585,7 @@ final class MatchsControleur extends AbstractController
             return $this->redirectToRoute('app_competition');
         }
 
-        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $competitionRepo = $competitionRepository->trouveUnParId($competitionId);
         $petiteFinale = $competitionRepo->isPetiteFinale();
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
@@ -541,8 +628,8 @@ final class MatchsControleur extends AbstractController
         $equipesClassees = [];
         foreach ($classement as $nomEquipe => $data) {
             $equipe = $em->getRepository(Equipe::class)->findOneBy([
-            'nom' => $nomEquipe,
-            'competitionId' => $competition->getId()
+                'nom' => $nomEquipe,
+                'competitionId' => $competition->getId()
             ]);
 
             if ($equipe && in_array($equipe->getSeqId(), $statutsAcceptees)) {
@@ -590,15 +677,15 @@ final class MatchsControleur extends AbstractController
             }
             if ($type === 'DEMI' && $competition->isPetiteFinale()) {
                 $petiteFinaleMatch = [
-                'A' => $matchsTour[0]['B'],
-                'B' => $matchsTour[1]['B'],
-                'type' => 'PETITE'
+                    'A' => $matchsTour[0]['B'],
+                    'B' => $matchsTour[1]['B'],
+                    'type' => 'PETITE'
                 ];
                 $matchs[] = $petiteFinaleMatch;
             }
         }
         $anciensMatchs = $em->getRepository(Matchs::class)
-        ->findBy(['competitionId' => $competition->getId()]);
+            ->findBy(['competitionId' => $competition->getId()]);
         foreach ($anciensMatchs as $match) {
             $em->remove($match);
         }
@@ -625,7 +712,7 @@ final class MatchsControleur extends AbstractController
         $this->addFlash('success', "L'arbre de la phase finale a été généré avec succès !");
     }
 
-    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST', 'GET'])]
+    #[Route('/matchs/{id}/export', name: 'app_matchs_export', methods: ['GET'])]
     public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
     {
         $fichier = 'monfichier.ics';
@@ -649,19 +736,18 @@ final class MatchsControleur extends AbstractController
                 $lieu = "IUT";
                 $details = $match["equipeA"] . " VS " . $match["equipeB"];
 
-            //Evenèment au format ICS
                 $ics .= "BEGIN:VEVENT\n";
-                $ics .= "DTSTART:" . $dtStart . "\n";//date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
-                $ics .= "DTEND:" . $dtEnd . "\n";//date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+                $ics .= "DTSTART:" . $dtStart . "\n"; //date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+                $ics .= "DTEND:" . $dtEnd . "\n"; //date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
                 $ics .= "SUMMARY:" . $objet . "\n";
                 $ics .= "LOCATION:" . $lieu . "\n";
                 $ics .= "DESCRIPTION:" . $details . "\n";
                 $ics .= "END:VEVENT\n";
             }
-        }$ics .= "END:VCALENDAR\n";
-            fputs($f, $ics);
+        }
+        $ics .= "END:VCALENDAR\n";
+        fputs($f, $ics);
         fclose($f);
-        //Création du fichier
         $response = new Response($ics);
         $response->headers->set('Content-Type', 'text/calendar');
         $response->headers->set('Content-Disposition', 'attachment; filename="calendrier_matchs.ics"');
@@ -683,13 +769,21 @@ final class MatchsControleur extends AbstractController
 
             if (!isset($classement[$m['equipeA']])) {
                 $classement[$m['equipeA']] = [
-                    'points' => 0, 'matchs' => 0, 'bp' => 0, 'bc' => 0, 'diff' => 0,
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0,
                     'dateCreation' => $m['dateA']
                 ];
             }
             if (!isset($classement[$m['equipeB']])) {
                 $classement[$m['equipeB']] = [
-                    'points' => 0, 'matchs' => 0, 'bp' => 0, 'bc' => 0, 'diff' => 0,
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0,
                     'dateCreation' => $m['dateB']
                 ];
             }
@@ -753,12 +847,92 @@ final class MatchsControleur extends AbstractController
             return 0;
         });
 
-        $competition = $competitionRepository->findOneById($competitionId);
+        $competition = $competitionRepository->trouveUnParId($competitionId);
 
         return $this->render('matchs/classement.html.twig', [
             'competitionId' => $competitionId,
             'classement' => $classement,
             'competition' => $competition,
         ]);
+    }
+
+    #[Route('/matchs/{id}/projection', name: 'app_matchs_projection', methods: ['GET'])]
+    public function projection(int $id, MatchsRepository $rep): Response
+    {
+        $tousLesMatchs = $rep->trouveEquipesParCompetition($id);
+        $maintenant = new DateTime();
+        $maintenant = $maintenant->modify('+60 minutes');
+        $matchsPasses = [];
+        $matchsEnCours = [];
+        $matchsFuturs = [];
+        foreach ($tousLesMatchs as $match) {
+            if (!isset($match['horaire']) || !$match['horaire'] instanceof \DateTimeInterface) {
+                continue;
+            }
+
+            $debut = $match['horaire'];
+            $fin = (clone $debut)->modify('+60 minutes');
+
+            if ($fin < $maintenant) {
+                $matchsPasses[] = $match;
+            } elseif ($debut > $maintenant) {
+                $matchsFuturs[] = $match;
+            } else {
+                $matchsEnCours[] = $match;
+            }
+        }
+        usort($matchsPasses, fn($a, $b) => $b['horaire'] <=> $a['horaire']);
+        usort($matchsFuturs, fn($a, $b) => $a['horaire'] <=> $b['horaire']);
+
+        return $this->render('projeter/projeter.html.twig', [
+            'matchsPasses'  => array_slice($matchsPasses, 0, 2),
+            'matchsEnCours' => $matchsEnCours,
+            'matchsFuturs'  => array_slice($matchsFuturs, 0, 2),
+            'competitionId' => $id,
+            'matchs'        => $tousLesMatchs
+        ]);
+    }
+
+
+    #[Route('/matchs/{id}/exportJson', name: 'app_matchs_export_json', methods: ['GET'])]
+    public function exportJsaon(int $id, MatchsRepository $rep, EntityManagerInterface $em, CompetitionRepository $comp)
+    {
+        $fichier = 'exportMatch.json';
+        $f = fopen($fichier, 'w+');
+        $matchs = $rep->trouveEquipesParCompetition($id);
+        $competition = $comp->findOneById($id);
+        $json = "{";
+        $json .= "\"NomCompetition\" : {\"" .  $competition->getNom() . "\":";
+        $json .= "[";
+        foreach ($matchs as $match) {
+            $date_debut = $match["horaire"];
+            if (isset($date_debut)) {
+                $json .= "{";
+                $date_fin = clone $date_debut;
+                $date_fin->modify('+60 minutes');
+                $dtStart = $date_debut->format('d/m/Y à H\hi');
+                $dtEnd = $date_fin->format('d/m/Y à H\hi');
+                $objet = $match["equipeA"] . " VS " . $match["equipeB"];
+                $lieu = $competition->getLieu();
+
+
+                $json .= "\"Equipes\" :\"" . $objet . "\",";
+                $json .= "\"DebutMatch\" : \"" . $dtStart . "\","; //date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+                $json .= "\"FinMatch\" : \"" . $dtEnd . "\","; //date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+
+                $json .= "\"Lieu\" :\"" . $lieu . "\"";
+                $json .= "},";
+            }
+        }
+        $json = substr($json, 0, -1);
+        $json .= "]";
+        $json .= "}}";
+        fputs($f, $json);
+        fclose($f);
+        //Création du fichier
+        $response = new Response($json);
+        $response->headers->set('Content-Type', 'application/json');
+        $response->headers->set('Content-Disposition', 'attachment; filename="exportMatch.json"');
+        return $response;
     }
 }

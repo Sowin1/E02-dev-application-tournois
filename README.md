@@ -29,11 +29,21 @@ git@gitlab-ce.iut.u-bordeaux.fr:timeunier/dev-application-tournois.git
 
 <strong>Ouvrez un terminal dans le dossier du projet `/dev-application-tournois`
 <br/>
-Exécuter la commande </strong> 
+Vous allez maintenant pouvoir lancer le projet avec une commande qui vous permettra de tout installer, puis vous devrez renseigner votre chaîne de connexion à la base.
+<br/>
+Cette commande vous permettra aussi de créer votre premier organisateur,
+vous devrez choisir son mail, nom, prénom et mot de passe.
+<br/>
+Vous devrez aussi choisir si vous voulez configurer le Mailer, si oui vous devrez renseigner un serveur SMTP
+<br/>
+Pour commencer exécutez la commande 
+</strong>
 ```
 ./setup.sh
 ```
-<strong>Sélectionner avec `1` l'option "Tout en un" puis suivait les indications. Cela installera tous les éléments nécessaires</strong>
+<strong>Sélectionner avec `1` l'option "Tout en un" puis suivez les indications</strong>
+
+<strong>Vous pouvez aussi sélectionner `2` si vous souhaitez uniquement installer les dépendances</strong>
 
 > [!caution]
 > Certaines actions peuvent nécessiter un accès en tant que super-utilisateur (sudo)
@@ -47,7 +57,12 @@ Executer la commande </strong>
 ```
 ./setup.sh
 ```
- <strong>Sélectionner <i>Exécuter le projet en mode dev</i> avec le numéro `3`</strong>
+ <strong>Sélectionner <i>Exécuter le projet en mode dev</i> avec le numéro `4`
+ <br/>
+ Cette commande vous permettra de pouvoir faire respecter la norme PSR-12 avec le `1` ou clear le cache avec le `2`
+ </strong>
+
+<strong>Vous pouvez aussi sélectionner le numéro `3` du setup qui lance le serveur symfony et build tailwind</strong>
 
  ---
 
