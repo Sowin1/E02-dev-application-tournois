@@ -10,12 +10,17 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\EquipeRepository;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class InscriptionEquipeControleur extends AbstractController
 {
     #[Route('/inscription/{id}/equipe', name: 'app_inscription_equipe', methods: ['GET', 'POST'])]
-    public function inscrire(Request $request, EntityManagerInterface $entityManager, $id): Response
-    {
+    public function inscrire(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        $id,
+        TranslatorInterface $translator
+    ): Response {
         $equipe = new Equipe();
         $formulaire = $this->createForm(InscriptionEquipeFormType::class, $equipe);
         $formulaire->handleRequest($request);
@@ -24,21 +29,22 @@ final class InscriptionEquipeControleur extends AbstractController
             try {
                 $user = $this->getUser();
                 if (!$user) {
-                    throw new \LogicException('Vous devez être connecté.');
+                    throw new \LogicException($translator->trans('team_registration.error.access_denied'));
                 }
 
                 $jsonMembres = $formulaire->get('membres')->getData();
-                $membresArray = json_decode($jsonMembres, true);
                 $equipe->setUserId($user->getId());
                 $equipe->setCompetitionId((int) $id);
                 $equipe->setSeqId(2);
                 $equipe->setDateCreation(new \DateTimeImmutable());
                 $equipe->setMembres($jsonMembres);
+
                 $entityManager->persist($equipe);
                 $entityManager->flush();
+
                 return $this->redirectToRoute('app_inscription_equipe', ['id' => $id]);
             } catch (\Exception $e) {
-                $this->addFlash('danger', 'Ce nom est déjà réservé pour une autre équipe.');
+                $this->addFlash('danger', $translator->trans('team_registration.error.name_taken'));
             }
         }
 
@@ -73,12 +79,16 @@ final class InscriptionEquipeControleur extends AbstractController
     }
 
     #[Route('/equipe/{id}/modifier', name: 'app_equipe_modifier', methods: ['GET', 'POST'])]
-    public function modifier(Request $request, EntityManagerInterface $entityManager, int $id): Response
-    {
+    public function modifier(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        int $id,
+        TranslatorInterface $translator
+    ): Response {
         $equipe = $entityManager->getRepository(Equipe::class)->find($id);
 
         if (!$equipe) {
-            throw $this->createNotFoundException("Équipe introuvable");
+            throw $this->createNotFoundException($translator->trans('team_registration.error.not_found'));
         }
 
         $formulaire = $this->createForm(InscriptionEquipeFormType::class, $equipe);
@@ -91,12 +101,11 @@ final class InscriptionEquipeControleur extends AbstractController
             try {
                 $entityManager->flush();
             } catch (\Exception $e) {
-                $this->addFlash('danger', "Impossible de modifier :le nom de l'equipe est deja utilisé dans cette compétition");
-                return $this->redirectToRoute(('app_default'));
+                $this->addFlash('danger', $translator->trans('team_registration.error.name_taken_competition'));
+                return $this->redirectToRoute('app_default');
             }
 
-
-            $this->addFlash('success', "Équipe modifiée avec succès !");
+            $this->addFlash('success', $translator->trans('team_registration.flash.edit_success'));
             return $this->redirectToRoute('app_utilisateur_equipe', ['id' => $equipe->getUserId()]);
         }
 

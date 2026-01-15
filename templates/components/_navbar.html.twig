@@ -38,18 +38,18 @@
 										         bg-white/90 backdrop-blur shadow-xl ring-1 ring-black/10">
 				<ul class="p-2 text-sm font-semibold text-slate-800">
 					<li>
-						<a href="#" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
+						<a href="{{ path('app_changer_langue', {'langage': 'fr'}) }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
 							🇫🇷 {{ 'nav.language.french'|trans }}
 						</a>
 					</li>
 					<li>
-						<a href="#" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 
+						<a href="{{ path('app_changer_langue', {'langage': 'en'}) }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 
 						 transition">
 							🇬🇧 {{ 'nav.language.english'|trans }}
 						</a>
 					</li>
 					<li>
-						<a href="#" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
+						<a href="{{ path('app_changer_langue', {'langage': 'en'}) }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
 							🇪🇸 {{ 'nav.language.spanish'|trans }}
 						</a>
 					</li>
