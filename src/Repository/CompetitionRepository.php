@@ -2,20 +2,20 @@
 
 namespace App\Repository;
 
-use App\Entity\TCOMPETITIONCPT;
+use App\Entity\Competition;
 use App\Entity\Equipe;
 use Doctrine\ORM\Query;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<TCOMPETITIONCPT>
+ * @extends ServiceEntityRepository<Competition>
  */
-class TCOMPETITIONCPTRepository extends ServiceEntityRepository
+class CompetitionRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, TCOMPETITIONCPT::class);
+        parent::__construct($registry, Competition::class);
     }
 
     //    /**
@@ -43,7 +43,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
     //        ;
     //    }
     /**
-     * @return TCompetitionCPT[]
+     * @return Competition[]
      */
     public function getAll(): array
     {
@@ -53,7 +53,7 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findOneById($Id): ?TCOMPETITIONCPT
+    public function findOneById($Id): ?Competition
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.id = :id')
@@ -110,48 +110,99 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
         return array_values($data);
     }
 
-    public function countCompetitionsByName(string $q): int
+    public function countCompetitionsByName(string $q, string $status = 'all'): int
     {
         $qb = $this->createQueryBuilder('c')
-            ->select('COUNT(c.id)');
+        ->select('COUNT(c.id)');
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
             ->setParameter('q', $q . '%');
         }
 
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
+        }
+
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
-    public function countCompetitionsByNameByOrga(string $q, int $id): int
+    public function countCompetitionsByNameByOrga(string $q, int $id, string $status = 'all'): int
     {
         $qb = $this->createQueryBuilder('c')
             ->select('COUNT(c.id)');
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q . '%');
+                ->setParameter('q', $q . '%');
         }
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
 
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
+        }
+
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
-    public function findCompetitionsByName(string $q, int $limit, int $offset): array
+    public function findCompetitionsByName(string $q, string $status = 'all', int $limit = 10, int $offset = 0): array
     {
         $qb = $this->createQueryBuilder('c')
-            ->orderBy('c.id', 'DESC')
+            ->addSelect(
+                "(CASE 
+                    WHEN c.dateDebut <= CURRENT_DATE() AND c.dateFin >= CURRENT_DATE() THEN 1
+                    WHEN c.dateDebut > CURRENT_DATE() THEN 2
+                    ELSE 3
+                END) AS HIDDEN competitionStatus"
+            )
+            ->orderBy('competitionStatus', 'ASC')
+            ->addOrderBy('c.dateDebut', 'ASC')
             ->setMaxResults($limit)
             ->setFirstResult($offset);
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
             ->setParameter('q', $q . '%');
+        }
+
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
         }
 
         return $qb->getQuery()->getResult();
     }
-    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id)
+
+    public function findCompetitionsByNameByCreateur(string $q, int $limit, int $offset, int $id, string $status = 'all')
     {
         $qb = $this->createQueryBuilder('c')
             ->orderBy('c.id', 'DESC')
@@ -160,10 +211,24 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
 
         if ($q !== '') {
             $qb->andWhere('c.nom LIKE :q')
-            ->setParameter('q', $q . '%');
+                ->setParameter('q', $q . '%');
         }
         $qb->andWhere('c.idUTL = :id')
             ->setParameter('id', $id);
+
+        $today = new \DateTimeImmutable('today');
+
+        if ($status === 'upcoming') {
+            $qb->andWhere('c.dateDebut > :today');
+        } elseif ($status === 'ongoing') {
+            $qb->andWhere('c.dateDebut <= :today AND c.dateFin >= :today');
+        } elseif ($status === 'finished') {
+            $qb->andWhere('c.dateFin < :today');
+        }
+
+        if ($status !== 'all') {
+            $qb->setParameter('today', $today);
+        }
 
         return $qb->getQuery()->getResult();
     }
@@ -174,6 +239,14 @@ class TCOMPETITIONCPTRepository extends ServiceEntityRepository
             ->join('c.equipes', 'e')
             ->where('e.id = :equipeId')
             ->setParameter('equipeId', $equipeId)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    public function getAllByDate()
+    {
+        return $this->createQueryBuilder('c')
+            ->orderBy('c.dateDebut', 'ASC')
             ->getQuery()
             ->getOneOrNullResult();
     }

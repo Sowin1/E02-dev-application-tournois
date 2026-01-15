@@ -4,11 +4,10 @@ namespace App\Controller;
 
 use App\Entity\Competition;
 use App\Entity\Equipe;
-use App\Entity\TCOMPETITIONCPT;
 use App\Entity\User;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
-use App\Repository\TCOMPETITIONCPTRepository;
+use App\Repository\UserRepository;
 use PharIo\Manifest\Email;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,12 +15,13 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 
-final class CompetitionController extends AbstractController
+final class CompetitionControleur extends AbstractController
 {
     #[Route('/competition', name: 'app_competition')]
     public function index(
         Request $request,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
+        UserRepository $userRepository,
         EquipeRepository $equipeRepository
     ): Response {
         $q = trim($request->query->get('q', ''));
@@ -30,8 +30,9 @@ final class CompetitionController extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $limit = 10;
         $offset = ($page - 1) * $limit;
+        $status = $request->query->get('status', 'all');
 
-        $total = $competitionRepository->countCompetitionsByName($q);
+        $total = $competitionRepository->countCompetitionsByName($q, $status);
         $pages = (int) ceil($total / $limit);
 
         if ($pages > 0 && $page > $pages) {
@@ -39,7 +40,7 @@ final class CompetitionController extends AbstractController
             $offset = ($page - 1) * $limit;
         }
 
-        $competitions = $competitionRepository->findCompetitionsByName($q, $limit, $offset);
+        $competitions = $competitionRepository->findCompetitionsByName($q, $status, $limit, $offset);
 
         $equipes = $equipeRepository->getAll();
 
@@ -48,19 +49,26 @@ final class CompetitionController extends AbstractController
             $equipe->membresArray = $membres ?? [];
         }
 
+        $users = [];
+        foreach ($equipes as $equipe) {
+            $users[$equipe->getId()] = $userRepository->find($equipe->getUserId());
+        }
+
         return $this->render('competition/index.html.twig', [
             'competitions' => $competitions,
             'equipes' => $equipeRepository->getAll(),
+            'users' => $users,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
             'q' => $q,
             'field' => $field,
+            'status' => $status,
         ]);
     }
 
-    #[Route('/competition/{id}/edit', name: 'app_competition_edit')]
-    public function edit(int $id, TCOMPETITIONCPTRepository $repo)
+    #[Route('/competition/{id}/modifier', name: 'app_competition_modifier')]
+    public function modifier(int $id, CompetitionRepository $repo)
     {
         $competition = $repo->findOneById($id);
 
@@ -68,15 +76,15 @@ final class CompetitionController extends AbstractController
             throw $this->createNotFoundException('Compétition introuvable');
         }
 
-        return $this->render('competition/edit.html.twig', [
+        return $this->render('competition/modifier.html.twig', [
             'competition' => $competition,
         ]);
     }
-    #[Route('/competition/{id}/update', name: 'app_competition_update', methods: ['POST'])]
-    public function update(
+    #[Route('/competition/{id}/enregistrerModif', name: 'app_competition_enregistrerModif', methods: ['POST'])]
+    public function enregistrerModif(
         int $id,
         Request $request,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
         $competition = $competitionRepository->findOneById($id);
@@ -88,13 +96,17 @@ final class CompetitionController extends AbstractController
             $competition->setNom($request->request->get('nom'));
             $competition->setDescription($request->request->get('description'));
             $competition->setLieu($request->request->get('lieu'));
+            $competition->setNbTerrain((int)$request->request->get('nbTerrains'));
             $competition->setDateDebut(
                 new \DateTime($request->request->get('dateDebut'))
+            );
+            $competition->setDateFin(
+                new \DateTime($request->request->get('dateFin'))
             );
             $em->flush();
         } catch (\Exception $e) {
             $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
-            return $this->redirectToRoute('app_competition_edit', [
+            return $this->redirectToRoute('app_competition_modifier', [
                 'id' => $id
             ]);
         }
@@ -106,8 +118,8 @@ final class CompetitionController extends AbstractController
     {
         return $this->render('competition/nouvelle.html.twig');
     }
-    #[Route('/competition/create', name: 'app_competition_enregistrerCompetition', methods: ['POST'])]
-    public function create(
+    #[Route('/competition/creer', name: 'app_competition_enregistrerCompetition', methods: ['POST'])]
+    public function creer(
         Request $request,
         EntityManagerInterface $em
     ): Response {
@@ -117,20 +129,22 @@ final class CompetitionController extends AbstractController
         $lieu = $request->request->get('lieu');
         $dateDebut = $request->request->get('dateDebut');
         $dateFin = $request->request->get('dateFin');
+        $nbTerrain = $request->request->get('nbTerrain');
 
-        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin) {
+        if (!$nom || !$description || !$lieu || !$dateDebut || !$dateFin || !$nbTerrain) {
             throw new \InvalidArgumentException('Tous les champs sont obligatoires.');
         }
 
         try {
             $id = $user->getId();
-            $competition = new TCOMPETITIONCPT();
+            $competition = new Competition();
             $competition->setNom($nom);
             $competition->setDescription($description);
             $competition->setLieu($lieu);
             $competition->setDateDebut(new \DateTime($dateDebut));
             $competition->setDateFin(new \DateTime($dateFin));
             $competition->setUTLId($id);
+            $competition->setNbTerrain((int)$nbTerrain);
 
             $em->persist($competition);
             $em->flush();
@@ -138,13 +152,12 @@ final class CompetitionController extends AbstractController
             $this->addFlash('danger', 'Nom d\'équipe déjà pris ou date de début supérieure à celle de fin');
             return $this->redirectToRoute('app_competition_nouvelle');
         }
-
         return $this->redirectToRoute('app_competition');
     }
-    #[Route('/competition/delete/{id}', name: 'app_competition_supprimer')]
-    public function delete(
+    #[Route('/competition/supprimer/{id}', name: 'app_competition_supprimer')]
+    public function supprimer(
         int $id,
-        TCOMPETITIONCPTRepository $competitionRepository,
+        CompetitionRepository $competitionRepository,
         EntityManagerInterface $em
     ): Response {
 
@@ -162,7 +175,7 @@ final class CompetitionController extends AbstractController
 
         $em->remove($competition);
         try {
-                $em->flush();
+            $em->flush();
         } catch (\Exception $e) {
             $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
             return $this->redirectToRoute(('app_default'));
@@ -171,7 +184,7 @@ final class CompetitionController extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
-    public function versGestionInscription(int $id, TCOMPETITIONCPTRepository $competitionRepository)
+    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository)
     {
         return $this->render('inscription_equipe/gestionInscr.html.twig', [
             'equipes' => $competitionRepository->findCompetionInscription($id)
@@ -198,7 +211,7 @@ final class CompetitionController extends AbstractController
             }
         }
         try {
-                $entityManager->flush();
+            $entityManager->flush();
         } catch (\Exception $e) {
             $this->addFlash('danger', "Impossible de s'enregister : le nom de compétition est deja utilisé ou les dates ne sont pas correctes");
             return $this->redirectToRoute(('app_default'));
@@ -207,7 +220,7 @@ final class CompetitionController extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/mesCompetitions', name: 'app_competition_organisateur_competition')]
-    public function getMesCompetitions(Request $request, TCOMPETITIONCPTRepository $competitionRepository, EquipeRepository $equipeRepository): Response
+    public function getMesCompetitions(Request $request, CompetitionRepository $competitionRepository, EquipeRepository $equipeRepository): Response
     {
         $q = trim($request->query->get('q', ''));
         $field = $request->query->get('field', 'all');
@@ -220,37 +233,51 @@ final class CompetitionController extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $limit = 10;
         $offset = ($page - 1) * $limit;
+        $status = $request->query->get('status', 'all');
 
-        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id);
+        $total = $competitionRepository->countCompetitionsByNameByOrga($q, $id, $status);
         $pages = (int) ceil($total / $limit);
+        $etat = $request->query->get('etat', 'all');
 
         if ($pages > 0 && $page > $pages) {
             $page = $pages;
             $offset = ($page - 1) * $limit;
         }
 
-        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id);
+        $competitions = $competitionRepository->findCompetitionsByNameByCreateur($q, $limit, $offset, $id, $status);
 
         $equipes = $equipeRepository->getAll();
+        $equipesFiltrees = array_filter($equipes, function ($equipe) use ($etat) {
+            $seq = $equipe->getSeqId();
 
-        foreach ($equipes as $equipe) {
+            return match ($etat) {
+                'accepted' => $seq === 1,
+                'pending'  => $seq === 2 || $seq === null,
+                'refused'  => $seq === 3,
+                default    => true,
+            };
+        });
+
+        foreach ($equipesFiltrees as $equipe) {
             $membres = json_decode($equipe->getMembres(), true);
             $equipe->membresArray = $membres ?? [];
         }
 
         return $this->render('competition/mesCompetitions.html.twig', [
             'competitions' => $competitions,
-            'equipes' => $equipeRepository->getAll(),
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
             'q' => $q,
             'field' => $field,
+            'status' => $status,
         ]);
     }
 
     #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
-    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, TCOMPETITIONCPTRepository $competitionRepo, EquipeRepository $equipeRepo): Response
+    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo): Response
     {
         $equipe = $em->getRepository(Equipe::class)->find($equipeId);
         if (!$equipe) {

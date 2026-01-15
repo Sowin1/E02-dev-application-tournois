@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 
-class ListeUtilisateursController extends AbstractController
+class ListeUtilisateursControleur extends AbstractController
 {
     #[Route('/utilisateurs', name: 'app_liste_utilisateurs')]
     public function index(Request $request, UserRepository $userRepository): Response

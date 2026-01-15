@@ -2,13 +2,13 @@
 
 namespace App\Entity;
 
-use App\Repository\TCOMPETITIONCPTRepository;
+use App\Repository\CompetitionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: TCOMPETITIONCPTRepository::class)]
+#[ORM\Entity(repositoryClass: CompetitionRepository::class)]
 #[ORM\Table(name: 'T_COMPETITION_CPT')]
-class TCOMPETITIONCPT
+class Competition
 {
     #[ORM\Column(name: 'CPT_Nom', length: 255)]
     private ?string $nom = null;
@@ -32,6 +32,16 @@ class TCOMPETITIONCPT
     #[ORM\Column(name: 'UTL_Id')]
     private ?int $idUTL = null;
 
+    #[ORM\Column(name: 'CPT_NbMaxEquipesBracket', type: 'integer')]
+    private int $nbEquipesMaxBracket = 0;
+
+    #[ORM\Column(name: 'CPT_NbTerrain', type: 'integer')]
+    private int $nbTerrain = 1;
+    #[ORM\Column(name: 'CPT_PetiteFinale', type: 'boolean')]
+    private bool $petiteFinale = false;
+
+    #[ORM\Column(name: 'CPT_ArbreGenere', type: 'boolean')]
+    private bool $arbreGenere = false;
 
     public function getNom(): ?string
     {
@@ -88,13 +98,12 @@ class TCOMPETITIONCPT
 
         return $this;
     }
+
     public function __tostring()
     {
-        // Format the dates safely, default to empty string if null
         $debut = $this->dateDebut?->format('Y-m-d') ?? '';
-        $fin   = $this->dateFin?->format('Y-m-d') ?? '';
+        $fin = $this->dateFin?->format('Y-m-d') ?? '';
 
-        // Build a string representation of your entity
         return sprintf(
             '%s (%s - %s) at %s',
             $this->nom ?? '',
@@ -125,6 +134,50 @@ class TCOMPETITIONCPT
     public function setUTLId(int $idUTL): static
     {
         $this->idUTL = $idUTL;
+        return $this;
+    }
+
+    public function getNbEquipesMaxBracket(): int
+    {
+        return $this->nbEquipesMaxBracket;
+    }
+
+    public function setNbEquipesMaxBracket(int $nbEquipesMaxBracket): self
+    {
+        $this->nbEquipesMaxBracket = $nbEquipesMaxBracket;
+        return $this;
+    }
+
+    public function isPetiteFinale(): bool
+    {
+        return $this->petiteFinale;
+    }
+    public function setPetiteFinale(bool $petiteFinale): self
+    {
+        $this->petiteFinale = $petiteFinale;
+        return $this;
+    }
+
+    public function isArbreGenere(): bool
+    {
+        return $this->arbreGenere;
+    }
+
+    public function setArbreGenere(bool $arbreGenere): self
+    {
+        $this->arbreGenere = $arbreGenere;
+        return $this;
+    }
+
+    public function getNbTerrain(): ?int
+    {
+        return $this->nbTerrain;
+    }
+
+    public function setNbTerrain(?int $nbTerrain): static
+    {
+        $this->nbTerrain = $nbTerrain;
+
         return $this;
     }
 }

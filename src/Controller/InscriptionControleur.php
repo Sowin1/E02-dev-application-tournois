@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Form\FormError;
 
-final class InscriptionController extends AbstractController
+final class InscriptionControleur extends AbstractController
 {
     #[Route('/inscription', name: 'app_inscription')]
     public function inscrire(Request $requete, UserPasswordHasherInterface $HasherMdpUtilisateur, Security $securite, EntityManagerInterface $entiteManager): Response
@@ -31,8 +31,10 @@ final class InscriptionController extends AbstractController
                 $entiteManager->flush();
                 return $this->redirectToRoute('app_connexion');
             } catch (\Exception $e) {
-                $this->addFlash('danger', 'Un utilisateur a déjà pris cette adresse mail. Veuillez en choisir une autre.');
+                $this->addFlash('danger', "Impossible de s'enregister : l'Email est deja utilisé");
+                return $this->redirectToRoute(('app_default'));
             }
+                        return $this->redirectToRoute('app_connexion');
         }
         return $this->render('inscription/index.html.twig', [
             'FormulaireInscription' => $formulaire

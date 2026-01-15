@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class InscriptionEquipeController extends AbstractController
+final class InscriptionEquipeControleur extends AbstractController
 {
     #[Route('/inscription/{id}/equipe', name: 'app_inscription_equipe', methods: ['GET', 'POST'])]
     public function inscrire(Request $request, EntityManagerInterface $entityManager, $id): Response

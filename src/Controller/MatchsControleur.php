@@ -2,20 +2,30 @@
 
 namespace App\Controller;
 
+use App\Repository\CompetitionRepository;
+use App\Repository\EquipeRepository;
+use App\Entity\Competition;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 
-final class MatchsController extends AbstractController
+use function PHPUnit\Framework\matches;
+
+final class MatchsControleur extends AbstractController
 {
     #[Route('/matchs/{competitionId}', name: 'app_matchs', methods: ['GET'])]
-    public function tousLesMatchs(int $competitionId, MatchsRepository $rep): Response
-    {
+    public function tousLesMatchs(
+        int $competitionId,
+        MatchsRepository $rep,
+        CompetitionRepository $competitionRepository,
+        EntityManagerInterface $em
+    ): Response {
         $matchs = $rep->trouveEquipesParCompetition($competitionId);
         $classement = [];
         $pointsA = 0;
@@ -117,12 +127,101 @@ final class MatchsController extends AbstractController
             return 0;
         });
 
+        $competitionRepo = $competitionRepository->findOneById($competitionId);
+
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
             'classement' => $classement,
+            'competition' => $competitionRepo
         ]);
     }
+
+    #[Route('/matchs/{competitionId}/scores/update-all', name: 'app_scores_maj_all', methods: ['POST'])]
+    public function updateAllScores(
+        int $competitionId,
+        Request $request,
+        MatchsRepository $matchRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $scores = $request->request->all('scores');
+
+        if (!$scores) {
+            $this->addFlash('danger', 'Aucun score à enregistrer.');
+            return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
+        }
+
+        $updated = 0;
+
+        foreach ($scores as $matchId => $data) {
+            $match = $matchRepo->find((int) $matchId);
+            if (!$match) {
+                continue;
+            }
+
+            $scoreA = isset($data['scoreA']) ? (int) $data['scoreA'] : 0;
+            $scoreB = isset($data['scoreB']) ? (int) $data['scoreB'] : 0;
+
+            $match->setScore($scoreA . '-' . $scoreB);
+            $updated++;
+        }
+
+        $em->flush();
+        $this->addFlash('success', $updated . ' score(s) enregistré(s) ');
+
+        return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
+    }
+
+
+
+    #[Route('/matchs/{competitionId}/terminer-tout', name: 'app_matchs_terminer_tout', methods: ['POST'])]
+    public function terminerTout(
+        int $competitionId,
+        EntityManagerInterface $em,
+        MatchsRepository $matchRepo
+    ): Response {
+
+        $TERMINED_STATUS = 3;
+
+
+        $matchs = $matchRepo->findBy(['competitionId' => $competitionId]);
+
+        if (!$matchs) {
+            $this->addFlash('danger', "Aucun match trouvé pour cette compétition");
+            return $this->redirectToRoute('app_matchs', [
+                'competitionId' => $competitionId
+            ]);
+        }
+
+        $updated = 0;
+
+        foreach ($matchs as $match) {
+            if ($match->getStatusMatchId() === $TERMINED_STATUS) {
+                continue;
+            }
+
+            $match->setStatusMatchId($TERMINED_STATUS);
+            $updated++;
+        }
+
+        try {
+            $em->flush();
+            $this->addFlash('success', $updated . ' match(s) terminé(s)');
+        } catch (\Exception $e) {
+            $this->addFlash('danger', "Impossible de terminer tous les matchs");
+            return $this->redirectToRoute('app_default');
+        }
+
+        return $this->redirectToRoute('app_matchs', [
+            'competitionId' => $competitionId
+        ]);
+    }
+
+
+
+
+
+
 
 
     #[Route('/matchs/{competitionId}/generer', name: 'app_matchs_generer')]
@@ -142,6 +241,8 @@ final class MatchsController extends AbstractController
         if (count($equipes) < 2) {
             return new Response("Pas assez d'équipes pour générer des matchs");
         }
+        $competition = $em->getRepository(Competition::class)->find($competitionId);
+        $nbTerrains = $competition->getNbTerrain();
         $anciensMatchs = $em->getRepository(Matchs::class)
             ->findBy(['competitionId' => $competitionId]);
         foreach ($anciensMatchs as $match) {
@@ -162,11 +263,12 @@ final class MatchsController extends AbstractController
                 $match->setScore('0-0');
                 $match->setCommentaire('');
                 $em->persist($match);
+                $match->setTerrain(random_int(1, $nbTerrains));
             }
         }
         try {
             $em->flush();
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->addFlash('danger', 'Génération des matchs impossible');
         }
 
@@ -300,8 +402,12 @@ final class MatchsController extends AbstractController
         ]);
     }
     #[Route('/matchs/{id}/terminer', name: 'app_match_terminer', methods: ['POST'])]
-    public function terminerMatch(int $id, EntityManagerInterface $em): Response
-    {
+    public function terminerMatch(
+        int $id,
+        EntityManagerInterface $em,
+        MatchsRepository $matchsRepository,
+        CompetitionRepository $competitionRepository
+    ): Response {
         $match = $em->getRepository(Matchs::class)->find($id);
 
         if (!$match) {
@@ -348,10 +454,13 @@ final class MatchsController extends AbstractController
         int $competitionId,
         Request $request,
         EntityManagerInterface $em,
-        MatchsRepository $matchsRepository
+        MatchsRepository $matchsRepository,
+        CompetitionRepository $competitionRepository
     ): Response {
-
         $matchs = $matchsRepository->trouveEquipesParCompetition($competitionId);
+        $competition = $competitionRepository->find($competitionId);
+        $nbTerrains = $competition ? $competition->getNbTerrain() : 1;
+
         $heureDebut = $request->request->get('heureDebut');
         $heureFin = $request->request->get('heureFin');
         $dureeSaisie = (int) $request->request->get('duree');
@@ -362,28 +471,36 @@ final class MatchsController extends AbstractController
         }
 
         $dateJour = (new \DateTimeImmutable('today'))->format('Y-m-d');
-        $horaire = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureDebut . ':00');
-        $fin = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureFin . ':00');
+        $finLimite = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureFin . ':00');
+        $disponibiliteTerrains = [];
+        for ($t = 1; $t <= $nbTerrains; $t++) {
+            $disponibiliteTerrains[$t] = \DateTime::createFromFormat('Y-m-d H:i:s', $dateJour . ' ' . $heureDebut . ':00');
+        }
 
         foreach ($matchs as &$m) {
             if ($m['statusA'] == 1 && $m['statusB'] == 1) {
-                if ($horaire > $fin) {
+                $numTerrain = (int) $m['terrain'];
+                if (!isset($disponibiliteTerrains[$numTerrain])) {
+                    $numTerrain = 1;
+                }
+                $horairePourCeMatch = clone $disponibiliteTerrains[$numTerrain];
+                if ($horairePourCeMatch > $finLimite) {
                     $m['horaireGenere'] = null;
                     continue;
                 }
-                $m['horaireGenere'] = clone $horaire;
-                $horaire->modify("+{$duree} minutes");
+                $m['horaireGenere'] = $horairePourCeMatch;
+                $disponibiliteTerrains[$numTerrain]->modify("+{$duree} minutes");
             } else {
                 $m['horaireGenere'] = null;
             }
         }
+
         return $this->render('matchs/horaire.html.twig', [
             'matchs' => $matchs,
             'competitionId' => $competitionId,
             'horaireGenere' => true,
         ]);
     }
-
 
     #[Route('/matchs/{competitionId}/horaire', name: 'app_match_horaire', methods: ['GET'])]
     public function horaires(
@@ -418,7 +535,7 @@ final class MatchsController extends AbstractController
                 $em->persist($match);
                 $em->flush();
             } catch (\Exception $e) {
-                $this->addFlash('danger', 'Impossible de sauvegarder : un autre match est déjà prévu à cette heure précise.');
+                $this->addFlash('danger', 'Impossible de sauvegarder : un autre match est déjà prévu sur ce terrain à cette heure précise.');
             }
         }
         return $this->redirectToRoute('app_matchs', [
@@ -451,5 +568,292 @@ final class MatchsController extends AbstractController
             $this->addFlash('danger', '2 matchs ne peuvent pas avoir exactement la même heure.');
         }
         return $this->redirectToRoute('app_matchs', ['competitionId' => $competitionId]);
+    }
+
+    #[Route('/matchs/{competitionId}/parametres', name: 'app_matchs_parametres')]
+    public function parametresBracket(
+        int $competitionId,
+        CompetitionRepository $competitionRepository,
+        EquipeRepository $equipeRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_competition');
+        } elseif ($user->getRole() != 1) {
+            return $this->redirectToRoute('app_competition');
+        }
+
+        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $petiteFinale = $competitionRepo->isPetiteFinale();
+        $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
+        $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
+        try {
+            $em->flush();
+        } catch (\Exception $e) {
+            $this->addFlash('danger', 'Impossible de modifier les paramètres du tournois');
+        }
+
+        return $this->render('matchs/parametres.html.twig', [
+            'competition' => $competitionRepo,
+            'nbEquipes' => $nbEquipes,
+            'nbEquipesMaxBracket' => $nbEquipesMaxBracket,
+            'petiteFinale' => $petiteFinale
+        ]);
+    }
+
+    #[Route('/competition/{competitionId}/miseAJourBracket', name: 'app_competition_mise_a_jour_bracket', methods: ['POST'])]
+    public function miseAJourBracket(int $competitionId, Request $request, EntityManagerInterface $em)
+    {
+        $competition = $em->getRepository(Competition::class)->find($competitionId);
+
+        if (!$competition) {
+            throw $this->createNotFoundException('Compétition introuvable');
+        }
+        $nbEquipesMax = (int) $request->request->get('nbEquipesMax', 0);
+        $competition->setNbEquipesMaxBracket($nbEquipesMax);
+        $em->flush();
+
+        $this->addFlash('success', 'Format du tournoi mis à jour ');
+        return $this->redirectToRoute('app_matchs_parametres', ['competitionId' => $competitionId]);
+    }
+
+    private function genererArbre(
+        Competition $competition,
+        array $classement,
+        EntityManagerInterface $em
+    ): void {
+        $statutsAcceptees = [1];
+        $equipesClassees = [];
+        foreach ($classement as $nomEquipe => $data) {
+            $equipe = $em->getRepository(Equipe::class)->findOneBy([
+                'nom' => $nomEquipe,
+                'competitionId' => $competition->getId()
+            ]);
+
+            if ($equipe && in_array($equipe->getSeqId(), $statutsAcceptees)) {
+                $equipesClassees[] = $equipe->getId();
+            }
+        }
+
+        $nbEquipes = count($equipesClassees);
+        $nbBracket = $competition->getNbEquipesMaxBracket();
+
+        if ($nbEquipes < $nbBracket || $nbBracket == 0) {
+            $this->addFlash('danger', "Génération impossible : seulement $nbEquipes équipes acceptées pour un bracket de $nbBracket.");
+            return;
+        }
+        $genererTour = function (array $equipes, string $type) {
+            $res = [];
+            $nb = count($equipes);
+            for ($i = 0; $i < $nb / 2; $i++) {
+                $res[] = ['A' => $equipes[$i], 'B' => $equipes[$nb - 1 - $i], 'type' => $type];
+            }
+            return $res;
+        };
+
+        $matchs = [];
+        $currentEquipes = $equipesClassees;
+        $tourTypes = match ($nbBracket) {
+            4 => ['DEMI', 'FINALE'],
+            8 => ['QUART', 'DEMI', 'FINALE'],
+            16 => ['HUITIEME', 'QUART', 'DEMI', 'FINALE'],
+            32 => ['SEIZIEME', 'HUITIEME', 'QUART', 'DEMI', 'FINALE'],
+            default => [],
+        };
+
+        if (empty($tourTypes)) {
+            $this->addFlash('danger', "Bracket non supporté : $nbBracket équipes.");
+            return;
+        }
+
+        foreach ($tourTypes as $type) {
+            $matchsTour = $genererTour($currentEquipes, $type);
+            $matchs = array_merge($matchs, $matchsTour);
+            $currentEquipes = [];
+            foreach ($matchsTour as $m) {
+                $currentEquipes[] = $m['A'];
+            }
+            if ($type === 'DEMI' && $competition->isPetiteFinale()) {
+                $petiteFinaleMatch = [
+                    'A' => $matchsTour[0]['B'],
+                    'B' => $matchsTour[1]['B'],
+                    'type' => 'PETITE'
+                ];
+                $matchs[] = $petiteFinaleMatch;
+            }
+        }
+        $anciensMatchs = $em->getRepository(Matchs::class)
+            ->findBy(['competitionId' => $competition->getId()]);
+        foreach ($anciensMatchs as $match) {
+            $em->remove($match);
+        }
+        $em->flush();
+        foreach ($matchs as $m) {
+            if (!isset($m['A']) || !isset($m['B'])) {
+                continue;
+            }
+
+            $match = new Matchs();
+            $match->setCompetitionId($competition->getId());
+            $match->setEquipeAId($m['A']);
+            $match->setEquipeBId($m['B']);
+            $match->setScore('0-0');
+            $match->setStatusMatchId(1);
+            $match->setCommentaire($m['type']);
+            $match->setForfaitEquipeA(0);
+            $match->setForfaitEquipeB(0);
+            $em->persist($match);
+        }
+        $competition->setArbreGenere(true);
+        $em->flush();
+
+        $this->addFlash('success', "L'arbre de la phase finale a été généré avec succès !");
+    }
+
+    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST', 'GET'])]
+    public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
+    {
+        $fichier = 'monfichier.ics';
+        $f = fopen($fichier, 'w+');
+        $matchs = $rep->trouveEquipesParCompetition($id);
+        $equipes = $em->getRepository(Equipe::class)
+            ->findBy(['competitionId' => $id]);
+        $ics = "BEGIN:VCALENDAR\n";
+        $ics .= "VERSION:2.0\n";
+        $ics .= "PRODID:-//hacksw/handcal//NONSGML v1.0//EN\n";
+
+        $ics .= "X-WR-TIMEZONE:Europe/Paris\n";
+        foreach ($matchs as $match) {
+            $date_debut = $match["horaire"];
+            if (isset($date_debut)) {
+                $date_fin = clone $date_debut;
+                $date_fin->modify('+60 minutes');
+                $dtStart = $date_debut->format('Ymd\THis');
+                $dtEnd = $date_fin->format('Ymd\THis');
+                $objet = $match["equipeA"] . " VS " . $match["equipeB"];
+                $lieu = "IUT";
+                $details = $match["equipeA"] . " VS " . $match["equipeB"];
+
+                //Evenèment au format ICS
+                $ics .= "BEGIN:VEVENT\n";
+                $ics .= "DTSTART:" . $dtStart . "\n"; //date(DATE_ATOM,$date_debut).date('Ymd',$date_debut)."T".date('His',$date_debut)
+                $ics .= "DTEND:" . $dtEnd . "\n"; //date(DATE_ATOM,$date_fin) date('Ymd',$date_fin)."T".date('His',$date_fin).
+                $ics .= "SUMMARY:" . $objet . "\n";
+                $ics .= "LOCATION:" . $lieu . "\n";
+                $ics .= "DESCRIPTION:" . $details . "\n";
+                $ics .= "END:VEVENT\n";
+            }
+        }
+        $ics .= "END:VCALENDAR\n";
+        fputs($f, $ics);
+        fclose($f);
+        //Création du fichier
+        $response = new Response($ics);
+        $response->headers->set('Content-Type', 'text/calendar');
+        $response->headers->set('Content-Disposition', 'attachment; filename="calendrier_matchs.ics"');
+        return $response;
+    }
+
+    #[Route('/competition/{competitionId}/classement', name: 'app_competition_classement', methods: ['POST', 'GET'])]
+    public function classementCompetition(int $competitionId, MatchsRepository $rep, CompetitionRepository $competitionRepository): Response
+    {
+        $matchs = $rep->trouveEquipesParCompetition($competitionId);
+        $classement = [];
+        foreach ($matchs as $m) {
+            if ($m['statusA'] != 1 || $m['statusB'] != 1) {
+                continue;
+            }
+            if ($m['statusMatchId'] != 3) {
+                continue;
+            }
+
+            if (!isset($classement[$m['equipeA']])) {
+                $classement[$m['equipeA']] = [
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0,
+                    'dateCreation' => $m['dateA']
+                ];
+            }
+            if (!isset($classement[$m['equipeB']])) {
+                $classement[$m['equipeB']] = [
+                    'points' => 0,
+                    'matchs' => 0,
+                    'bp' => 0,
+                    'bc' => 0,
+                    'diff' => 0,
+                    'dateCreation' => $m['dateB']
+                ];
+            }
+
+            $pointsA = 0;
+            $pointsB = 0;
+            if ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 0) {
+                $pointsA = -30;
+                $classement[$m['equipeB']]['matchs']--;
+            } elseif ($m['forfaitEquipeB'] == 1 && $m['forfaitEquipeA'] == 0) {
+                $pointsB = -30;
+                $classement[$m['equipeA']]['matchs']--;
+            } elseif ($m['forfaitEquipeA'] == 1 && $m['forfaitEquipeB'] == 1) {
+                $pointsA = -30;
+                $pointsB = -30;
+            } else {
+                $scoreA = $m['scoreA'];
+                $scoreB = $m['scoreB'];
+
+                $classement[$m['equipeA']]['bp'] += $scoreA;
+                $classement[$m['equipeA']]['bc'] += $scoreB;
+                $classement[$m['equipeB']]['bp'] += $scoreB;
+                $classement[$m['equipeB']]['bc'] += $scoreA;
+
+                if ($scoreA > $scoreB) {
+                    $pointsA = 100;
+                    $pointsB = 0;
+                } elseif ($scoreA < $scoreB) {
+                    $pointsA = 0;
+                    $pointsB = 100;
+                } else {
+                    $pointsA = 30;
+                    $pointsB = 30;
+                }
+            }
+
+            $classement[$m['equipeA']]['points'] += $pointsA;
+            $classement[$m['equipeA']]['matchs']++;
+            $classement[$m['equipeB']]['points'] += $pointsB;
+            $classement[$m['equipeB']]['matchs']++;
+        }
+
+        foreach ($classement as &$data) {
+            $data['diff'] = $data['bp'] - $data['bc'];
+            $data['moyenne'] = $data['matchs'] > 0 ? round($data['points'] / $data['matchs'], 2) : 0;
+        }
+
+        uasort($classement, function ($a, $b) {
+            if ($a['points'] !== $b['points']) {
+                return $a['points'] > $b['points'] ? -1 : 1;
+            }
+            if ($a['diff'] !== $b['diff']) {
+                return $a['diff'] > $b['diff'] ? -1 : 1;
+            }
+            if ($a['bp'] !== $b['bp']) {
+                return $a['bp'] > $b['bp'] ? -1 : 1;
+            }
+            if ($a['dateCreation'] !== $b['dateCreation']) {
+                return $a['dateCreation'] < $b['dateCreation'] ? -1 : 1;
+            }
+            return 0;
+        });
+
+        $competition = $competitionRepository->findOneById($competitionId);
+
+        return $this->render('matchs/classement.html.twig', [
+            'competitionId' => $competitionId,
+            'classement' => $classement,
+            'competition' => $competition,
+        ]);
     }
 }

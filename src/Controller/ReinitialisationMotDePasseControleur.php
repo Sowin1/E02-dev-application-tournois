@@ -16,7 +16,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/motdepasse')]
-class ReinitialisationMotDePasseController extends AbstractController
+class ReinitialisationMotDePasseControleur extends AbstractController
 {
     public function __construct(
         private EntityManagerInterface $entityManager
