@@ -889,7 +889,7 @@ final class MatchsControleur extends AbstractController
                 $json .= "},";
             }
         }
-        $json=substr($json,0,-1);
+        $json = substr($json, 0, -1);
         $json .= "]";
         $json .= "}}";
         fputs($f, $json);
