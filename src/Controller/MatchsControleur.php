@@ -182,14 +182,13 @@ final class MatchsControleur extends AbstractController
         EntityManagerInterface $em,
         MatchsRepository $matchRepo
     ): Response {
-
         $TERMINED_STATUS = 3;
 
 
-        $matchs = $matchRepo->findBy(['competitionId' => $competitionId]);
+        $matchs = $matchRepo->findMatchsValidesParCompetition($competitionId);
 
         if (!$matchs) {
-            $this->addFlash('danger', "Aucun match trouvé pour cette compétition");
+            $this->addFlash('danger', "Aucun match validé trouvé pour cette compétition");
             return $this->redirectToRoute('app_matchs', [
                 'competitionId' => $competitionId
             ]);
@@ -218,6 +217,7 @@ final class MatchsControleur extends AbstractController
             'competitionId' => $competitionId
         ]);
     }
+
 
 
 
