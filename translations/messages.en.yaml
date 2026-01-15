@@ -1,6 +1,6 @@
 home:
   title: "Robot Clash"
-  subtitle: "Organize and track robot soccer matches easily."
+  subtitle: "Organize and track robot football matches with ease."
   login: "Log in"
   view_tournaments: "View available tournaments"
 
@@ -46,8 +46,9 @@ nav:
     english: "English"
     spanish: "Spanish"
     japanese: "Japanese"
+    error_unsupported: "Unsupported language"
   mobile:
-    explore_title: "Matches / Statistics"
+    explore_title: "Match / Statistic"
     explore_subtitle: "Explore teams and matches"
     participate_subtitle: "Create a team or tournament"
     manage_subtitle: "Create a team or tournament"
@@ -61,40 +62,52 @@ nav:
 competition:
   create_title: "Create a competition"
   create_new: "Create a new competition"
-  fill_info: "Fill in the main information and confirm creation."
+  fill_info: "Fill in the main information then validate the creation."
   details_create: "Competition details"
   required_fields: "Marked fields are required."
-  tip_date: "Tip: make sure the end date is ≥ the start date."
+  tip_date: "Tip: check that the end date is ≥ to the start date."
   edit_title: "Edit a competition"
   edit_heading: "Edit competition"
-  edit_subheading: "Update the info, then confirm."
+  edit_subheading: "Update info, then validate."
   organizer: "Organizer"
   details_edit: "Details"
+  details: "Competition details"
   name: "Name"
   name_placeholder: "Competition name"
   description: "Description"
   description_placeholder: "A short and useful description..."
   location: "Location"
-  location_placeholder: "e.g. Gym A"
-  nb_terrains: "Number of fields"
+  location_placeholder: "Ex: Gym A"
+  nb_terrains: "Number of Pitches"
   start_date: "Start date"
   end_date: "End date"
   access_denied: "⛔ Access restricted to organizers"
   organizer_only: "Log in with an organizer account."
+  error:
+    not_found: "Competition not found."
+    team_not_found: "Team not found."
+    save_failed: "Unable to save: competition name already in use or dates are incorrect"
+  flash:
+    created: "Competition created successfully!"
+    error_create: "Unable to create competition (name already taken or invalid data)."
+    status_updated: "Changes saved successfully."
+    error_status: "Error during data update or invalid date format."
+    deleted: "Competition permanently deleted."
+    error_delete: "Unable to delete competition."
 
 flash:
-  error: "Error:"
+  error: "A technical error has occurred."
   success: "Success:"
 
 button:
   back: "← Back"
   create_competition: "Create competition"
-  save_changes: "Save changes"
+  save_changes: "Validate changes"
 
 competition_list:
   title: "Competitions"
   heading: "Competitions"
-  subheading: "Competition list"
+  subheading: "List of competitions"
   total: "Total: %{total}"
   search:
     placeholder: "Search…"
@@ -106,14 +119,14 @@ competition_list:
   cards:
     location: "Location"
     date: "Date"
-    teams:
+    teams: 
       title: "View teams"
       subtitle: "Registered teams"
       button: "Continue"
     matches:
       title: "Matches"
       subtitle: "View list"
-      button: "View"
+      button: "Watch"
     registration:
       title: "Registration"
       subtitle: "Add a team"
@@ -128,7 +141,7 @@ competition_list:
   modal:
     delete:
       title: "Delete competition"
-      warning: "This action is permanent."
+      warning: "This action is final."
       confirm: "Yes, delete"
       cancel: "Cancel"
       tip: "Tip: press ESC to close"
@@ -138,25 +151,26 @@ competition_list:
       title: "Registered teams"
       close: "Close"
       no_teams: "No teams registered."
-      send_email: "Send email to team"
+      send_email: "Send an email to the team"
   empty:
-    title: "No competition"
-    message: "Come back later or create one."
+    title: "No competitions"
+    message: "Check back later or create one."
   pagination:
     previous: "Previous"
     next: "Next"
-  associated_competition: "Associated competition"
+  associated_competition: "Associated Competition"
 
 auth:
   register:
-    title: "Register"
-    heading: "Register"
+    title: "Registration"
+    heading: "Registration"
     firstname: "First name"
     lastname: "Last name"
     email: "Email"
     password: "Password"
-    submit: "Register"
-    already_logged: "⛔ You already have an account!"
+    submit: "Sign up"
+    already_logged: "⛔ You already have an account and are logged in!"
+    error_email_taken: "Unable to register: Email address is already in use."
 
 registration_management:
   title: "Manage teams"
@@ -166,10 +180,10 @@ registration_management:
   role_organizer: "Organizer"
   team_id: "Team ID"
   validation_tip: "The badge will update after validation."
-  save_reminder: "Remember to save your changes."
-  submit: "Save statuses"
+  save_reminder: "Registration statuses have been updated."
+  submit: "Validate statuses"
   label:
-    establishment: "Institution"
+    establishment: "Establishment"
     members: "Members"
     status: "Status"
   status:
@@ -177,32 +191,37 @@ registration_management:
     accepted: "Accepted"
     refused: "Refused"
   empty:
-    title: "No requests for now"
-    subtitle: "No team has requested registration for this competition."
+    title: "No requests at the moment"
+    subtitle: "No teams have requested to register for this competition."
+  filter:
+    all: "All"
+    pending: "Pending"
+    accepted: "Accepted"
+    refused: "Refused"
 
 my_teams:
   title: "My teams"
   heading: "My teams"
-  subheading: "Check your registrations and continue participating."
+  subheading: "Check your registration status and continue your participation."
   total: "Total: %count%"
-  access_denied_title: "⛔ Access restricted to users"
-  access_denied_subtitle: "Log in with a user account."
+  access_denied_title: "⛔ Access restricted to Users"
+  access_denied_subtitle: "Log in with a User account."
   label:
-    advice: "Tip"
+    advice: "Advice"
   button:
     login: "Log in"
     edit: "Edit my team"
-    view_competition: "View competition"
+    view_competition: "View Competition"
   status:
     accepted: "Accepted"
     pending: "Pending"
     refused: "Refused"
   advice:
-    accepted: "Your team is approved: you can view matches."
-    pending: "Your registration is under review."
-    refused: "Your registration was refused: check info or contact organizer."
+    accepted: "Your team is validated: you can view the matches."
+    pending: "Your registration is being validated by an organizer."
+    refused: "Your registration has been refused: check the information or contact the organizer."
   empty:
-    title: "No team linked to your account"
+    title: "No teams associated with your account"
     subtitle: "Register for a competition to create/add a team."
 
 team_registration:
@@ -210,12 +229,15 @@ team_registration:
   heading: "Register a team"
   label:
     team_name: "Team name"
-    establishment: "Institution"
+    establishment: "Establishment"
   button:
     add_members_modal: "Add members"
     submit: "Register team"
   error:
-    access_denied: "⛔ Access restricted to users"
+    access_denied: "⛔ Access restricted to users. You must be logged in."
+    name_taken: "This name is already reserved for another team."
+    name_taken_competition: "Unable to edit: team name is already used in this competition."
+    not_found: "Team not found."
   modal:
     title: "Add members"
     subtitle: "Enter email, first name, last name then “Add member”."
@@ -227,7 +249,7 @@ team_registration:
       firstname: "First name"
       lastname: "Last name"
     placeholder:
-      email: "e.g. john.doe@email.com"
+      email: "ex: john.doe@email.com"
       firstname: "John"
       lastname: "Doe"
     button:
@@ -243,22 +265,24 @@ team_registration:
     title: "Edit team"
     heading: "Edit a team"
     submit: "Update"
+  flash:
+    edit_success: "Team updated successfully!"
 
 organizers_list:
-  title: "Organizer list"
+  title: "List of organizers"
   heading: "Organizers"
-  subheading: "List of organizer accounts on the platform"
+  subheading: "List of organizer accounts registered on the platform"
   total: "Total: %total%"
   search:
     label: "Search"
-    placeholder: "Search an organizer..."
+    placeholder: "Search for an organizer..."
     button: "Search"
   table:
     name: "Last name / First name"
     email: "Email"
     actions: "Actions"
     impersonate: "Impersonate"
-    empty: "No organizer found."
+    empty: "No organizers found."
   pagination:
     previous: "Previous"
     next: "Next"
@@ -267,9 +291,9 @@ organizers_list:
     access_denied_subtitle: "Log in with an organizer account."
 
 users_list:
-  title: "User list"
+  title: "List of users"
   heading: "Users"
-  subheading: "List of user accounts on the platform"
+  subheading: "List of user accounts registered on the platform"
   total: "Total: %total%"
   search:
     label: "Search"
@@ -283,13 +307,15 @@ users_list:
       email: "Email"
   actions:
     reset_password: "Reset password"
-    confirm_reset: "Send a reset email to this user?"
+    confirm_reset: "Do you really want to send a reset email to this user?"
     impersonate: "Impersonate"
-    promote: "Make organizer"
+    promote: "Make Organizer"
     confirm_promote: "Make this user an organizer?"
+  flash:
+    role_change_error: "An error occurred while changing the role."
   empty:
     title: "No users"
-    message: "The list is currently empty."
+    message: "The list is empty for now."
   pagination:
     previous: "Previous"
     next: "Next"
@@ -300,7 +326,7 @@ users_list:
 ranking:
   title: "Ranking"
   heading: "Ranking"
-  subheading: "Podium + team table"
+  subheading: "Podium + teams table"
   competition_id: "Competition #%id%"
   podium:
     title: "Podium"
@@ -320,3 +346,267 @@ ranking:
   empty:
     title: "No ranking available"
     subtitle: "Play matches to fill the podium."
+
+match_comment:
+  title: "Match commentary"
+  heading: "Edit match comments"
+  empty:
+    title: "No matches for now"
+    subtitle: "Validate teams and generate matches to see them here"
+  card:
+    match_label: "Match"
+    vs: "VS"
+    team_green: "Green team"
+    team_blue: "Blue team"
+    comment_title: "Match comment"
+    no_comment: "No comments yet."
+  button:
+    add: "Add a comment"
+    edit: "Edit comment"
+  modal:
+    title: "Match comment"
+    label: "Your comment"
+    placeholder: "Ex: Tight match, great defense…"
+    tip: "Tip: keep it short (current limit 32)."
+    clear: "Clear"
+    cancel: "Cancel"
+    save: "Save"
+  error:
+    access_denied_title: "⛔ Access restricted to organizers"
+    access_denied_subtitle: "Log in with an organizer account."
+
+schedule_management:
+  title: "Schedule management"
+  heading: "Slot management"
+  subheading: "Quickly generate and adjust match schedules."
+  competition_id: "Competition #%id%"
+  auto_gen:
+    title: "Automatic generation"
+    subtitle: "Duration + time range"
+    button:
+      generate: "Generate"
+    label:
+      start_time: "Start time"
+      end_time: "End time"
+      duration: "Duration (min)"
+  search:
+    title: "Search"
+    placeholder: "Search for a team, an #id..."
+    only_missing: "Show only “without schedule”"
+    reset: "Reset"
+  table:
+    title: "Matches (validated teams only)"
+    subtitle: "Scroll + search to manage a large list."
+    mode_save_all: "Schedules generated: “save all” mode"
+    vs: "vs"
+    adjust_tip: "Adjust the schedule directly here"
+    col:
+      match: "Match"
+      id: "ID"
+      schedule: "Schedule"
+      action: "Action"
+    button:
+      save: "Save"
+      save_all: "Save all generated schedules"
+    empty:
+      title: "No matches to display"
+      subtitle: "There are no matches with validated teams (Blue & Green)."
+  error:
+    access_denied_title: "⛔ Access restricted to organizers"
+    access_denied_subtitle: "Log in with an organizer account."
+
+matches_list:
+  title: "Matches"
+  heading: "Matches"
+  subheading: "List of encounters"
+  competition_id: "Competition #%id%"
+  flash:
+    success: "Success"
+    error: "Error"
+  orga_menu:
+    scores:
+      title: "Scores"
+      subtitle: "Edit scores"
+    comments:
+      title: "Comments"
+      subtitle: "Edit comments"
+    schedule:
+      title: "Slots"
+      subtitle: "Edit slots"
+    generation:
+      title: "Generation"
+      subtitle: "Create matches automatically"
+    export:
+      title: "Export"
+      subtitle: "Export schedule (ICAL)"
+    bracket:
+      title: "Bracket"
+      subtitle: "Manage final settings"
+    projection:
+      title: "Projection"
+    ranking:
+      leaderboard: "Ranking"
+  quick_action:
+    finish_all_label: "Quick action: finish all displayed matches"
+    finish_all_button: "Finish all"
+  card_list:
+    title: "Encounters"
+    subtitle: "Only matches with validated teams are displayed."
+    empty: "No matches to display"
+  card:
+    forfeit_badge: "FORFEIT"
+    team_forfeit: "Team forfeit"
+    team_green: "Green Team"
+    team_blue: "Blue Team"
+    vs: "VS"
+    score_label: "Score"
+    schedule_label: "Slot"
+    pitch_label: "Pitch"
+    comment_label: "Comment"
+    no_comment: "No comment"
+    actions:
+      green_forfeit: "Green team forfeit"
+      green_forfeit_applied: "Green forfeit applied"
+      blue_forfeit: "Blue team forfeit"
+      blue_forfeit_applied: "Blue forfeit applied"
+      finish: "Finish"
+      delete: "Delete"
+  bracket:
+    show_button: "Show final tree"
+
+tournament_params:
+  title: "Bracket"
+  heading: "Tournament parameters %name%"
+  team_count: "Your tournament currently has %count% teams"
+  label:
+    format: "Tournament format"
+  format:
+    semi_final: "Semi-finals (4 teams)"
+    quarter_final: "Quarter-finals (8 teams)"
+    round_of_16: "Round of 16 (16 teams)"
+    round_of_32: "Round of 32 (32 teams)"
+  finale:
+    with_bronze: "With third-place play-off"
+    without_bronze: "Without third-place play-off"
+  button:
+    save: "Save"
+
+match_scores:
+  title: "Match scores"
+  heading: "Edit scores"
+  total: "Total: %count%"
+  table:
+    title: "Match list"
+    subtitle: "Edit multiple scores then click “Save all scores”."
+    col:
+      green_team: "Green team"
+      blue_team: "Blue team"
+      score: "Score"
+  button:
+    save_all: "💾 Save all scores"
+  empty:
+    title: "No editable matches"
+    subtitle: "Only matches with validated teams (statusA=1 & statusB=1) appear here."
+  error:
+    access_denied_title: "⛔ Access restricted to organizers"
+    access_denied_subtitle: "Log in with an organizer account to edit scores."
+
+profile:
+  title: "Profile"
+  heading: "Profile"
+  subheading: "Manage your information and security."
+  card:
+    status_label: "Status"
+    connected: "Connected"
+  advice:
+    title: "Advice"
+    content: "Use a unique password and change it regularly."
+  email_form:
+    title: "Change email"
+    subtitle: "Update your address, then validate."
+    label: "New email address"
+    placeholder: "example@email.com"
+    privacy: "We will never share your email."
+  password_form:
+    title: "Change password"
+    subtitle: "For your security, use at least 6 characters."
+    label_current: "Current password"
+    label_new: "New password"
+    tip: "Tip: avoid using your first/last name."
+  button:
+    save: "Save"
+    update: "Update"
+  flash:
+    email_success: "Email updated successfully"
+    password_success: "✅ Password updated successfully"
+competition_filter:
+  all: "All"
+  ongoing: "Ongoing"
+  upcoming: "Upcoming"
+  finished: "Finished"
+reset_password:
+  check_email:
+    title: "Reset email sent"
+    message: "If an account matching your email address exists, a message has just been sent to you. It contains a link you can use to reset your password."
+  request:
+    title: "Reset password"
+    heading: "Forgot password"
+    subheading: "Enter your email address to receive a reset link."
+    email_placeholder: "example@email.com"
+    button: "Send recovery email"
+  reset:
+    title: "Reset your password"
+    heading: "Reset your password"
+    button: "Reset password"
+
+email:
+  reset_password:
+    greeting: "Hello %firstname% %lastname%,"
+    subject: "Your password has been reset by %org_firstname% %org_lastname% ( %role% )"
+    temp_pass_label: "Your temporary password:"
+    instruction: "Please change it after your login"
+
+general_error: "An error occurred"
+user_not_found: "User not found."
+temporary_password_sent: "If your email exists, a temporary password has been sent to you."
+password_reset_email_sent: "Reset email sent to %email%"
+password_reset_subject: "Reset your password"
+current_password_incorrect: "Incorrect current password"
+invalid_email: "Invalid email"
+email_updated_subject: "Email updated"
+email_updated_text: "Your email has been successfully updated."
+
+matchs_list:
+  flash:
+    no_scores: "No scores to record."
+    scores_updated: "%count% score(s) recorded."
+    no_match_found: "No matches found for this competition."
+    all_finished: "%count% match(es) finished."
+    error_finishing: "Unable to finish all matches."
+    not_enough_teams: "Not enough teams to generate matches."
+    generation_error: "Unable to generate matches."
+    not_found: "Match not found."
+    score_update_error: "Unable to update score."
+    comment_update_error: "Unable to update comments."
+    forfeit_error_a: "Unable to set Green team forfeit."
+    forfeit_error_b: "Unable to set Blue team forfeit."
+    finish_error: "Unable to finish match."
+    delete_error: "Unable to delete match."
+    schedule_conflict: "Unable to save: another match is already scheduled on this pitch at this precise time."
+    schedule_duplicate_error: "Two matches cannot have exactly the same time."
+    params_update_error: "Unable to modify tournament parameters."
+    bracket_format_updated: "Tournament format updated."
+    bracket_gen_impossible: "Generation impossible: only %teams% teams accepted for a bracket of %bracket%."
+    bracket_not_supported: "Bracket not supported: %bracket% teams."
+    bracket_success: "Final phase tree generated successfully!"
+
+live_matches:
+  title: "Match projection"
+  heading: "Live Matches"
+  subheading: "Real-time competition tracking"
+  current: "Currently"
+  live_label: "LIVE"
+  last_results: "Last Results"
+  no_recent: "No matches finished recently."
+  upcoming: "Coming Up"
+  no_upcoming: "No matches scheduled for now."
