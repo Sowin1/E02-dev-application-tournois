@@ -155,7 +155,27 @@
             </div>
   
          </a>
+		
 
+		<a href="{{ path('app_matchs_projection', { id: competitionId }) }}"
+             class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
+                    hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+           
+      <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                   {{ 'matches_list.orga_menu.projection.title'|trans }}
+                </div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.export.subtitle'|trans }}</div>
+              </div>
+              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+  
+         </a>
           <a href="{{ path('app_matchs_parametres', { competitionId: competitionId }) }}"
              class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
                     hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
@@ -409,6 +429,116 @@
           {{ 'matches_list.bracket.show_button'|trans }}
         </button>
       </div>
+
+      <div id="bracket-modal" tabindex="-1" aria-hidden="true"
+     class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0
+            h-[calc(100%-1rem)] max-h-full bg-black/50 backdrop-blur-sm">
+  <div class="relative w-full max-w-6xl max-h-full mx-auto">
+
+    <div class="relative bg-slate-50 rounded-2xl shadow-2xl overflow-hidden border border-white">
+      <div class="flex items-center justify-between p-4 md:p-5 border-b border-slate-200 bg-white">
+        <h3 class="text-xl font-extrabold text-slate-900">
+          {% if competition.nbEquipesMaxBracket > 0 %}
+            Structure de l'arbre finale : ({{ competition.nbEquipesMaxBracket }} équipes)
+          {% else %}
+            Aucun arbre défini pour le moment
+          {% endif %}
+        </h3>
+
+        <button type="button"
+                class="text-slate-400 bg-transparent hover:bg-slate-200 hover:text-slate-900 rounded-lg text-sm w-9 h-9
+                       inline-flex justify-center items-center"
+                data-modal-hide="bracket-modal">
+          <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+          </svg>
+        </button>
+      </div>
+
+      {% if competition.nbEquipesMaxBracket > 0 %}
+        <div class="p-6 overflow-x-auto bg-[#f8fafc]">
+          <div class="flex flex-row gap-8 min-w-max p-4">
+
+            {# 32 équipes -> 16èmes #}
+            {% if competition.nbEquipesMaxBracket == 32 %}
+              <div class="flex flex-col justify-around gap-2">
+                <span class="text-[10px] font-extrabold text-slate-400 text-center uppercase">16èmes</span>
+                {% for i in 1..16 %}
+                  <div class="w-32 bg-white border border-slate-200 rounded-xl p-2 text-[10px] shadow-sm">
+                    <div class="truncate">Equipe {{ (i * 2) - 1 }}</div>
+                    <div class="border-t mt-1 pt-1 truncate">Equipe {{ i * 2 }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {# 16+ -> 8èmes #}
+            {% if competition.nbEquipesMaxBracket >= 16 %}
+              <div class="flex flex-col justify-around gap-4">
+                <span class="text-[10px] font-extrabold text-slate-400 text-center uppercase">8èmes</span>
+                {% for i in 1..8 %}
+                  <div class="w-32 bg-white border border-slate-200 rounded-xl p-3 text-xs italic text-slate-400 shadow-sm">
+                    Gagnant...
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {# 8+ -> quarts #}
+            {% if competition.nbEquipesMaxBracket >= 8 %}
+              <div class="flex flex-col justify-around gap-4">
+                <span class="text-[10px] font-extrabold uppercase text-slate-400 text-center mb-2">Quarts de finale</span>
+                {% for i in 1..4 %}
+                  <div class="w-52 bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
+                    <div class="text-xs font-bold text-slate-500 border-b pb-2 mb-2">Match {{ i }}</div>
+                    <div class="text-sm font-semibold text-slate-900 truncate">Equipe {{ (i * 2) - 1 }}</div>
+                    <div class="text-sm font-semibold text-slate-900 truncate border-t pt-2 mt-2">Equipe {{ i * 2 }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {# 4+ -> demies #}
+            {% if competition.nbEquipesMaxBracket >= 4 %}
+              <div class="flex flex-col justify-around gap-8">
+                <span class="text-[10px] font-extrabold uppercase text-slate-400 text-center mb-2">Demi-finales</span>
+                {% for i in 1..2 %}
+                  <div class="w-52 bg-white border border-slate-200 rounded-2xl shadow-md p-4 border-l-4 border-l-emerald-500">
+                    <div class="text-sm italic text-slate-400 mb-2">Gagnant M{{ (i * 2) - 1 }}</div>
+                    <div class="text-sm italic text-slate-400 border-t pt-2">Gagnant M{{ i * 2 }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {# Finale (toujours affichée si bracket actif) #}
+            <div class="flex flex-col justify-center">
+              <span class="text-[10px] font-extrabold uppercase text-emerald-600 text-center mb-2">Grande Finale</span>
+              <div class="w-60 bg-emerald-900 rounded-2xl shadow-xl p-5 border-2 border-emerald-400">
+                <div class="flex items-center gap-2 text-white mb-3">
+                  <svg class="w-4 h-4 text-yellow-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                  </svg>
+                  <span class="text-xs font-extrabold uppercase">Championnat</span>
+                </div>
+
+                <div class="h-10 bg-white/10 rounded-xl mb-3 animate-pulse"></div>
+                <div class="h-10 bg-white/10 rounded-xl animate-pulse"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      {% else %}
+        <div class="p-10 text-center bg-white">
+          <div class="text-lg font-semibold text-slate-900">Aucun arbre défini</div>
+          <div class="mt-2 text-sm text-slate-600">Configure le bracket dans les paramètres.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
 
    
       <div id="barFlottante"

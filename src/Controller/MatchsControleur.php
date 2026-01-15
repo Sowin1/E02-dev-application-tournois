@@ -9,8 +9,10 @@ use App\Entity\Competition;
 use App\Entity\Matchs;
 use App\Entity\Equipe;
 use App\Repository\MatchsRepository;
+use DateTime;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
+use phpDocumentor\Reflection\Types\Null_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -673,7 +675,7 @@ final class MatchsControleur extends AbstractController
         $this->addFlash('success', $translator->trans('matchs_list.flash.bracket_success'));
     }
 
-    #[Route('/matchs/{id}/horaire/maj', name: 'app_matchs_export', methods: ['POST', 'GET'])]
+    #[Route('/matchs/{id}/export', name: 'app_matchs_export', methods: ['GET'])]
     public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
     {
         $fichier = 'monfichier.ics';
@@ -816,6 +818,43 @@ final class MatchsControleur extends AbstractController
             'competitionId' => $competitionId,
             'classement' => $classement,
             'competition' => $competition,
+        ]);
+    }
+
+    #[Route('/matchs/{id}/projection', name: 'app_matchs_projection', methods: ['GET'])]
+    public function projection(int $id, MatchsRepository $rep): Response
+    {
+        $tousLesMatchs = $rep->trouveEquipesParCompetition($id);
+        $maintenant = new DateTime();
+        $maintenant = $maintenant->modify('+60 minutes');
+        $matchsPasses = [];
+        $matchsEnCours = [];
+        $matchsFuturs = [];
+        foreach ($tousLesMatchs as $match) {
+            if (!isset($match['horaire']) || !$match['horaire'] instanceof \DateTimeInterface) {
+                continue;
+            }
+
+            $debut = $match['horaire'];
+            $fin = (clone $debut)->modify('+60 minutes');
+
+            if ($fin < $maintenant) {
+                $matchsPasses[] = $match;
+            } elseif ($debut > $maintenant) {
+                $matchsFuturs[] = $match;
+            } else {
+                $matchsEnCours[] = $match;
+            }
+        }
+        usort($matchsPasses, fn($a, $b) => $b['horaire'] <=> $a['horaire']);
+        usort($matchsFuturs, fn($a, $b) => $a['horaire'] <=> $b['horaire']);
+
+        return $this->render('projeter/projeter.html.twig', [
+            'matchsPasses'  => array_slice($matchsPasses, 0, 2),
+            'matchsEnCours' => $matchsEnCours,
+            'matchsFuturs'  => array_slice($matchsFuturs, 0, 2),
+            'competitionId' => $id,
+            'matchs'        => $tousLesMatchs
         ]);
     }
 }

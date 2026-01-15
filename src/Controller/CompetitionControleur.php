@@ -231,27 +231,31 @@ final class CompetitionControleur extends AbstractController
 
         return $this->redirectToRoute('app_competition');
     }
-
-    #[Route('/competition/{id}/gestion-inscriptions', name: 'app_gestion_inscriptions')]
-    public function gestionInscriptions(int $id, EquipeRepository $equipeRepo, CompetitionRepository $compRepo, TranslatorInterface $translator): Response
+    #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
+    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository, Request $request): Response
     {
-        if (!$this->isGranted('ROLE_ORGANISATEUR')) {
-            return $this->redirectToRoute('app_competition');
-        }
+        $etat = $request->query->get('etat', 'all');
 
-        $competition = $compRepo->find($id);
-        if (!$competition) {
-            throw $this->createNotFoundException($translator->trans('competition.error.not_found'));
-        }
+        $competition = $competitionRepository->find($id);
 
-        $equipes = $equipeRepo->findBy(['competitionId' => $id]);
-        foreach ($equipes as $eq) {
-            $eq->membresArray = json_decode($eq->getMembres(), true) ?? [];
-        }
+        $equipes = $competitionRepository->findCompetionInscription($id);
 
-        return $this->render('competition/gestion_inscriptions.html.twig', [
+        $equipesFiltrees = array_values(array_filter($equipes, function ($equipe) use ($etat) {
+            $seq = $equipe['seqId'] ?? $equipe['SEQ_ID'] ?? null;
+
+            return match ($etat) {
+                'accepted' => (int) $seq === 1,
+                'pending'  => $seq === null || (int) $seq === 2,
+                'refused'  => (int) $seq === 3,
+                default    => true,
+            };
+        }));
+
+        return $this->render('inscription_equipe/gestionInscr.html.twig', [
             'competition' => $competition,
-            'equipes' => $equipes
+            'competitionId' => $id,
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
         ]);
     }
 
