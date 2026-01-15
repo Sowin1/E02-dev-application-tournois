@@ -19,7 +19,7 @@ final class LangageControleur extends AbstractController
         EntityManagerInterface $em,
         TranslatorInterface $translator
     ): Response {
-        $languesAutorisees = ['fr', 'en', 'es', 'ja'];
+        $languesAutorisees = ['fr', 'en', 'es', 'ja', 'nl'];
 
         if (!in_array($langage, $languesAutorisees, true)) {
             throw $this->createNotFoundException($translator->trans('nav.language.error_unsupported'));
