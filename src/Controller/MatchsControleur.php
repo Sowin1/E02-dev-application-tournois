@@ -11,6 +11,7 @@ use App\Repository\MatchsRepository;
 use DateTime;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
+use phpDocumentor\Reflection\Types\Null_;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -768,7 +769,7 @@ final class MatchsControleur extends AbstractController
     {
         $tousLesMatchs = $rep->trouveEquipesParCompetition($id);
         $maintenant = new DateTime();
-
+        $maintenant = $maintenant->modify('+60 minutes');
         $matchsPasses = [];
         $matchsEnCours = [];
         $matchsFuturs = [];
