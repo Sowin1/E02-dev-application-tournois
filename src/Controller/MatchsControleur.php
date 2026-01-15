@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use App\Repository\CompetitionRepository;
 use App\Repository\EquipeRepository;
 use App\Entity\Competition;
