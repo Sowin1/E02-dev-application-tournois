@@ -129,7 +129,7 @@ final class MatchsControleur extends AbstractController
             return 0;
         });
 
-        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $competitionRepo = $competitionRepository->trouveUnParId($competitionId);
 
         return $this->render('matchs/index.html.twig', [
             'matchs' => $matchs,
@@ -182,14 +182,13 @@ final class MatchsControleur extends AbstractController
         EntityManagerInterface $em,
         MatchsRepository $matchRepo
     ): Response {
-
         $TERMINED_STATUS = 3;
 
 
-        $matchs = $matchRepo->findBy(['competitionId' => $competitionId]);
+        $matchs = $matchRepo->findMatchsValidesParCompetition($competitionId);
 
         if (!$matchs) {
-            $this->addFlash('danger', "Aucun match trouvé pour cette compétition");
+            $this->addFlash('danger', "Aucun match validé trouvé pour cette compétition");
             return $this->redirectToRoute('app_matchs', [
                 'competitionId' => $competitionId
             ]);
@@ -218,6 +217,7 @@ final class MatchsControleur extends AbstractController
             'competitionId' => $competitionId
         ]);
     }
+
 
 
 
@@ -586,7 +586,7 @@ final class MatchsControleur extends AbstractController
             return $this->redirectToRoute('app_competition');
         }
 
-        $competitionRepo = $competitionRepository->findOneById($competitionId);
+        $competitionRepo = $competitionRepository->trouveUnParId($competitionId);
         $petiteFinale = $competitionRepo->isPetiteFinale();
         $nbEquipes = count($equipeRepository->findBy(['competitionId' => $competitionId]));
         $nbEquipesMaxBracket = $competitionRepo->getNbEquipesMaxBracket();
@@ -850,7 +850,7 @@ final class MatchsControleur extends AbstractController
             return 0;
         });
 
-        $competition = $competitionRepository->findOneById($competitionId);
+        $competition = $competitionRepository->trouveUnParId($competitionId);
 
         return $this->render('matchs/classement.html.twig', [
             'competitionId' => $competitionId,
