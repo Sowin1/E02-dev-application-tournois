@@ -206,8 +206,8 @@ final class CompetitionControleur extends AbstractController
         return $this->render('inscription_equipe/gestionInscr.html.twig', [
             'competition' => $competition,
             'competitionId' => $id,
-            'equipes' => $equipesFiltrees,  
-            'etat' => $etat,               
+            'equipes' => $equipesFiltrees,
+            'etat' => $etat,
         ]);
     }
 
