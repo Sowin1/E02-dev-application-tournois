@@ -46,6 +46,7 @@ nav:
     english: "Anglais"
     spanish: "Espagnol"
     japanese: "Japonais"
+    error_unsupported: "Langue non supportée"
   mobile:
     explore_title: "Rencontre / Statistique"
     explore_subtitle: "Explorer les équipes et les matchs"
@@ -70,6 +71,7 @@ competition:
   edit_subheading: "Mets à jour les infos, puis valide."
   organizer: "Organisateur"
   details_edit: "Détails"
+  details: "Détails de la compétition"
   name: "Nom"
   name_placeholder: "Nom de la compétition"
   description: "Description"
@@ -81,9 +83,21 @@ competition:
   end_date: "Date fin"
   access_denied: "⛔ Accès réservé aux organisateurs"
   organizer_only: "Connecte-toi avec un compte organisateur."
+  error:
+    not_found: "Compétition introuvable."
+    team_not_found: "Équipe introuvable."
+    save_failed: "Impossible de s'enregistrer : le nom de compétition est déjà utilisé ou les dates ne sont pas correctes"
+  flash:
+    created: "La compétition a été créée avec succès !"
+    error_create: "Impossible de créer la compétition (nom déjà utilisé ou données invalides)."
+    status_updated: "Les modifications ont été enregistrées avec succès."
+    error_status: "Erreur lors de la mise à jour des données ou format de date invalide."
+    deleted: "La compétition a été supprimée définitivement."
+    error_delete: "Impossible de supprimer la compétition."
+
 
 flash:
-  error: "Erreur :"
+  error: "Une erreur technique est survenue."
   success: "Succès :"
 
 button:
@@ -155,7 +169,9 @@ auth:
     email: "Email"
     password: "Mot de passe"
     submit: "S’inscrire"
-    already_logged: "⛔ Vous avez déjà un compte !"
+    already_logged: "⛔ Vous avez déjà un compte et êtes connecté(e) !"
+    error_email_taken: "Impossible de s'enregistrer : l'adresse Email est déjà utilisée."
+
 registration_management:
   title: "Gérer les équipes"
   heading: "Gérer les équipes"
@@ -164,7 +180,7 @@ registration_management:
   role_organizer: "Organisateur"
   team_id: "ID équipe"
   validation_tip: "Le badge se mettra à jour après validation."
-  save_reminder: "Pense à valider tes changements."
+  save_reminder: "Les statuts des inscriptions ont été mis à jour."
   submit: "Valider les statuts"
   label:
     establishment: "Établissement"
@@ -177,6 +193,11 @@ registration_management:
   empty:
     title: "Aucune demande pour le moment"
     subtitle: "Aucune équipe n’a demandé l’inscription à cette compétition."
+  filter:
+    all: "Toutes"
+    pending: "En attente"
+    accepted: "Acceptées"
+    refused: "Refusées"
 my_teams:
   title: "Mes équipes"
   heading: "Mes équipes"
@@ -211,7 +232,10 @@ team_registration:
     add_members_modal: "Ajouter des membres"
     submit: "Inscrire l'équipe"
   error:
-    access_denied: "⛔ Accès réservé aux utilisateurs"
+    access_denied: "⛔ Accès réservé aux utilisateurs. Vous devez être connecté."
+    name_taken: "Ce nom est déjà réservé pour une autre équipe."
+    name_taken_competition: "Impossible de modifier : le nom de l'équipe est déjà utilisé dans cette compétition."
+    not_found: "Équipe introuvable."
   modal:
     title: "Ajouter des membres"
     subtitle: "Renseigne email, prénom, nom puis “Ajouter le membre”."
@@ -239,6 +263,9 @@ team_registration:
     title: "Modifier l'équipe"
     heading: "Modifier Une équipe"
     submit: "Modifier"
+  flash:
+    edit_success: "Équipe modifiée avec succès !"
+
 organizers_list:
   title: "Liste des organisateurs"
   heading: "Organisateurs"
@@ -260,6 +287,7 @@ organizers_list:
   error:
     access_denied_title: "⛔ Accès réservé aux organisateurs"
     access_denied_subtitle: "Connecte-toi avec un compte organisateur."
+
 users_list:
   title: "Liste des utilisateurs"
   heading: "Utilisateurs"
@@ -281,6 +309,8 @@ users_list:
     impersonate: "Incarner"
     promote: "Rendre Organisateur"
     confirm_promote: "Rendre cet utilisateur organisateur ?"
+  flash:
+    role_change_error: "Une erreur est survenue lors du changement de rôle."
   empty:
     title: "Aucun utilisateur"
     message: "La liste est vide pour le moment."
@@ -408,6 +438,8 @@ matches_list:
     bracket:
       title: "Bracket"
       subtitle: "Gérer les paramètres de la finale"
+    projection:
+      title: "Projection"
   quick_action:
     finish_all_label: "Action rapide : terminer tous les matchs affichés"
     finish_all_button: "Tout terminer"
@@ -522,3 +554,46 @@ email:
     subject: "Votre mot de passe a été réinitialisé par %org_firstname% %org_lastname% ( %role% )"
     temp_pass_label: "Votre mot de passe temporaire :"
     instruction: "Veuillez le changer après votre connexion"
+
+general_error: "Une erreur est survenue"
+user_not_found: "Utilisateur non trouvé."
+temporary_password_sent: "Si votre email existe, un mot de passe temporaire vous a été envoyé."
+password_reset_email_sent: "Email de réinitialisation envoyé à %email%"
+password_reset_subject: "Réinitialisation de votre mot de passe"
+current_password_incorrect: "Mot de passe actuel incorrect"
+invalid_email: "Email invalide"
+email_updated_subject: "Email modifié"
+email_updated_text: "Ton email a bien été modifié."
+matchs_list:
+  flash:
+    no_scores: "Aucun score à enregistrer."
+    scores_updated: "%count% score(s) enregistré(s)."
+    no_match_found: "Aucun match trouvé pour cette compétition."
+    all_finished: "%count% match(s) terminé(s)."
+    error_finishing: "Impossible de terminer tous les matchs."
+    not_enough_teams: "Pas assez d'équipes pour générer des matchs."
+    generation_error: "Génération des matchs impossible."
+    not_found: "Match introuvable."
+    score_update_error: "Impossible de mettre à jour le score."
+    comment_update_error: "Impossible de mettre à jour les commentaires."
+    forfeit_error_a: "Impossible de mettre l'équipe A forfait."
+    forfeit_error_b: "Impossible de mettre l'équipe B forfait."
+    finish_error: "Impossible de terminer le match."
+    delete_error: "Impossible de supprimer le match."
+    schedule_conflict: "Impossible de sauvegarder : un autre match est déjà prévu sur ce terrain à cette heure précise."
+    schedule_duplicate_error: "Deux matchs ne peuvent pas avoir exactement la même heure."
+    params_update_error: "Impossible de modifier les paramètres du tournoi."
+    bracket_format_updated: "Format du tournoi mis à jour."
+    bracket_gen_impossible: "Génération impossible : seulement %teams% équipes acceptées pour un bracket de %bracket%."
+    bracket_not_supported: "Bracket non supporté : %bracket% équipes."
+    bracket_success: "L'arbre de la phase finale a été généré avec succès !"
+live_matches:
+  title: "Projection des matchs"
+  heading: "Matchs en Direct"
+  subheading: "Suivi de la compétition en temps réel"
+  current: "Actuellement"
+  live_label: "EN DIRECT"
+  last_results: "Derniers Résultats"
+  no_recent: "Aucun match terminé récemment."
+  upcoming: "À Suivre"
+  no_upcoming: "Aucun match prévu pour le moment."

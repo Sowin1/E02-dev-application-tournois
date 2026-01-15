@@ -41,19 +41,19 @@
 
 						<a href="{{ path('app_competition', { status: 'upcoming', q: q, field: field, page: 1 }) }}"
 						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
-								{{ status == 'upcoming' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
+								{{ status == 'upcoming' ? 'bg-blue-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
 						À venir
 						</a>
 
 						<a href="{{ path('app_competition', { status: 'ongoing', q: q, field: field, page: 1 }) }}"
 						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
-								{{ status == 'ongoing' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
+								{{ status == 'ongoing' ? 'bg-green-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
 						En cours
 						</a>
 
 						<a href="{{ path('app_competition', { status: 'finished', q: q, field: field, page: 1 }) }}"
 						class="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-white/15 transition
-								{{ status == 'finished' ? 'bg-white/25 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
+								{{ status == 'finished' ? 'bg-red-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/15' }}">
 						Terminées
 						</a>
 					</div>
