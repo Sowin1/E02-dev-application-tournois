@@ -628,7 +628,6 @@ final class MatchsControleur extends AbstractController
 
     #[Route('/matchs/{id}/export', name: 'app_matchs_export', methods: ['GET'])]
     public function exportICAL(int $id, MatchsRepository $rep, EntityManagerInterface $em)
-
     {
         $fichier = 'monfichier.ics';
         $f = fopen($fichier, 'w+');
@@ -763,7 +762,7 @@ final class MatchsControleur extends AbstractController
             'competition' => $competition,
         ]);
     }
-    
+
     #[Route('/matchs/{id}/projection', name: 'app_matchs_projection', methods: ['GET'])]
     public function Projection(int $id, MatchsRepository $rep): Response
     {
@@ -797,11 +796,7 @@ final class MatchsControleur extends AbstractController
             'matchsEnCours' => $matchsEnCours,
             'matchsFuturs'  => array_slice($matchsFuturs, 0, 2),
             'competitionId' => $id,
-            'matchs'        => $tousLesMatchs 
+            'matchs'        => $tousLesMatchs
         ]);
     }
-
-
-
-
 }
