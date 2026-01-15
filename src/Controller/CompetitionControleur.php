@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class CompetitionControleur extends AbstractController
 {
@@ -68,7 +69,7 @@ final class CompetitionControleur extends AbstractController
     }
 
     #[Route('/competition/{id}/modifier', name: 'app_competition_modifier')]
-    public function modifier(int $id, CompetitionRepository $repo)
+    public function modifier(int $id, CompetitionRepository $repo, TranslatorInterface $translator)
     {
         $competition = $repo->trouveUnParId($id);
 
@@ -158,7 +159,8 @@ final class CompetitionControleur extends AbstractController
     public function supprimer(
         int $id,
         CompetitionRepository $competitionRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        TranslatorInterface $translator
     ): Response {
 
         $competition = $competitionRepository->find($id);
@@ -297,7 +299,7 @@ final class CompetitionControleur extends AbstractController
     }
 
     #[Route('/competitionAssociee/{equipeId}', name: 'app_competition_associee')]
-    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo): Response
+    public function getCompetitionAssociee(int $equipeId, EntityManagerInterface $em, CompetitionRepository $competitionRepo, EquipeRepository $equipeRepo,TranslatorInterface $translator): Response
     {
         $equipe = $em->getRepository(Equipe::class)->find($equipeId);
         if (!$equipe) {
