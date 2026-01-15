@@ -71,6 +71,7 @@ competition:
   edit_subheading: "Mets à jour les infos, puis valide."
   organizer: "Organisateur"
   details_edit: "Détails"
+  details: "Détails de la compétition"
   name: "Nom"
   name_placeholder: "Nom de la compétition"
   description: "Description"
@@ -281,6 +282,7 @@ organizers_list:
   error:
     access_denied_title: "⛔ Accès réservé aux organisateurs"
     access_denied_subtitle: "Connecte-toi avec un compte organisateur."
+
 users_list:
   title: "Liste des utilisateurs"
   heading: "Utilisateurs"
