@@ -25,7 +25,36 @@
       <div class="inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/15">
         {{ 'my_teams.total'|trans({'%count%': equipes|length}) }}
       </div>
+
     </div>
+
+    {% set etat = etat|default('all') %}
+    <div class="mb-6 flex flex-wrap items-center gap-2">
+      <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: app.user.id,etat: 'all' })) }}"
+        class="rounded-full px-4 py-2 text-xs font-semibold
+            {{ etat == 'all' ? 'bg-emerald-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+        Toutes
+      </a>
+
+      <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: app.user.id,etat: 'pending' })) }}"
+        class="rounded-full px-4 py-2 text-xs font-semibold
+            {{ etat == 'pending' ? 'bg-yellow-500 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+        En attente
+      </a>
+
+      <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: app.user.id,etat: 'accepted' })) }}"
+        class="rounded-full px-4 py-2 text-xs font-semibold
+            {{ etat == 'accepted' ? 'bg-green-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+        Acceptées
+      </a>
+
+      <a href="{{ path(app.request.attributes.get('_route'), app.request.query.all|merge({ id: app.user.id,etat: 'refused' })) }}"
+        class="rounded-full px-4 py-2 text-xs font-semibold
+            {{ etat == 'refused' ? 'bg-red-600 text-white' : 'bg-white/10 text-white/80 hover:bg-white/20' }}">
+        Refusées
+      </a>
+    </div>
+
     {% if not is_granted('ROLE_USER') %}
       <div class="mx-auto max-w-lg rounded-2xl bg-white/85 p-8 text-center shadow-lg ring-1 ring-black/5 backdrop-blur">
         <p class="text-lg font-semibold text-slate-900">{{ 'my_teams.access_denied_title'|trans }}</p>
