@@ -764,7 +764,7 @@ final class MatchsControleur extends AbstractController
     }
 
     #[Route('/matchs/{id}/projection', name: 'app_matchs_projection', methods: ['GET'])]
-    public function Projection(int $id, MatchsRepository $rep): Response
+    public function projection(int $id, MatchsRepository $rep): Response
     {
         $tousLesMatchs = $rep->trouveEquipesParCompetition($id);
         $maintenant = new DateTime();
