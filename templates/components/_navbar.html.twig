@@ -49,15 +49,19 @@
 						</a>
 					</li>
 					<li>
-						<a href="{{ path('app_changer_langue', {'langage': 'en'}) }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
+						<a href="{{ path('app_changer_langue', {'langage': 'es'}) }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
 							🇪🇸 {{ 'nav.language.spanish'|trans }}
 						</a>
 					</li>
 					<li>
-						<a href="#" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
+						<a href="{{ path('app_changer_langue', {'langage': 'ja'}) }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
 							🇯🇵 {{ 'nav.language.japanese'|trans }}
 						</a>
 					</li>
+					<li>
+						<a href="{{ path('app_changer_langue', {'langage': 'nl'}) }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-green-300 transition">
+							🇳🇱 {{ 'nav.language.dutch'|trans }}
+						</a>
 				</ul>
 			</div>
 			{% if is_granted('ROLE_USER') %}
@@ -238,26 +242,32 @@
 						</div>
 					</div>
 					<div class="px-2 pb-3 grid grid-cols-2 gap-2">
-						<a href="#" class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+						<a href="{{ path('app_changer_langue', {'langage': 'fr'}) }}" class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 							<span class="font-semibold text-white">🇫🇷 {{ 'nav.language.french'|trans }}</span>
 							<span class="text-xs text-white/70">{{ 'nav.misc.arrow'|trans }}</span>
 						</a>
 
-						<a href="#" class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+						<a href="{{ path('app_changer_langue', {'langage': 'en'}) }}" class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 							<span class="font-semibold text-white">🇬🇧 {{ 'nav.language.english'|trans }}</span>
 							<span class="text-xs text-white/70">{{ 'nav.misc.arrow'|trans }}</span>
 						</a>
 
-						<a href="#" 
+						<a href="{{ path('app_changer_langue', {'langage': 'es'}) }}" 
  class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 							<span class="font-semibold text-white">🇪🇸 {{ 'nav.language.spanish'|trans }}</span>
 							<span class="text-xs text-white/70">{{ 'nav.misc.arrow'|trans }}</span>
 						</a>
 
-						<a href="#" class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+						<a href="{{ path('app_changer_langue', {'langage': 'ja'}) }}" class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
 							<span class="font-semibold text-white">🇯🇵 {{ 'nav.language.japanese'|trans }}</span>
 							<span class="text-xs text-white/70">{{ 'nav.misc.arrow'|trans }}</span>
 						</a>
+
+						<a href="{{ path('app_changer_langue', {'langage': 'nl'}) }}" class="flex items-center justify-between rounded-xl px-3 py-3 bg-white/10 hover:bg-white/20 transition">
+							<span class="font-semibold text-white">🇳🇱 {{ 'nav.language.dutch'|trans }}</span>
+							<span class="text-xs text-white/70">{{ 'nav.misc.arrow'|trans }}</span>
+						</a>
+
 					</div>
 				</div>
 				{% if app.user %}
