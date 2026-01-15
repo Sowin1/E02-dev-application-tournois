@@ -46,6 +46,7 @@ nav:
     english: "英語"
     spanish: "スペイン語"
     japanese: "日本語"
+    dutch: "オランダ語"
     error_unsupported: "サポートされていない言語です"
   mobile:
     explore_title: "対戦 / 統計"
