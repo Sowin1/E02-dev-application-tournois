@@ -97,7 +97,7 @@ final class CompetitionControleur extends AbstractController
             $competition->setNom($request->request->get('nom'));
             $competition->setDescription($request->request->get('description'));
             $competition->setLieu($request->request->get('lieu'));
-            $competition->setNbTerrain((int)$request->request->get('nbTerrains'));
+            $competition->setNbTerrain((int) $request->request->get('nbTerrains'));
             $competition->setDateDebut(
                 new \DateTime($request->request->get('dateDebut'))
             );
@@ -145,7 +145,7 @@ final class CompetitionControleur extends AbstractController
             $competition->setDateDebut(new \DateTime($dateDebut));
             $competition->setDateFin(new \DateTime($dateFin));
             $competition->setUTLId($id);
-            $competition->setNbTerrain((int)$nbTerrain);
+            $competition->setNbTerrain((int) $nbTerrain);
 
             $em->persist($competition);
             $em->flush();
@@ -186,22 +186,30 @@ final class CompetitionControleur extends AbstractController
         return $this->redirectToRoute('app_competition');
     }
     #[Route('/competition/{id}/gerer', name: 'app_competition_gerer_inscription')]
-    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository, Request $request): Response
+    public function versGestionInscription(int $id, CompetitionRepository $competitionRepository, EquipeRepository $equipeRepository, Request $request): Response
     {
         $etat = $request->query->get('etat', 'all');
 
         $competition = $competitionRepository->find($id);
 
         $equipes = $competitionRepository->trouveCompetionInscription($id);
+        foreach ($equipes as &$equipe) {
+            $equipe['membresArray'] = [];
+
+            if (!empty($equipe['membres'])) {
+                $equipe['membresArray'] = json_decode($equipe['membres'], true) ?? [];
+            }
+        }
+        unset($equipe);
 
         $equipesFiltrees = array_values(array_filter($equipes, function ($equipe) use ($etat) {
             $seq = $equipe['seqId'] ?? $equipe['SEQ_ID'] ?? null;
 
             return match ($etat) {
                 'accepted' => (int) $seq === 1,
-                'pending'  => $seq === null || (int) $seq === 2,
-                'refused'  => (int) $seq === 3,
-                default    => true,
+                'pending' => $seq === null || (int) $seq === 2,
+                'refused' => (int) $seq === 3,
+                default => true,
             };
         }));
 
@@ -274,9 +282,9 @@ final class CompetitionControleur extends AbstractController
 
             return match ($etat) {
                 'accepted' => $seq === 1,
-                'pending'  => $seq === 2 || $seq === null,
-                'refused'  => $seq === 3,
-                default    => true,
+                'pending' => $seq === 2 || $seq === null,
+                'refused' => $seq === 3,
+                default => true,
             };
         });
 
