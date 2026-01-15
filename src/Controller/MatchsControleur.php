@@ -924,7 +924,9 @@ final class MatchsControleur extends AbstractController
                 $json .= "\"Lieu\" :\"" . $lieu . "\"";
                 $json .= "},";
             }
-        }$json .= "]";
+        }
+        $json = substr($json, 0, -1);
+        $json .= "]";
         $json .= "}}";
         fputs($f, $json);
         fclose($f);
