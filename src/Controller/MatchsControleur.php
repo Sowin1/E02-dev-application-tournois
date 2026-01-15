@@ -175,21 +175,19 @@ final class MatchsControleur extends AbstractController
     }
 
 
-
     #[Route('/matchs/{competitionId}/terminer-tout', name: 'app_matchs_terminer_tout', methods: ['POST'])]
     public function terminerTout(
         int $competitionId,
         EntityManagerInterface $em,
         MatchsRepository $matchRepo
     ): Response {
-
         $TERMINED_STATUS = 3;
 
 
-        $matchs = $matchRepo->findBy(['competitionId' => $competitionId]);
+        $matchs = $matchRepo->findMatchsValidesParCompetition($competitionId);
 
         if (!$matchs) {
-            $this->addFlash('danger', "Aucun match trouvé pour cette compétition");
+            $this->addFlash('danger', "Aucun match validé trouvé pour cette compétition");
             return $this->redirectToRoute('app_matchs', [
                 'competitionId' => $competitionId
             ]);
@@ -218,6 +216,7 @@ final class MatchsControleur extends AbstractController
             'competitionId' => $competitionId
         ]);
     }
+
 
 
 
@@ -908,7 +907,7 @@ final class MatchsControleur extends AbstractController
         foreach ($matchs as $match) {
             $date_debut = $match["horaire"];
             if (isset($date_debut)) {
-                 $json .= "{";
+                $json .= "{";
                 $date_fin = clone $date_debut;
                 $date_fin->modify('+60 minutes');
                 $dtStart = $date_debut->format('d/m/Y à H\hi');
