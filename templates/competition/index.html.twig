@@ -339,9 +339,13 @@
                                     {% endif %}
 
                                     <div class="p-4 space-y-2">
+                                    {%set cpt = 0 %}
                                         {% if equipesForThisCompetition|length > 0 %}
                                             {% for equipe in equipesForThisCompetition %}
                                                 {% if equipe.seqId == 1 %}
+
+                                                    {%set cpt = cpt + 1 %}
+
                                                     <div class="rounded-xl bg-gray-50 px-4 py-3 border text-sm font-semibold">
                                                         {{ equipe.nom }}
                                                         <img class="w-11 h-11 rounded-base rounded-full bg-white/80 p-1" src="https://api.dicebear.com/9.x/avataaars-neutral/svg?seed={{  equipe.nom  }}" alt="Avatar de {{  equipe.nom }}" loading="lazy"/>
@@ -369,8 +373,9 @@
                                                     </div>
                                                 {% endif %}
                                             {% endfor %}
-                                        {% else %}
+                                        {% if cpt == 0 %}
                                             <div class="text-center text-sm text-gray-500">
+                                            
                                                 {{ 'competition_list.modal.members.no_teams'|trans }}
                                             </div>
                                         {% endif %}
@@ -392,6 +397,7 @@
                                 {{ 'competition_list.empty.message'|trans }}
                             </p>
                         </div>
+                    {%endif%}
                     {% endfor %}
                 </div>
               </div>
