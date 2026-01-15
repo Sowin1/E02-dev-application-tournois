@@ -443,9 +443,12 @@ matches_list:
     generation:
       title: "生成"
       subtitle: "試合を自動生成"
-    export:
-      title: "エクスポート"
+    exportICAL:
+      title: "エクスポート (ICAL)"
       subtitle: "スケジュール(ICAL)を出力"
+    exportJSON:
+      title: "エクスポート (JSON)"
+      subtitle: "試合リスト(JSON)を出力"
     bracket:
       title: "トーナメント"
       subtitle: "決勝の設定を管理"

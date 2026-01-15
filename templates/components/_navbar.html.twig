@@ -173,22 +173,6 @@
 						</button>
 					</form>
 				{% endif %}
-				{% if is_granted('ROLE_USER') %}
-					<div class="rounded-2xl bg-white/10 backdrop-blur">
-						<div class="px-4 pt-4 pb-2">
-							<h3 class="text-lg font-extrabold text-white">{{ 'nav.actions.participate'|trans }}</h3>
-							<p class="text-xs text-white/70 mt-0.5">{{ 'nav.mobile.participate_subtitle'|trans }}</p>
-						</div>
-						<div class="px-2 pb-3 space-y-1">
-
-							<a href="{{ path('app_default') }}" 
- class="flex items-center justify-between px-3 py-3 bg-white/10 hover:bg-white/20 transition">
-								<span class="font-semibold text-white">{{ 'nav.create.create_team'|trans }}</span>
-								<span class="text-xs text-white/70">{{ 'nav.misc.arrow'|trans }}</span>
-							</a>
-						</div>
-					</div>
-				{% endif %}
 				{% if is_granted('ROLE_ORGANISATEUR') %}
 					<div class="rounded-2xl bg-white/10 backdrop-blur">
 						<div class="px-4 pt-4 pb-2">

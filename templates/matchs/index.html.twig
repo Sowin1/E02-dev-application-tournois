@@ -113,26 +113,7 @@
             </div>
           </a>
 
-          <a href="{{ path('app_matchs_generer', { competitionId: competitionId }) }}"
-         
-     class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
-                    hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
           
-         {{ 'matches_list.orga_menu.generation.title'|trans }}
-                </div>
-                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.generation.subtitle'|trans }}</div>
-              </div>
-              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
-                
-<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </div>
-          </a>
 
          
      
@@ -143,30 +124,9 @@
               <div class="min-w-0">
            
       <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                   {{ 'matches_list.orga_menu.export.title'|trans }}
+                   {{ 'matches_list.orga_menu.exportICAL.title'|trans }}
                 </div>
-                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.export.subtitle'|trans }}</div>
-              </div>
-              <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </div>
-  
-         </a>
-		
-
-		<a href="{{ path('app_matchs_projection', { id: competitionId }) }}"
-             class="group rounded-2xl bg-white/90 p-5 shadow-lg ring-1 ring-black/5 backdrop-blur
-                    hover:bg-white hover:-translate-y-0.5 hover:shadow-xl transition focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-           
-      <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                   {{ 'matches_list.orga_menu.projection.title'|trans }}
-                </div>
-                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.export.subtitle'|trans }}</div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.exportICAL.subtitle'|trans }}</div>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -184,9 +144,9 @@
               <div class="min-w-0">
            
       <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900">
-                   {{ 'matches_list.orga_menu.export.title'|trans }}
+                   {{ 'matches_list.orga_menu.exportJSON.title'|trans }}
                 </div>
-                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.export.subtitle'|trans }}</div>
+                <div class="mt-1 text-xs text-slate-500">{{ 'matches_list.orga_menu.exportJSON.subtitle'|trans }}</div>
               </div>
               <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white group-hover:bg-emerald-700 transition">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -232,6 +192,36 @@
         <span aria-hidden="true">🏆</span>
         {{ 'matches_list.orga_menu.ranking.leaderboard'|trans }}
     </a>
+
+  <form method="post"
+        action="{{ path('app_matchs_projection', { id: competitionId }) }}"
+  
+    id="projectMatchesForm"
+        class="inline-flex">
+
+    <button type="submit"
+            class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white
+                    hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-300 shadow-lg shadow-emerald-700/20
+                    transition">
+      
+{{ 'matches_list.orga_menu.projection.title'|trans }}
+    </button>
+  </form>
+
+  <form method="post"
+        action="{{ path('app_matchs_generer', { competitionId: competitionId }) }}"
+  
+    id="generateMatchesForm"
+        class="inline-flex">
+
+    <button type="submit"
+            class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white
+                    hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-300 shadow-lg shadow-emerald-700/20
+                    transition">
+      
+{{ 'matches_list.orga_menu.generation.title'|trans }}
+    </button>
+  </form>
 
     <form method="post"
           action="{{ path('app_matchs_terminer_tout', { competitionId: competitionId }) }}"

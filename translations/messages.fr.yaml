@@ -438,11 +438,14 @@ matches_list:
     generation:
       title: "Génération"
       subtitle: "Créer les matchs automatiquement"
-    export:
-      title: "Exporter"
+    exportICAL:
+      title: "Exporter le calendrier"
       subtitle: "Exporter le planning (ICAL)"
+    exportJSON:
+      title: "Exporter les rencontres"
+      subtitle: "Exporter les rencontres (JSON)"
     bracket:
-      title: "Bracket"
+      title: "Profondeur de la finale"
       subtitle: "Gérer les paramètres de la finale"
     projection:
       title: "Projection"

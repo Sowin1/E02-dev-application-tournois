@@ -47,4 +47,13 @@ class EquipeRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+    public function trouveParId($id)
+    {
+        return $this->createQueryBuilder('e')
+            ->orderBy('e.nom', 'ASC')
+            ->where('e.id = :equipeId')
+            ->setParameter('equipeId', $id)
+            ->getQuery()
+            ->getResult();
+    }
 }
