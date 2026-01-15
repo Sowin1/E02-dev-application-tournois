@@ -67,7 +67,7 @@ class MatchsRepository extends ServiceEntityRepository
         return $matchs;
     }
 
-    public function countByCompetition(int $competitionId): int
+    public function compteParCompetition(int $competitionId): int
     {
         return (int) $this->createQueryBuilder('m')
             ->select('COUNT(m.id)')
