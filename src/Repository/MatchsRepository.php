@@ -93,6 +93,19 @@ class MatchsRepository extends ServiceEntityRepository
         ->getResult();
     }
 
+    public function findMatchsByPhase(int $competitionId, string $phasePrefix): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.competitionId = :cid')
+            ->andWhere('m.commentaire LIKE :phase')
+            ->andWhere('m.statusMatchId != 2')
+            ->setParameter('cid', $competitionId)
+            ->setParameter('phase', $phasePrefix . '%')
+            ->orderBy('m.commentaire', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
 
 
     //    /**
